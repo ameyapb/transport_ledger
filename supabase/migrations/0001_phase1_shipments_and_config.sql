@@ -144,3 +144,29 @@ insert into products (value) values
   ('Crude Oil'),
   ('Naphtha'),
   ('Furnace Oil');
+
+create table loading_party_names (
+  id uuid primary key default gen_random_uuid(),
+  value text not null,
+  is_custom boolean not null default false,
+  deleted_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+alter table loading_party_names enable row level security;
+
+create policy loading_party_names_allow_all on loading_party_names
+  for all
+  using (true)
+  with check (true);
+
+insert into loading_party_names (value) values
+  ('BPCL SP1 Tender SDC'),
+  ('BPCL SP2 SGC'),
+  ('BPCL Mumbai ATF SDC'),
+  ('BPCL SDC ATF Bina'),
+  ('BPCL SSL ATF Bina'),
+  ('BPCL SSL FO LDO Black Oil'),
+  ('IOCL Trombay Tender'),
+  ('BPCL Lube Oil Mumbai'),
+  ('IOCL Solapur MS HSD');
