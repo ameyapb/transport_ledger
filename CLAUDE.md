@@ -37,6 +37,11 @@ A real, hosted re-implementation of the Manifest Ledger POC (a trucking/tanker t
 - Before writing calls against any external API/SDK, read the exact versioned docs — API surfaces change between versions.
 - Keep the project's CLAUDE.md (or equivalent) updated in the same change whenever architecture changes, a coding rule is added/modified, or a workflow step changes.
 
+## Database Migrations
+
+- Pre-production only: keep a single master migration file in `supabase/migrations/` and edit it in place for schema changes, instead of appending new migration files.
+- Once the app has a real production deployment with existing data, switch to one migration file per change and never edit a migration that has already shipped.
+
 ## Testing
 
 - Every new module, endpoint, or non-trivial function must get a corresponding test in the same change — don't defer tests to a later pass.
