@@ -1,0 +1,71 @@
+"use client";
+
+import { useState } from "react";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
+import { Command, CommandEmpty, CommandGroup, CommandItem, CommandList } from "@/components/ui/command";
+
+type AutocompleteFieldProps = {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  suggestions: string[];
+  placeholder?: string;
+  uppercase?: boolean;
+};
+
+export function AutocompleteField({
+  label,
+  value,
+  onChange,
+  suggestions,
+  placeholder,
+  uppercase = false,
+}: AutocompleteFieldProps) {
+  const [open, setOpen] = useState(false);
+  const fieldId = `autocomplete-${label.toLowerCase().replace(/\s+/g, "-")}`;
+
+  function handleInputChange(next: string) {
+    onChange(uppercase ? next.toUpperCase() : next);
+  }
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Label htmlFor={fieldId}>{label}</Label>
+      <Popover open={open && suggestions.length > 0} onOpenChange={setOpen}>
+        <PopoverAnchor asChild>
+          <Input
+            id={fieldId}
+            value={value}
+            placeholder={placeholder}
+            onChange={(event) => handleInputChange(event.target.value)}
+            onFocus={() => setOpen(true)}
+            autoComplete="off"
+          />
+        </PopoverAnchor>
+        <PopoverContent align="start" className="p-0" onOpenAutoFocus={(event) => event.preventDefault()}>
+          <Command>
+            <CommandList>
+              <CommandEmpty>No matches</CommandEmpty>
+              <CommandGroup>
+                {suggestions.map((suggestion) => (
+                  <CommandItem
+                    key={suggestion}
+                    value={suggestion}
+                    onSelect={() => {
+                      onChange(suggestion);
+                      setOpen(false);
+                    }}
+                  >
+                    {suggestion}
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            </CommandList>
+          </Command>
+        </PopoverContent>
+      </Popover>
+    </div>
+  );
+}
