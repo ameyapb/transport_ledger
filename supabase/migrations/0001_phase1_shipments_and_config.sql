@@ -65,6 +65,8 @@ begin
 end;
 $$;
 
+alter function set_updated_at() set search_path = pg_catalog, public;
+
 create trigger shipments_set_updated_at
   before update on shipments
   for each row
