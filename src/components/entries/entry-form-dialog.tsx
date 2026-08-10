@@ -138,7 +138,7 @@ export function EntryFormDialog({
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-3xl">
+        <DialogContent className="max-h-[85vh] max-w-3xl overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{isEditMode ? "Edit Entry" : "New Entry"}</DialogTitle>
           </DialogHeader>
