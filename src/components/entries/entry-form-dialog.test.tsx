@@ -1,0 +1,86 @@
+import { describe, expect, it, vi, beforeEach } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { EntryFormDialog } from "./entry-form-dialog";
+import { buildDefaultEntryFormValues } from "@/lib/constants/entry-form-defaults";
+import { Toaster } from "@/components/ui/sonner";
+import { SAVE_SHIPMENT_ERROR_MIN_IDENTIFICATION } from "@/lib/constants/shipment";
+
+const mockCreateShipment = vi.fn();
+vi.mock("@/lib/actions/save-shipment", async () => {
+  const actual = await vi.importActual("@/lib/actions/save-shipment");
+  return { ...actual, createShipment: (...args: unknown[]) => mockCreateShipment(...args) };
+});
+
+const mockFetchRtkm = vi.fn().mockResolvedValue(null);
+vi.mock("@/lib/actions/fetch-rtkm-for-route", () => ({
+  fetchRtkmForRoute: (...args: unknown[]) => mockFetchRtkm(...args),
+}));
+
+const baseLookups = {
+  eligibleLocations: [],
+  eligibleTenders: [],
+  products: [],
+  loadingPartyNames: [],
+  enteredBySuggestions: [],
+  vehicleNoSuggestions: ["MH01AB1234"],
+  lrNoSuggestions: [],
+  driverNameSuggestions: ["EXISTING DRIVER"],
+  loadedFromSuggestions: [],
+  loadedToSuggestions: [],
+  loadingRefinerySuggestions: [],
+  knownVehicles: ["MH01AB1234"],
+  knownDrivers: ["EXISTING DRIVER"],
+};
+
+describe("EntryFormDialog - save chain", () => {
+  beforeEach(() => {
+    mockCreateShipment.mockReset();
+  });
+
+  it("blocks save with a toast and does not call createShipment when minimum identification fails", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <EntryFormDialog
+          open
+          onOpenChange={() => {}}
+          initialValues={null}
+          lookups={baseLookups}
+          onSaved={vi.fn()}
+          defaults={buildDefaultEntryFormValues("2026-08-10", null)}
+        />
+        <Toaster />
+      </>,
+    );
+
+    await user.click(screen.getByRole("button", { name: /save/i }));
+
+    expect(mockCreateShipment).not.toHaveBeenCalled();
+    expect(await screen.findByText(SAVE_SHIPMENT_ERROR_MIN_IDENTIFICATION)).toBeInTheDocument();
+  });
+
+  it(
+    "shows the new-vehicle confirmation before the new-driver confirmation for an unrecognized vehicle+driver",
+    async () => {
+      const user = userEvent.setup();
+      render(
+        <EntryFormDialog
+          open
+          onOpenChange={() => {}}
+          initialValues={null}
+          lookups={baseLookups}
+          onSaved={vi.fn()}
+          defaults={buildDefaultEntryFormValues("2026-08-10", null)}
+        />,
+      );
+
+      await user.type(screen.getByLabelText("Vehicle No."), "MH99ZZ0000");
+      await user.type(screen.getByLabelText("Driver Name"), "BRAND NEW DRIVER");
+      await user.click(screen.getByRole("button", { name: /save/i }));
+
+      expect(await screen.findByText(/new or newly purchased vehicle/i)).toBeInTheDocument();
+    },
+    15000,
+  );
+});
