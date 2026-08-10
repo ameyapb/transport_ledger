@@ -1,0 +1,38 @@
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import {
+  LOADING_PARTY_NAMES_TABLE,
+  PRODUCTS_TABLE,
+  TOLL_ELIGIBLE_LOCATIONS_TABLE,
+  TOLL_ELIGIBLE_TENDERS_TABLE,
+} from "@/lib/constants/shipment";
+
+async function getActiveValues(table: string): Promise<string[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from(table)
+    .select("value")
+    .is("deleted_at", null)
+    .order("value");
+
+  if (error || !data) {
+    return [];
+  }
+
+  return data.map((row: { value: string }) => row.value);
+}
+
+export function getTollEligibleLocations(): Promise<string[]> {
+  return getActiveValues(TOLL_ELIGIBLE_LOCATIONS_TABLE);
+}
+
+export function getTollEligibleTenders(): Promise<string[]> {
+  return getActiveValues(TOLL_ELIGIBLE_TENDERS_TABLE);
+}
+
+export function getProducts(): Promise<string[]> {
+  return getActiveValues(PRODUCTS_TABLE);
+}
+
+export function getLoadingPartyNames(): Promise<string[]> {
+  return getActiveValues(LOADING_PARTY_NAMES_TABLE);
+}
