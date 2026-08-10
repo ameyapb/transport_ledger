@@ -22,8 +22,9 @@ export async function getDistinctFieldValues(field: DistinctLookupField): Promis
     return [];
   }
 
-  const values = data
-    .map((row: Record<string, unknown>) => row[field] as string)
+  const rows = data as Record<string, unknown>[];
+  const values = rows
+    .map((row) => row[field] as string)
     .filter((value) => value.trim().length > 0);
 
   return Array.from(new Set(values)).sort();

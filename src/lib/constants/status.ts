@@ -17,3 +17,12 @@ export const PAYMENT_STATUS_BADGE_VARIANT: Record<PaymentStatus, PaymentStatus> 
   [PAYMENT_STATUS.PARTIAL]: PAYMENT_STATUS.PARTIAL,
   [PAYMENT_STATUS.PENDING]: PAYMENT_STATUS.PENDING,
 };
+
+export function bucketPaymentStatus(status: string): PaymentStatus {
+  const normalized = status.toLowerCase();
+  if (normalized.includes("partial")) return PAYMENT_STATUS.PARTIAL;
+  if (normalized.includes("paid") || normalized.includes("received") || normalized.includes("done")) {
+    return PAYMENT_STATUS.PAID;
+  }
+  return PAYMENT_STATUS.PENDING;
+}

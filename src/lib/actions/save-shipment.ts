@@ -45,6 +45,12 @@ export type ShipmentFormInput = {
   license_pending: boolean;
 };
 
+export type ShipmentRow = ShipmentFormInput & {
+  id: string;
+  bill_amount: number;
+  short_amount: number;
+};
+
 export type SaveShipmentResult = { success: true; id: string } | { success: false; error: string };
 
 async function validateShipment(
