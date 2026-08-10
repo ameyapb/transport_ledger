@@ -1,0 +1,64 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code when working with code in this repository.
+
+## What this is
+
+A real, hosted re-implementation of the Manifest Ledger POC (a trucking/tanker transport business's ledger — daily loading entries, statement of bills, bill generation, document expiry tracking, trash). See [docs/manifest-ledger-spec.md](docs/manifest-ledger-spec.md) for the full business logic spec (reverse-engineered from the POC, including every known bug to fix) and [docs/implementation-roadmap.md](docs/implementation-roadmap.md) for the phased build plan.
+
+**Locked stack:** Next.js (App Router) + React + TypeScript · Supabase (Postgres) · Vercel hosting · shadcn/ui + Tailwind. Every phase ends with a live deployed URL, not just local dev.
+
+**Bug policy:** every known bug flagged in the spec is fixed as part of the phase that touches that feature — nothing POC-buggy gets ported forward on purpose.
+
+**Delete/soft-delete policy:** every feature that adds a delete button implements soft-delete (`deletedAt`) + a PIN prompt (server-checked, not hardcoded) from the start.
+
+## Code Quality
+
+- Make surgical, minimal diffs — don't refactor what isn't broken, but if you see code repeating in 2+ places, extract something reusable.
+- ALWAYS FOLLOW DRY — never repeat even a single line of logic; extract duplicated expressions into a named constant, helper, or shared module.
+- NEVER USE MAGIC NUMBERS OR STRINGS — every literal that carries meaning (timeouts, thresholds, ports, status values, identifiers, etc.) must live in a named constant, not be scattered inline.
+- Naming — use long, self-explanatory names for functions, variables, and objects. No abbreviations unless universally understood (e.g. `id`, `url`).
+- Write modular code — keep functions and components small and single-purpose; split a file when it starts covering more than one concern rather than letting it grow unbounded.
+- Use a scalable directory structure — organize into subfolders per service/domain rather than flat-dumping files at the root.
+- No unnecessary comments — don't restate what the code already says. Only comment to explain a non-obvious constraint, workaround, or subtle invariant.
+- No emojis and no em dashes (—) in code, commit messages, or documentation — they read as AI-generated filler.
+- Get rid of dead code as soon as you see it — don't comment it out or leave it "just in case". If it's not used, it doesn't belong in the codebase.
+- Production mindset — treat every change as if it ships to production tomorrow. No half-finished logic, no debug leftovers, no disabled safety/risk checks.
+- Prefer a library over hand-rolled low-level code — if an established library already solves it, use it instead of reimplementing. Always ask before adding the dependency.
+
+## Process & Collaboration
+
+- Never introduce new libraries or dependencies without asking first.
+- Never change core architecture (data model, execution flow, navigation structure, cluster/tool layout, etc.) without asking first.
+- Always use existing patterns in the codebase for new queries, endpoints, manifests, or scripts — don't invent a second way to do something the codebase already does.
+- If a proposed approach conflicts with an existing pattern, call it out before implementing and prefer the existing pattern unless there's a clear, documented reason to change.
+- If a task or request is vague or ambiguous, ask a single clarifying question before writing code to avoid rework.
+- Keep business logic out of presentational/UI components.
+- Before writing calls against any external API/SDK, read the exact versioned docs — API surfaces change between versions.
+- Keep the project's CLAUDE.md (or equivalent) updated in the same change whenever architecture changes, a coding rule is added/modified, or a workflow step changes.
+
+## Testing
+
+- Every new module, endpoint, or non-trivial function must get a corresponding test in the same change — don't defer tests to a later pass.
+- Run the full test suite before considering any change complete; all tests must pass.
+- Never remove, comment out, or loosen a test to make a change land. If a test fails after a change, fix the code to restore the behavior, not the test. If a feature is intentionally removed, the failing test is evidence that must be explicitly discussed and confirmed before the test is touched.
+- Prefer real behavior over mocks where practical; mock only external boundaries the repo doesn't control.
+
+## Security
+
+- Never hardcode API keys, credentials, or secrets — load from environment variables or a gitignored config, and never log them.
+- Never log or expose sensitive content beyond what's strictly required for the immediate computation.
+- Follow the principle of least privilege for any external API/platform usage.
+
+## Financial & Ledger Code
+
+- All money/amount arithmetic must go through integer (paise/cents) or `Decimal`-equivalent precision — never plain floats for prices, quantities, or bill amounts.
+- Never hardcode PINs, API keys, or credentials — load from environment variables or a gitignored config, and never log them.
+- Any change touching payment status sync, cascading deletes, or computed/read-only fields (e.g. Bill Amount, Short Amount) must not silently lose or corrupt existing data — call it out explicitly and confirm before implementing.
+- Log status-changing actions (payment updates, deletes, restores) with enough context to reconstruct what happened after the fact.
+
+## Mistakes to Avoid (learned the hard way)
+
+- Before deleting or renaming any file, grep the whole repo — code, comments, and docs — for references to its name and update every one in the same change.
+- Never delete a tracked file that's wired into a documented workflow without asking first and getting explicit confirmation, even if its own docstring seems to pre-authorize deletion under some condition — verify the condition is actually met and let the user make the call.
+- When a second module needs a small convention another module already implements, extract the shared helper the moment the second consumer appears — don't let it duplicate first and fix later.

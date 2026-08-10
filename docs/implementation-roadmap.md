@@ -1,0 +1,149 @@
+# Manifest Ledger — Implementation Roadmap
+
+**Source inputs:** [`manifest-ledger-spec.md`](manifest-ledger-spec.md) (business logic spec) and [`manifest-ledger-poc-reference.html`](manifest-ledger-poc-reference.html) (POC reference).
+
+**Purpose:** Turn the POC into a real, hosted application — phased by nav tab, so each phase ships a working, deployed slice rather than one big-bang rebuild.
+
+**Stack decisions (locked):**
+- **Frontend:** Next.js (App Router) + React + TypeScript
+- **Backend/DB:** Supabase (Postgres), via Supabase MCP tooling / CLI
+- **Hosting:** Vercel (free tier), deployed from Phase 0 onward — every phase ends with a live URL, not just local dev
+- **UI layer:** shadcn/ui + Tailwind as the base component system, with hand-picked pieces (from shadcn's theme gallery and uiverse.io) layered in for visual personality — decided together in Phase 0, not left to defaults
+- **Bug policy:** every known bug flagged in the spec is fixed as part of the phase that touches that feature — nothing POC-buggy gets ported forward on purpose
+- **Delete/soft-delete policy:** every phase that adds a delete button implements soft-delete (`deletedAt`) + a simple PIN prompt immediately, rather than shipping delete-less screens. Phase 5 then builds one unified Trash *view* over data that's already being soft-deleted correctly since Phase 1.
+- **Auth policy:** no login/signup UI until Phase 6. Phases 1–5 gate destructive actions with simple server-checked PIN prompts (placeholder security, matching the POC's spirit but not hardcoded client-side). Phase 6 replaces PINs with real Supabase Auth + 3 roles.
+
+---
+
+## Phase 0 — Setup & UI Foundation
+
+**Goal:** A live, empty Vercel deployment backed by a real Postgres schema, with a locked visual style ready for feature work.
+
+### 0a. Project scaffolding
+- Next.js (App Router, TypeScript, npm) project init.
+- Deploy an empty shell to Vercel **first**, before any feature work — proves the CI/deploy pipeline early.
+
+### 0b. Backend foundation
+- Create Supabase project.
+- Design core schema: `shipments`, `statement_of_bills`, `runsheet_bills`, `toll_bills`, `doc_partitions` (+ nested columns/rows), config tables (toll-eligible locations/tenders, product list), and a `deletedAt` column pattern used consistently for soft-delete across all of the above.
+- Wire Supabase client into Next.js (server + client helpers).
+- Env vars configured in Vercel.
+
+### 0c. UI foundation ("shopping together")
+- Install shadcn/ui + Tailwind as the base component layer.
+- Decision points to resolve together, browsing shadcn's theme gallery and targeted uiverse.io searches:
+  - Overall color/theme
+  - Stat-tile style (used on Dashboard)
+  - Table row style (this app lives in tables — Entries, Statement of Bills, Documents)
+  - Status-pill/badge style (paid/partial/pending, used everywhere)
+  - Modal/dialog style (every form is a modal in the POC)
+- Process: I point to specific sites/searches, you browse and report back what resonates, I adapt the picks into a shared Tailwind theme + base component variants.
+- **Deliverable:** locked visual style (colors, fonts, table look, badge look, card look) applied to a couple of sample components on the deployed shell.
+
+**Exit criteria:** Live Vercel URL, empty but styled, Supabase schema created, no feature logic yet.
+
+---
+
+## Phase 1 — Entries Tab (Daily Loading)
+
+**Goal:** The core ledger — one row per truck trip — fully functional, with historical data migrated in.
+
+- New/Edit Entry form: all 5 field groups per spec §4.A.3, in order.
+- Save validation chain (§4.A.4), with known bugs fixed:
+  - Minimum-identification check trims whitespace (fixes §4.A.4 step 1 inconsistency).
+  - Bill Amount and Short Amount are **hard read-only** computed fields, not just styled to look computed (fixes §4.A.3 Group 3 bug).
+  - Unit toggle (KL/MT) either converts the existing quantity or forces re-entry — no silently-stale Bill Amount (fixes §4.A.3 `vehicleQnt` bug).
+- Toll-applicability logic (§4.A.3 Group 4) — eligibility list now driven by the Phase 1 admin-editable config table, not hardcoded.
+- RTKM auto-fill from route history (§4.A.3), Entered-By memory.
+- Entries table + filter bar (search, payment status, toll status) — status tone-bucketing fixed to check "partial" before "paid"/"received"/"done" (fixes §3.1/§4.A.1/§12 bug), so the Partial filter actually works.
+- Export Columns modal: CSV/Excel export, Print, column picker (31 columns).
+- Import Data (JSON/CSV) — fixed to map by header name instead of position, BOM-safe header detection (fixes §4.A.6 bugs).
+- **Admin-editable config lists**: toll-eligible locations/tenders, product list — simple settings tables instead of hardcoded arrays (resolves spec §13 items 3 & 5).
+- **Historical data migration**: one-time import script parsing the POC's bundled ~2,214 shipment rows into the new `shipments` table.
+- Soft-delete wired in now: `deletedAt` on delete, gated by a simple PIN prompt (server-checked, not hardcoded).
+- Statement of Bills sub-tab: stubbed as "Coming in Phase 4" — sub-tab nav exists, content does not yet.
+
+**Exit criteria:** Daily Loading is fully usable in production with real historical data, deployed to Vercel.
+
+---
+
+## Phase 2 — Dashboard Tab
+
+**Goal:** At-a-glance KPIs + recent activity, built on real Phase 1 data.
+
+- 6 stat tiles (§3.1) computed live from Supabase.
+- Resolve the dead "Payment Pending" 7th computed value (§3.1 known bug) — default to dropping it as a rendered tile unless you decide otherwise when we get here.
+- Recent Entries table — 8 most recent by `dateOfLoading`, reusing the Phase 1 table component (not a separate implementation).
+
+**Exit criteria:** Dashboard reflects real data, no dead/unused computed values carried forward silently.
+
+---
+
+## Phase 3 — Documents Tab
+
+**Goal:** Generic expiry/renewal tracker, extensible without schema migrations.
+
+- 5 seeded partitions (Vehicle Documents, DSC, Company Insurance, Personal Insurance, Fixed Deposits) migrated from POC seed data.
+- Expiry status rules (§7.1): Expired/Warning/OK coloring, user-configurable `warnDays` — fixed so `0` is a valid value (fixes §7.1 known bug).
+- Vehicle age rule (§7.2): 8-year rule, "Ignore Age" checkbox.
+- Extensibility: Add Row / Add Column / Add Partition, all live-saving.
+- App-wide alert banner (dismissible, shows expired/warning counts) + Documents nav badge.
+- Soft-delete + PIN prompt inline, same pattern as Phase 1.
+
+**Exit criteria:** Documents tab fully usable, alert banner working app-wide even though other tabs are already live.
+
+---
+
+## Phase 4 — Generate Bill Tab (+ Statement of Bills)
+
+**Goal:** Bill authoring (Runsheet, Toll) and the billing ledger they feed, built together since Statement of Bills is mostly bill-driven.
+
+- IOCL Runsheet Bill: full form, list, print view, shared option pools (vendor codes, suppliers, sites, GSTIN, place-of-supply) with "Save for Future Bills" vs "Use Once Only" — fixed so Use Once Only actually applies for Supplier Name and Site Address (fixes §5.2 bug).
+- Auto-description logic fixed to only overwrite descriptions matching the previous auto-text, preserving manual edits (fixes §5.2 bug).
+- Minimum required-field validation before save (fixes §5.2/§5.3 "can save a blank bill" gap).
+- IOCL Toll Bill: full form, list, print view — Place of Supply fixed to read/write the correct shared list, not the site-address pool (fixes §5.3 bug).
+- Toll Bill edit no longer destructively deletes-and-recreates linked Statement of Bills rows outright — replaced with confirm-before-discard (or in-place diff/update) so payment data already recorded isn't silently lost (fixes §5.3 / spec §13 item 7, the highest-priority bug in the spec).
+- Statement of Bills: full 25-column table, filters, two-way payment sync (row ↔ source bill), manual "+ Add Row" for unlinked entries.
+- Payment Prompt shared modal (§6).
+- IOCL Manual Bill and the generic shipment-picker bill flow **stay out of scope** — spec §13 items 1 & 2 need business input before either is buildable; tiles can exist as explicit "not yet available" placeholders.
+- Soft-delete + PIN prompt inline for bills and SoB rows — using **one** PIN consistently, not the POC's split Delete-PIN/Trash-PIN for SoB rows (resolves spec §13 item 9).
+
+**Exit criteria:** Both real bill types fully functional, Statement of Bills fully wired to live bill data, no silent data-loss path on edit.
+
+---
+
+## Phase 5 — Trash (Unified)
+
+**Goal:** One Trash view across every soft-deleted source built in Phases 1, 3, 4.
+
+- Unified Trash view: entries, Statement of Bills rows, Documents rows — tagged by source, sorted by `deletedAt` descending.
+- Multi-select bulk Restore / Delete Permanently, plus single-row actions.
+- Restore becomes PIN-gated too (fixes spec §13 item 10 — POC leaves Restore unprotected).
+- Cascade rule finalized: deleting a bill trashes its linked Statement of Bills rows.
+- Decide and implement handling for the dangling-reference edge case (restoring a SoB row whose source bill was hard-deleted) — e.g. strip the link on restore.
+
+**Exit criteria:** Nothing is ever silently, permanently lost except via explicit PIN-gated Purge.
+
+---
+
+## Phase 6 — Real Auth & Roles
+
+**Goal:** Replace placeholder PIN prompts with real authentication and role-based access.
+
+- Supabase Auth wired in.
+- 3 roles:
+  - **Admin** — full access, including delete/trash/bills/settings.
+  - **User** — create/edit entries (Daily Loading, Documents) day-to-day; no delete, no bills, no settings.
+  - **Other** — read-only access (Dashboard, view-only tables).
+- Every PIN-gated action from Phases 1–5 becomes a real role check tied to a logged-in session instead of a shared numeric PIN.
+- (Exact permission matrix refined at this phase, using the above as the starting default.)
+
+**Exit criteria:** No hardcoded/shared PINs remain in the app; access is per-user and per-role.
+
+---
+
+## Explicitly Out of Scope (for this roadmap)
+
+Carried over from spec §13 — need business decisions before they can be scheduled:
+- IOCL Manual Bill format (spec §13 item 1)
+- Generic shipment-picker bill flow — is it the Manual Bill flow, a 4th bill type, or dead? (spec §13 item 2)
