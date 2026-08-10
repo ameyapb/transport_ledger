@@ -1,0 +1,118 @@
+"use server";
+
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isShipmentNoTaken } from "@/lib/supabase/queries/shipment-lookups";
+import { checkMinimumIdentification } from "@/lib/entry-validation";
+import {
+  SAVE_SHIPMENT_ACTION_LOG_LABEL_CREATE,
+  SAVE_SHIPMENT_ACTION_LOG_LABEL_UPDATE,
+  SAVE_SHIPMENT_ERROR_DUPLICATE_SHIPMENT_NO,
+  SAVE_SHIPMENT_ERROR_MIN_IDENTIFICATION,
+  SAVE_SHIPMENT_ERROR_WRITE_FAILED,
+  SHIPMENTS_TABLE,
+} from "@/lib/constants/shipment";
+
+export type ShipmentFormInput = {
+  company_name: string;
+  date_of_loading: string;
+  vehicle_no: string;
+  shipment_no: string;
+  lr_no: string;
+  driver_name: string;
+  license_no: string;
+  loaded_from: string;
+  loaded_to: string;
+  product: string;
+  loading_refinery: string;
+  loading_party_name: string;
+  vehicle_qnt: number;
+  vehicle_qnt_unit: string;
+  rtkm: number;
+  rate: number;
+  short_qty: number;
+  shortage_rate: number;
+  challan_status: string;
+  toll_status: string;
+  toll_amount: number;
+  toll_payment_status: string;
+  cash_toll: number;
+  toll_short: number;
+  payment_status: string;
+  payment_recd: number;
+  payment_details: string;
+  runsheet_payment_details: string;
+  entered_by: string;
+  license_pending: boolean;
+};
+
+export type SaveShipmentResult = { success: true; id: string } | { success: false; error: string };
+
+async function validateShipment(
+  input: ShipmentFormInput,
+  excludeId?: string,
+): Promise<{ error: string } | null> {
+  if (!checkMinimumIdentification(input.vehicle_no, input.shipment_no, input.lr_no)) {
+    return { error: SAVE_SHIPMENT_ERROR_MIN_IDENTIFICATION };
+  }
+
+  if (await isShipmentNoTaken(input.shipment_no, excludeId)) {
+    return { error: SAVE_SHIPMENT_ERROR_DUPLICATE_SHIPMENT_NO };
+  }
+
+  return null;
+}
+
+export async function createShipment(input: ShipmentFormInput): Promise<SaveShipmentResult> {
+  const validationError = await validateShipment(input);
+  if (validationError) {
+    return { success: false, error: validationError.error };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from(SHIPMENTS_TABLE)
+    .insert(input)
+    .select("id")
+    .single();
+
+  if (error || !data) {
+    return { success: false, error: SAVE_SHIPMENT_ERROR_WRITE_FAILED };
+  }
+
+  console.log(
+    JSON.stringify({
+      shipmentId: data.id,
+      action: SAVE_SHIPMENT_ACTION_LOG_LABEL_CREATE,
+      timestamp: new Date().toISOString(),
+    }),
+  );
+
+  return { success: true, id: data.id };
+}
+
+export async function updateShipment(
+  id: string,
+  input: ShipmentFormInput,
+): Promise<SaveShipmentResult> {
+  const validationError = await validateShipment(input, id);
+  if (validationError) {
+    return { success: false, error: validationError.error };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.from(SHIPMENTS_TABLE).update(input).eq("id", id);
+
+  if (error) {
+    return { success: false, error: SAVE_SHIPMENT_ERROR_WRITE_FAILED };
+  }
+
+  console.log(
+    JSON.stringify({
+      shipmentId: id,
+      action: SAVE_SHIPMENT_ACTION_LOG_LABEL_UPDATE,
+      timestamp: new Date().toISOString(),
+    }),
+  );
+
+  return { success: true, id };
+}
