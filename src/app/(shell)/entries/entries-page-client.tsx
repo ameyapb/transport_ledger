@@ -1,14 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { EntriesTable } from "@/components/entries/entries-table";
+import { EntriesFilterBar } from "@/components/entries/entries-filter-bar";
 import { EntryFormDialog, type EntryFormLookups } from "@/components/entries/entry-form-dialog";
 import { fetchRtkmForRoute } from "@/lib/actions/fetch-rtkm-for-route";
 import { deleteShipment } from "@/lib/actions/delete-shipment";
 import { buildDefaultEntryFormValues } from "@/lib/constants/entry-form-defaults";
+import {
+  filterEntries,
+  ENTRIES_STATUS_FILTER_ALL,
+  type EntriesStatusFilterValue,
+} from "@/lib/entries/filter-entries";
 import type { ShipmentRow } from "@/lib/actions/save-shipment";
 
 type EntriesPageClientProps = {
@@ -21,6 +27,23 @@ export function EntriesPageClient({ initialShipments, lookups, lastEnteredBy }: 
   const router = useRouter();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingShipment, setEditingShipment] = useState<ShipmentRow | null>(null);
+  const [search, setSearch] = useState("");
+  const [paymentStatusFilter, setPaymentStatusFilter] = useState<EntriesStatusFilterValue>(
+    ENTRIES_STATUS_FILTER_ALL,
+  );
+  const [tollStatusFilter, setTollStatusFilter] = useState<EntriesStatusFilterValue>(
+    ENTRIES_STATUS_FILTER_ALL,
+  );
+
+  const filteredShipments = useMemo(
+    () =>
+      filterEntries(initialShipments, {
+        search,
+        paymentStatus: paymentStatusFilter,
+        tollStatus: tollStatusFilter,
+      }),
+    [initialShipments, search, paymentStatusFilter, tollStatusFilter],
+  );
 
   function openNewEntry() {
     setEditingShipment(null);
@@ -54,7 +77,16 @@ export function EntriesPageClient({ initialShipments, lookups, lastEnteredBy }: 
         <Button onClick={openNewEntry}>+ New Entry</Button>
       </div>
 
-      <EntriesTable shipments={initialShipments} onRowClick={openEditEntry} onDelete={handleDelete} />
+      <EntriesFilterBar
+        search={search}
+        onSearchChange={setSearch}
+        paymentStatus={paymentStatusFilter}
+        onPaymentStatusChange={setPaymentStatusFilter}
+        tollStatus={tollStatusFilter}
+        onTollStatusChange={setTollStatusFilter}
+      />
+
+      <EntriesTable shipments={filteredShipments} onRowClick={openEditEntry} onDelete={handleDelete} />
 
       <EntryFormDialog
         open={dialogOpen}
