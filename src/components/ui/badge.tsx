@@ -22,7 +22,7 @@ const badgeVariants = cva(
         paid:
           "border-transparent bg-chart-1/20 text-chart-1 rounded-full",
         partial:
-          "border-transparent bg-primary/20 text-primary-foreground rounded-full",
+          "border-transparent bg-primary/20 text-primary rounded-full",
         pending:
           "border-transparent bg-destructive/20 text-destructive rounded-full",
       },
