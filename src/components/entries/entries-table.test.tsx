@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { EntriesTable } from "./entries-table";
 
@@ -8,16 +8,33 @@ const shipments = [
     id: "1",
     vehicle_no: "MH01AB1234",
     date_of_loading: "2026-08-10",
+    loaded_from: "IOCL Trombay",
+    loaded_to: "Pune",
     bill_amount: 1000,
     payment_status: "Partial Paid",
+    toll_status: "Payment Pending",
   },
 ];
 
 describe("EntriesTable", () => {
-  it("renders a Partial badge for 'Partial Paid' status (fixes POC miscategorization)", () => {
+  it("renders a Partial badge for 'Partial Paid' payment status (fixes POC miscategorization)", () => {
     render(<EntriesTable shipments={shipments} onRowClick={vi.fn()} onDelete={vi.fn()} />);
 
-    expect(screen.getByText("Partial")).toBeInTheDocument();
+    const row = screen.getByText("MH01AB1234").closest("tr")!;
+    expect(within(row).getByText("Partial")).toBeInTheDocument();
+  });
+
+  it("renders a merged Route column combining loaded_from and loaded_to", () => {
+    render(<EntriesTable shipments={shipments} onRowClick={vi.fn()} onDelete={vi.fn()} />);
+
+    expect(screen.getByText("IOCL Trombay → Pune")).toBeInTheDocument();
+  });
+
+  it("renders a Toll Status badge bucketed the same way as Payment Status", () => {
+    render(<EntriesTable shipments={shipments} onRowClick={vi.fn()} onDelete={vi.fn()} />);
+
+    const row = screen.getByText("MH01AB1234").closest("tr")!;
+    expect(within(row).getByText("Pending")).toBeInTheDocument();
   });
 
   it("calls onRowClick with the shipment id when a row is clicked", async () => {
