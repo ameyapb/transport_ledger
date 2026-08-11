@@ -12,14 +12,18 @@ import { EntryFormGroupToll } from "./entry-form-group-toll";
 import { EntryFormGroupPayment } from "./entry-form-group-payment";
 import { SaveConfirmationDialog, type SaveConfirmationStep } from "./save-confirmation-dialog";
 import { createShipment, updateShipment, type ShipmentFormInput } from "@/lib/actions/save-shipment";
-import { saveCustomLoadingParty } from "@/lib/actions/save-loading-party";
+import { saveCustomConfigValue } from "@/lib/actions/save-custom-config-value";
 import {
   checkMinimumIdentification,
   isLicenseMissing,
   isNewDriver,
   isNewVehicle,
 } from "@/lib/entry-validation";
-import { SAVE_SHIPMENT_ERROR_MIN_IDENTIFICATION } from "@/lib/constants/shipment";
+import {
+  LOADING_PARTY_NAMES_TABLE,
+  PRODUCTS_TABLE,
+  SAVE_SHIPMENT_ERROR_MIN_IDENTIFICATION,
+} from "@/lib/constants/shipment";
 
 export type EntryFormLookups = {
   eligibleLocations: string[];
@@ -168,7 +172,10 @@ export function EntryFormDialog({
               }}
               products={lookups.products}
               loadingPartyNames={lookups.loadingPartyNames}
-              onCustomPartySaved={(name) => void saveCustomLoadingParty(name)}
+              onCustomProductSaved={(product) => void saveCustomConfigValue(PRODUCTS_TABLE, product)}
+              onCustomPartySaved={(name) =>
+                void saveCustomConfigValue(LOADING_PARTY_NAMES_TABLE, name, { isCustom: true })
+              }
             />
             <EntryFormGroupBilling
               values={values}

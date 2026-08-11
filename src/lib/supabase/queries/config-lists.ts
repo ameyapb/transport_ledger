@@ -4,7 +4,10 @@ import {
   PRODUCTS_TABLE,
   TOLL_ELIGIBLE_LOCATIONS_TABLE,
   TOLL_ELIGIBLE_TENDERS_TABLE,
+  type ConfigListTable,
 } from "@/lib/constants/shipment";
+
+export type ConfigListRow = { id: string; value: string };
 
 async function getActiveValues(table: string): Promise<string[]> {
   const supabase = await createSupabaseServerClient();
@@ -35,4 +38,19 @@ export function getProducts(): Promise<string[]> {
 
 export function getLoadingPartyNames(): Promise<string[]> {
   return getActiveValues(LOADING_PARTY_NAMES_TABLE);
+}
+
+export async function getConfigListWithIds(table: ConfigListTable): Promise<ConfigListRow[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from(table)
+    .select("id, value")
+    .is("deleted_at", null)
+    .order("value");
+
+  if (error || !data) {
+    return [];
+  }
+
+  return data as ConfigListRow[];
 }

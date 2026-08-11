@@ -10,6 +10,21 @@ export const TOLL_ELIGIBLE_TENDERS_TABLE = "toll_eligible_tenders";
 export const PRODUCTS_TABLE = "products";
 export const LOADING_PARTY_NAMES_TABLE = "loading_party_names";
 
+export const CONFIG_LIST_TABLES = [
+  TOLL_ELIGIBLE_LOCATIONS_TABLE,
+  TOLL_ELIGIBLE_TENDERS_TABLE,
+  PRODUCTS_TABLE,
+  LOADING_PARTY_NAMES_TABLE,
+] as const;
+export type ConfigListTable = (typeof CONFIG_LIST_TABLES)[number];
+
+export const CONFIG_LIST_ERROR_INVALID_PIN = "Invalid PIN.";
+export const CONFIG_LIST_ERROR_BLANK_VALUE = "Value cannot be blank.";
+export const CONFIG_LIST_ERROR_ADD_FAILED = "Could not add the value. Please try again.";
+export const CONFIG_LIST_ERROR_DELETE_FAILED = "Could not delete the value. Please try again.";
+export const CONFIG_LIST_ADD_ACTION_LOG_LABEL = "config_list_add";
+export const CONFIG_LIST_DELETE_ACTION_LOG_LABEL = "config_list_delete";
+
 export const SAVE_SHIPMENT_ERROR_MIN_IDENTIFICATION =
   "Enter at least one of Vehicle No., Shipment No., or LR No.";
 export const SAVE_SHIPMENT_ERROR_DUPLICATE_SHIPMENT_NO =

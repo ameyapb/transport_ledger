@@ -1,13 +1,12 @@
 "use client";
 
-import { useState } from "react";
 import type { ShipmentFormInput } from "@/lib/actions/save-shipment";
 import { AutocompleteField } from "./autocomplete-field";
+import { LockedListField } from "./locked-list-field";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { OTHER_PARTY_OPTION_LABEL, VEHICLE_QNT_UNIT, VEHICLE_QNT_UNIT_STEP } from "@/lib/constants/entry-form";
+import { VEHICLE_QNT_UNIT, VEHICLE_QNT_UNIT_STEP } from "@/lib/constants/entry-form";
 
 type Suggestions = {
   loadedFrom: string[];
@@ -22,6 +21,7 @@ type EntryFormGroupRouteProductProps = {
   suggestions: Suggestions;
   products: string[];
   loadingPartyNames: string[];
+  onCustomProductSaved: (product: string) => void;
   onCustomPartySaved: (name: string) => void;
 };
 
@@ -32,11 +32,9 @@ export function EntryFormGroupRouteProduct({
   suggestions,
   products,
   loadingPartyNames,
+  onCustomProductSaved,
   onCustomPartySaved,
 }: EntryFormGroupRouteProductProps) {
-  const [showOtherPartyInput, setShowOtherPartyInput] = useState(false);
-  const [otherPartyName, setOtherPartyName] = useState("");
-
   return (
     <fieldset className="grid grid-cols-2 gap-4">
       <legend className="col-span-2 text-sm font-medium">Route & Product</legend>
@@ -55,11 +53,14 @@ export function EntryFormGroupRouteProduct({
         suggestions={suggestions.loadedTo}
       />
 
-      <AutocompleteField
+      <LockedListField
+        id="product"
         label="Product"
         value={values.product}
-        onChange={(value) => onFieldChange("product", value)}
-        suggestions={products}
+        options={products}
+        placeholder="Select product"
+        onValueSelected={(value) => onFieldChange("product", value)}
+        onCustomValueSaved={onCustomProductSaved}
       />
 
       <AutocompleteField
@@ -69,54 +70,16 @@ export function EntryFormGroupRouteProduct({
         suggestions={suggestions.loadingRefinery}
       />
 
-      <div className="col-span-2 flex flex-col gap-1.5">
-        <Label htmlFor="loading_party_name">Loading Tender/Party Name</Label>
-        <Select
-          value={showOtherPartyInput ? OTHER_PARTY_OPTION_LABEL : values.loading_party_name}
-          onValueChange={(value) => {
-            if (value === OTHER_PARTY_OPTION_LABEL) {
-              setShowOtherPartyInput(true);
-              onFieldChange("loading_party_name", "");
-            } else {
-              setShowOtherPartyInput(false);
-              onFieldChange("loading_party_name", value);
-            }
-          }}
-        >
-          <SelectTrigger id="loading_party_name" aria-label="Loading Tender/Party Name">
-            <SelectValue placeholder="Select party" />
-          </SelectTrigger>
-          <SelectContent>
-            {loadingPartyNames.map((name) => (
-              <SelectItem key={name} value={name}>
-                {name}
-              </SelectItem>
-            ))}
-            <SelectItem value={OTHER_PARTY_OPTION_LABEL}>{OTHER_PARTY_OPTION_LABEL}</SelectItem>
-          </SelectContent>
-        </Select>
-        {showOtherPartyInput && (
-          <div className="flex gap-2">
-            <Input
-              placeholder="New party name"
-              value={otherPartyName}
-              onChange={(event) => setOtherPartyName(event.target.value)}
-            />
-            <Button
-              type="button"
-              onClick={() => {
-                const trimmed = otherPartyName.trim();
-                if (!trimmed) return;
-                onCustomPartySaved(trimmed);
-                onFieldChange("loading_party_name", trimmed);
-                setShowOtherPartyInput(false);
-                setOtherPartyName("");
-              }}
-            >
-              Save Party
-            </Button>
-          </div>
-        )}
+      <div className="col-span-2">
+        <LockedListField
+          id="loading_party_name"
+          label="Loading Tender/Party Name"
+          value={values.loading_party_name}
+          options={loadingPartyNames}
+          placeholder="Select party"
+          onValueSelected={(value) => onFieldChange("loading_party_name", value)}
+          onCustomValueSaved={onCustomPartySaved}
+        />
       </div>
 
       <div className="flex flex-col gap-1.5">

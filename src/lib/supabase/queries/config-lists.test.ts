@@ -39,3 +39,43 @@ describe("getTollEligibleLocations", () => {
     expect(result).toEqual([]);
   });
 });
+
+describe("getConfigListWithIds", () => {
+  beforeEach(() => {
+    mockFrom.mockClear();
+    mockSelect.mockClear();
+    mockIs.mockClear();
+    mockOrder.mockReset();
+  });
+
+  it("selects id and value for the given table ordered by value", async () => {
+    mockOrder.mockResolvedValue({
+      data: [
+        { id: "1", value: "Diesel" },
+        { id: "2", value: "Petrol" },
+      ],
+      error: null,
+    });
+    const { getConfigListWithIds } = await import("./config-lists");
+
+    const result = await getConfigListWithIds("products");
+
+    expect(mockFrom).toHaveBeenCalledWith("products");
+    expect(mockSelect).toHaveBeenCalledWith("id, value");
+    expect(mockIs).toHaveBeenCalledWith("deleted_at", null);
+    expect(mockOrder).toHaveBeenCalledWith("value");
+    expect(result).toEqual([
+      { id: "1", value: "Diesel" },
+      { id: "2", value: "Petrol" },
+    ]);
+  });
+
+  it("returns an empty array on query error", async () => {
+    mockOrder.mockResolvedValue({ data: null, error: new Error("boom") });
+    const { getConfigListWithIds } = await import("./config-lists");
+
+    const result = await getConfigListWithIds("products");
+
+    expect(result).toEqual([]);
+  });
+});

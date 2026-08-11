@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Settings } from "lucide-react";
 import { NAV_ITEMS } from "@/lib/constants/nav";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -13,6 +14,9 @@ export default function ShellLayout({ children }: { children: React.ReactNode })
             </Link>
           ))}
         </nav>
+        <Link href="/settings" aria-label="Settings" className="text-muted-foreground hover:text-primary">
+          <Settings className="size-5" />
+        </Link>
       </header>
       <main className="flex-1">{children}</main>
       <Toaster />
