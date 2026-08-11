@@ -10,3 +10,18 @@ export const ENTRIES_FILTER_STATUS_OPTIONS: { value: EntriesStatusFilterValue; l
 
 export const ENTRIES_SEARCH_PLACEHOLDER =
   "Search company, vehicle, shipment/LR no., driver, route, product, party...";
+
+export const EXPORT_DIALOG_TITLE = "Export Columns";
+export const EXPORT_DIALOG_DATE_FROM_LABEL = "From";
+export const EXPORT_DIALOG_DATE_TO_LABEL = "To";
+export const EXPORT_DIALOG_VEHICLE_LABEL = "Vehicle";
+export const EXPORT_DIALOG_VEHICLE_ALL_LABEL = "All vehicles";
+export const EXPORT_DIALOG_SELECT_ALL_LABEL = "Select All";
+export const EXPORT_DIALOG_CLEAR_ALL_LABEL = "Clear All";
+export const EXPORT_DIALOG_ERROR_NO_COLUMNS = "Select at least one column to export.";
+export const EXPORT_DIALOG_SUCCESS_XLSX = "Excel file downloaded";
+export const EXPORT_DIALOG_SUCCESS_CSV = "CSV file downloaded";
+export const EXPORT_DIALOG_SUCCESS_JSON = "JSON file downloaded";
+export const EXPORT_DIALOG_SUCCESS_COPY = "Copied for Excel/Sheets";
+export const EXPORT_DIALOG_ERROR_COPY_FAILED = "Copy failed - downloaded as CSV instead";
+export const EXPORT_DIALOG_ERROR_XLSX_FAILED = "Could not generate the Excel file. Please try again.";
