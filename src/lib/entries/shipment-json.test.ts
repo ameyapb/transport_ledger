@@ -50,6 +50,30 @@ describe("shipmentsToJson / parseShipmentJson round-trip", () => {
     expect(rows[0]).toMatchObject({ vehicle_no: "MH01AB1234", company_name: "SDC" });
   });
 
+  it("strips id, bill_amount, and short_amount from this app's own Download .json output (Postgres generated columns, would fail INSERT)", () => {
+    const shipments = [buildShipment({ id: "abc-123", bill_amount: 24000, short_amount: 500 })];
+    const json = shipmentsToJson(shipments);
+
+    const { rows, errors } = parseShipmentJson(json);
+
+    expect(errors).toHaveLength(0);
+    expect(rows[0]).not.toHaveProperty("id");
+    expect(rows[0]).not.toHaveProperty("bill_amount");
+    expect(rows[0]).not.toHaveProperty("short_amount");
+    expect(rows[0]).toMatchObject({ vehicle_no: "MH01AB1234", company_name: "SDC" });
+  });
+
+  it("drops unrecognized keys from arbitrary/malformed JSON objects, keeping only ShipmentFormInput fields", () => {
+    const json = JSON.stringify([
+      { vehicle_no: "MH01AB1234", company_name: "SDC", not_a_real_field: "hack", __proto__: { polluted: true } },
+    ]);
+
+    const { rows, errors } = parseShipmentJson(json);
+
+    expect(errors).toHaveLength(0);
+    expect(Object.keys(rows[0]).sort()).toEqual(["company_name", "vehicle_no"]);
+  });
+
   it("rejects a non-array JSON payload without throwing", () => {
     const { rows, errors } = parseShipmentJson('{"not": "an array"}');
     expect(rows).toHaveLength(0);

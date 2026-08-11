@@ -81,4 +81,28 @@ describe("importShipments", () => {
 
     expect(result.success).toBe(false);
   });
+
+  it("drops rows with no Vehicle No., Shipment No., or LR No. before inserting, without calling insert if none remain", async () => {
+    const { importShipments } = await import("./import-shipments");
+
+    const result = await importShipments([
+      buildInput({ vehicle_no: "", shipment_no: "", lr_no: "" }),
+    ]);
+
+    expect(result).toEqual({ success: true, insertedCount: 0 });
+    expect(mockInsert).not.toHaveBeenCalled();
+  });
+
+  it("inserts only the rows that pass minimum identification when the list is mixed", async () => {
+    mockInsert.mockResolvedValue({ error: null });
+    const { importShipments } = await import("./import-shipments");
+
+    const result = await importShipments([
+      buildInput({ vehicle_no: "", shipment_no: "", lr_no: "" }),
+      buildInput({ vehicle_no: "MH01AB1234" }),
+    ]);
+
+    expect(result).toEqual({ success: true, insertedCount: 1 });
+    expect(mockInsert).toHaveBeenCalledWith([expect.objectContaining({ vehicle_no: "MH01AB1234" })]);
+  });
 });

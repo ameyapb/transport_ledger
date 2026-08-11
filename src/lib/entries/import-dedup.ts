@@ -13,10 +13,17 @@ const NUMERIC_FORM_FIELDS = new Set<keyof ShipmentFormInput>([
   "payment_recd",
 ]);
 
+const GENERATED_OR_NON_FORM_COLUMN_FIELDS = new Set(["sr_no", "bill_amount", "short_amount"]);
+
+export const IMPORTABLE_SHIPMENT_FORM_FIELDS: (keyof ShipmentFormInput)[] = EXPORT_COLUMNS.filter(
+  (column) => !GENERATED_OR_NON_FORM_COLUMN_FIELDS.has(column.field),
+).map((column) => column.field as keyof ShipmentFormInput);
+
 const LABEL_TO_FORM_FIELD = new Map(
-  EXPORT_COLUMNS.filter((column) => column.field !== "sr_no" && column.field !== "bill_amount" && column.field !== "short_amount").map(
-    (column) => [column.label, column.field as keyof ShipmentFormInput],
-  ),
+  EXPORT_COLUMNS.filter((column) => !GENERATED_OR_NON_FORM_COLUMN_FIELDS.has(column.field)).map((column) => [
+    column.label,
+    column.field as keyof ShipmentFormInput,
+  ]),
 );
 
 export function buildShipmentSignature(record: {

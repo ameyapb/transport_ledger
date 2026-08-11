@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { buildShipmentSignature, normalizeCsvRow, partitionNewAndDuplicate } from "./import-dedup";
+import {
+  buildShipmentSignature,
+  IMPORTABLE_SHIPMENT_FORM_FIELDS,
+  normalizeCsvRow,
+  partitionNewAndDuplicate,
+} from "./import-dedup";
 import type { ShipmentRow } from "@/lib/actions/save-shipment";
 
 function buildShipment(overrides: Partial<ShipmentRow> = {}): ShipmentRow {
@@ -71,6 +76,14 @@ describe("normalizeCsvRow", () => {
   it("flags a row skipped when Vehicle No./Shipment No./LR No. are all blank (spec 4.A.6)", () => {
     const { skipped } = normalizeCsvRow({ "Company Name": "SDC" });
     expect(skipped).toBe(true);
+  });
+});
+
+describe("IMPORTABLE_SHIPMENT_FORM_FIELDS", () => {
+  it("excludes the Postgres-generated sr_no, bill_amount, and short_amount fields", () => {
+    expect(IMPORTABLE_SHIPMENT_FORM_FIELDS).not.toContain("sr_no");
+    expect(IMPORTABLE_SHIPMENT_FORM_FIELDS).not.toContain("bill_amount");
+    expect(IMPORTABLE_SHIPMENT_FORM_FIELDS).not.toContain("short_amount");
   });
 });
 
