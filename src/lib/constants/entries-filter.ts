@@ -12,6 +12,7 @@ export const ENTRIES_SEARCH_PLACEHOLDER =
   "Search company, vehicle, shipment/LR no., driver, route, product, party...";
 
 export const EXPORT_DIALOG_TITLE = "Export Columns";
+export const EXPORT_DIALOG_CANCEL_LABEL = "Cancel";
 export const EXPORT_DIALOG_DATE_FROM_LABEL = "From";
 export const EXPORT_DIALOG_DATE_TO_LABEL = "To";
 export const EXPORT_DIALOG_VEHICLE_LABEL = "Vehicle";

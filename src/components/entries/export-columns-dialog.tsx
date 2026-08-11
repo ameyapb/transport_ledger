@@ -22,6 +22,7 @@ import { shipmentsToCsv } from "@/lib/entries/shipment-csv";
 import { shipmentsToJson } from "@/lib/entries/shipment-json";
 import { exportShipmentsXlsx } from "@/lib/actions/export-shipments-xlsx";
 import {
+  EXPORT_DIALOG_CANCEL_LABEL,
   EXPORT_DIALOG_CLEAR_ALL_LABEL,
   EXPORT_DIALOG_DATE_FROM_LABEL,
   EXPORT_DIALOG_DATE_TO_LABEL,
@@ -237,7 +238,7 @@ export function ExportColumnsDialog({
 
         <DialogFooter className="flex-wrap gap-2">
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+            {EXPORT_DIALOG_CANCEL_LABEL}
           </Button>
           <Button type="button" variant="outline" onClick={handlePrint}>
             Print

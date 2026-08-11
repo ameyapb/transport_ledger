@@ -20,7 +20,6 @@ export function EntriesPrintView({ rows, columns }: EntriesPrintViewProps) {
       </thead>
       <tbody>
         {rows.map((row, index) => (
-          // eslint-disable-next-line react/no-array-index-key
           <tr key={index}>
             {columns.map((column) => (
               <td key={column.key} className="border px-2 py-1 text-xs">
