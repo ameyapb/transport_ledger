@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { EntriesPageClient } from "./entries-page-client";
 import type { ShipmentRow } from "@/lib/actions/save-shipment";
@@ -7,6 +7,14 @@ import type { ShipmentRow } from "@/lib/actions/save-shipment";
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn() }),
 }));
+
+const VISIBLE_TABLE_SELECTOR = '[data-slot="table"]';
+
+function getVisibleTable(container: HTMLElement): HTMLElement {
+  const table = container.querySelector<HTMLElement>(VISIBLE_TABLE_SELECTOR);
+  if (!table) throw new Error("Visible EntriesTable not found in container");
+  return table;
+}
 
 function buildShipment(overrides: Partial<ShipmentRow>): ShipmentRow {
   return {
@@ -70,15 +78,18 @@ describe("EntriesPageClient filtering", () => {
       buildShipment({ id: "2", vehicle_no: "MH02ZZ9999" }),
     ];
     const user = userEvent.setup();
-    render(<EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} />);
+    const { container } = render(
+      <EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} />,
+    );
+    const table = within(getVisibleTable(container));
 
-    expect(screen.getByText("MH01AB1234")).toBeInTheDocument();
-    expect(screen.getByText("MH02ZZ9999")).toBeInTheDocument();
+    expect(table.getByText("MH01AB1234")).toBeInTheDocument();
+    expect(table.getByText("MH02ZZ9999")).toBeInTheDocument();
 
     await user.type(screen.getByRole("textbox", { name: /search/i }), "MH01");
 
-    expect(screen.getByText("MH01AB1234")).toBeInTheDocument();
-    expect(screen.queryByText("MH02ZZ9999")).not.toBeInTheDocument();
+    expect(table.getByText("MH01AB1234")).toBeInTheDocument();
+    expect(table.queryByText("MH02ZZ9999")).not.toBeInTheDocument();
   });
 
   it("filters by payment status bucket, treating 'Partial Paid' as Partial not Paid", async () => {
@@ -87,12 +98,59 @@ describe("EntriesPageClient filtering", () => {
       buildShipment({ id: "2", vehicle_no: "MH02ZZ9999", payment_status: "Payment Received" }),
     ];
     const user = userEvent.setup();
-    render(<EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} />);
+    const { container } = render(
+      <EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} />,
+    );
+    const table = within(getVisibleTable(container));
 
     await user.click(screen.getByRole("combobox", { name: /payment status/i }));
     await user.click(screen.getByRole("option", { name: "Partial" }));
 
-    expect(screen.getByText("MH01AB1234")).toBeInTheDocument();
-    expect(screen.queryByText("MH02ZZ9999")).not.toBeInTheDocument();
+    expect(table.getByText("MH01AB1234")).toBeInTheDocument();
+    expect(table.queryByText("MH02ZZ9999")).not.toBeInTheDocument();
+  });
+});
+
+describe("EntriesPageClient export/import dialogs", () => {
+  it("opens the Export Columns dialog from the header Export button", async () => {
+    const shipments = [buildShipment({ id: "1" })];
+    const user = userEvent.setup();
+    render(<EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} />);
+
+    await user.click(screen.getByRole("button", { name: /export/i }));
+
+    expect(screen.getByText("Export Columns")).toBeInTheDocument();
+  });
+
+  it("opens the Import Data dialog from the header Import button", async () => {
+    const shipments = [buildShipment({ id: "1" })];
+    const user = userEvent.setup();
+    render(<EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} />);
+
+    await user.click(screen.getByRole("button", { name: /import data/i }));
+
+    expect(screen.getByRole("heading", { name: "Import Data" })).toBeInTheDocument();
+  });
+
+  it("applies the export dialog's vehicle filter to the on-screen table too", async () => {
+    const shipments = [
+      buildShipment({ id: "1", vehicle_no: "MH01AB1234" }),
+      buildShipment({ id: "2", vehicle_no: "MH02ZZ9999" }),
+    ];
+    const user = userEvent.setup();
+    const { container } = render(
+      <EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} />,
+    );
+    const table = within(getVisibleTable(container));
+
+    expect(table.getByText("MH01AB1234")).toBeInTheDocument();
+    expect(table.getByText("MH02ZZ9999")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /export/i }));
+    await user.click(screen.getByRole("combobox", { name: "Vehicle" }));
+    await user.click(screen.getByRole("option", { name: "MH01AB1234" }));
+
+    expect(table.getByText("MH01AB1234")).toBeInTheDocument();
+    expect(table.queryByText("MH02ZZ9999")).not.toBeInTheDocument();
   });
 });
