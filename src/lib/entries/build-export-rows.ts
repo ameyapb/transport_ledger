@@ -1,7 +1,7 @@
 import { EXPORT_COLUMNS, type ExportColumnKey } from "@/lib/constants/export-columns";
 import type { ShipmentRow } from "@/lib/actions/save-shipment";
 
-export type ExportRow = Record<ExportColumnKey, string | number>;
+export type ExportRow = Partial<Record<ExportColumnKey, string | number>>;
 
 export type ExportRowFilters = {
   dateFrom?: string;
@@ -32,7 +32,7 @@ export function buildExportRows(
   return filtered.map((shipment, index) => {
     const row = {} as ExportRow;
     for (const column of selectedColumns) {
-      row[column.key] = column.field === "sr_no" ? index + 1 : shipment[column.field];
+      row[column.key] = column.field === "sr_no" ? index + 1 : (shipment[column.field] as string | number);
     }
     return row;
   });

@@ -10,7 +10,7 @@ export function shipmentsToCsv(rows: ExportRow[], columnKeys: ExportColumnKey[])
   const labeledRows = rows.map((row) => {
     const labeled: Record<string, string | number> = {};
     for (const key of columnKeys) {
-      labeled[CSV_LABEL_BY_KEY.get(key) ?? key] = row[key];
+      labeled[CSV_LABEL_BY_KEY.get(key) ?? key] = row[key] ?? "";
     }
     return labeled;
   });
