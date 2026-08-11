@@ -21,7 +21,8 @@ import {
   ENTRIES_STATUS_FILTER_ALL,
   type EntriesStatusFilterValue,
 } from "@/lib/entries/filter-entries";
-import type { ShipmentRow } from "@/lib/actions/save-shipment";
+import { toShipmentFormInput } from "@/lib/entries/import-dedup";
+import type { ShipmentFormInput, ShipmentRow } from "@/lib/actions/save-shipment";
 
 type EntriesPageClientProps = {
   initialShipments: ShipmentRow[];
@@ -37,7 +38,9 @@ const ENTRIES_SUB_TABS = {
 export function EntriesPageClient({ initialShipments, lookups, lastEnteredBy }: EntriesPageClientProps) {
   const router = useRouter();
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [editingShipment, setEditingShipment] = useState<ShipmentRow | null>(null);
+  const [editingShipment, setEditingShipment] = useState<(ShipmentFormInput & { id: string }) | null>(
+    null,
+  );
   const [exportDialogOpen, setExportDialogOpen] = useState(false);
   const [importDialogOpen, setImportDialogOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -84,7 +87,7 @@ export function EntriesPageClient({ initialShipments, lookups, lastEnteredBy }: 
 
   function openEditEntry(id: string) {
     const shipment = initialShipments.find((row) => row.id === id) ?? null;
-    setEditingShipment(shipment);
+    setEditingShipment(shipment ? { ...toShipmentFormInput(shipment), id: shipment.id } : null);
     setDialogOpen(true);
   }
 

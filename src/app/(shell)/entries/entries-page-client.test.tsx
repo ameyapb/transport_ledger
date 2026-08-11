@@ -8,6 +8,12 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn() }),
 }));
 
+const mockUpdateShipment = vi.fn().mockResolvedValue({ success: true, id: "1" });
+vi.mock("@/lib/actions/save-shipment", async () => {
+  const actual = await vi.importActual("@/lib/actions/save-shipment");
+  return { ...actual, updateShipment: (...args: unknown[]) => mockUpdateShipment(...args) };
+});
+
 const VISIBLE_TABLE_SELECTOR = '[data-slot="table"]';
 
 function getVisibleTable(container: HTMLElement): HTMLElement {
@@ -108,6 +114,27 @@ describe("EntriesPageClient filtering", () => {
 
     expect(table.getByText("MH01AB1234")).toBeInTheDocument();
     expect(table.queryByText("MH02ZZ9999")).not.toBeInTheDocument();
+  });
+});
+
+describe("EntriesPageClient edit flow", () => {
+  it("never forwards the generated bill_amount/short_amount columns to updateShipment when editing an entry unchanged", async () => {
+    mockUpdateShipment.mockClear();
+    const shipments = [buildShipment({ id: "1", vehicle_no: "MH01AB1234" })];
+    const user = userEvent.setup();
+    const { container } = render(
+      <EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} />,
+    );
+    const table = within(getVisibleTable(container));
+
+    await user.click(table.getByText("MH01AB1234"));
+    await user.click(await screen.findByRole("button", { name: "Save" }));
+
+    expect(mockUpdateShipment).toHaveBeenCalledTimes(1);
+    const [, input] = mockUpdateShipment.mock.calls[0];
+    expect(input).not.toHaveProperty("bill_amount");
+    expect(input).not.toHaveProperty("short_amount");
+    expect(input).not.toHaveProperty("id");
   });
 });
 

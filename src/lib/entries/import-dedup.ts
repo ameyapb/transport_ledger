@@ -26,6 +26,14 @@ const LABEL_TO_FORM_FIELD = new Map(
   ]),
 );
 
+export function toShipmentFormInput(row: ShipmentFormInput): ShipmentFormInput {
+  const input = {} as ShipmentFormInput;
+  for (const field of IMPORTABLE_SHIPMENT_FORM_FIELDS) {
+    (input as Record<string, unknown>)[field] = row[field];
+  }
+  return input;
+}
+
 export function buildShipmentSignature(record: {
   vehicle_no: string;
   shipment_no: string;

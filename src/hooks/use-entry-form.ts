@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { ShipmentFormInput } from "@/lib/actions/save-shipment";
 import { isTollApplicable } from "@/lib/toll-eligibility";
 import { computeBillAmount, computeShortAmount } from "@/lib/bill-amount";
+import { toShipmentFormInput } from "@/lib/entries/import-dedup";
 import {
   NOT_APPLICABLE_LABEL,
   PAYMENT_STATUS_BASE_OPTIONS,
@@ -30,12 +31,14 @@ export function useEntryForm({
   defaults,
   open,
 }: UseEntryFormOptions) {
-  const [values, setValues] = useState<ShipmentFormInput>(initialValues ?? defaults);
+  const [values, setValues] = useState<ShipmentFormInput>(
+    initialValues ? toShipmentFormInput(initialValues) : defaults,
+  );
   const isNewEntry = initialValues === null;
 
   useEffect(() => {
     if (!open) return;
-    setValues(initialValues ?? defaults);
+    setValues(initialValues ? toShipmentFormInput(initialValues) : defaults);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initialValues]);
 

@@ -82,6 +82,14 @@ export async function createShipment(input: ShipmentFormInput): Promise<SaveShip
     .single();
 
   if (error || !data) {
+    console.error(
+      JSON.stringify({
+        action: SAVE_SHIPMENT_ACTION_LOG_LABEL_CREATE,
+        error: error?.message,
+        errorCode: error?.code,
+        timestamp: new Date().toISOString(),
+      }),
+    );
     return { success: false, error: SAVE_SHIPMENT_ERROR_WRITE_FAILED };
   }
 
@@ -109,6 +117,15 @@ export async function updateShipment(
   const { error } = await supabase.from(SHIPMENTS_TABLE).update(input).eq("id", id);
 
   if (error) {
+    console.error(
+      JSON.stringify({
+        shipmentId: id,
+        action: SAVE_SHIPMENT_ACTION_LOG_LABEL_UPDATE,
+        error: error.message,
+        errorCode: error.code,
+        timestamp: new Date().toISOString(),
+      }),
+    );
     return { success: false, error: SAVE_SHIPMENT_ERROR_WRITE_FAILED };
   }
 
