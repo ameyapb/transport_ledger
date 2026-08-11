@@ -1,12 +1,16 @@
 "use client";
 
+import { Truck } from "lucide-react";
 import type { ShipmentFormInput } from "@/lib/actions/save-shipment";
 import { AutocompleteField } from "./autocomplete-field";
+import { EntryFormField, EntryFormSectionCard } from "./entry-form-section-card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { COMPANY_NAME_OPTIONS } from "@/lib/constants/entry-form";
+
+const SHIPMENT_VEHICLE_FIELD_COUNT = 8;
 
 type Suggestions = {
   enteredBy: string[];
@@ -33,17 +37,17 @@ export function EntryFormGroupShipmentVehicle({
   isNewDriver,
 }: EntryFormGroupShipmentVehicleProps) {
   return (
-    <fieldset className="grid grid-cols-2 gap-4">
-      <legend className="col-span-2 text-sm font-medium">Shipment & Vehicle</legend>
+    <EntryFormSectionCard icon={Truck} title="Shipment & Vehicle" fieldCount={SHIPMENT_VEHICLE_FIELD_COUNT}>
+      <EntryFormField>
+        <AutocompleteField
+          label="Entry By"
+          value={values.entered_by}
+          onChange={(value) => onFieldChange("entered_by", value)}
+          suggestions={suggestions.enteredBy}
+        />
+      </EntryFormField>
 
-      <AutocompleteField
-        label="Entry By"
-        value={values.entered_by}
-        onChange={(value) => onFieldChange("entered_by", value)}
-        suggestions={suggestions.enteredBy}
-      />
-
-      <div className="flex flex-col gap-1.5">
+      <EntryFormField>
         <Label htmlFor="company_name">Company Name</Label>
         <Select value={values.company_name} onValueChange={(value) => onFieldChange("company_name", value)}>
           <SelectTrigger id="company_name" aria-label="Company Name">
@@ -57,9 +61,9 @@ export function EntryFormGroupShipmentVehicle({
             ))}
           </SelectContent>
         </Select>
-      </div>
+      </EntryFormField>
 
-      <div className="flex flex-col gap-1.5">
+      <EntryFormField>
         <Label htmlFor="date_of_loading">Date of Loading</Label>
         <Input
           id="date_of_loading"
@@ -67,9 +71,9 @@ export function EntryFormGroupShipmentVehicle({
           value={values.date_of_loading}
           onChange={(event) => onFieldChange("date_of_loading", event.target.value)}
         />
-      </div>
+      </EntryFormField>
 
-      <div className="flex flex-col gap-1.5">
+      <EntryFormField>
         <AutocompleteField
           label="Vehicle No."
           value={values.vehicle_no}
@@ -80,9 +84,9 @@ export function EntryFormGroupShipmentVehicle({
         {isNewVehicle && values.vehicle_no.trim().length > 0 && (
           <p className="text-xs text-muted-foreground">New vehicle — confirmed on save.</p>
         )}
-      </div>
+      </EntryFormField>
 
-      <div className="flex flex-col gap-1.5">
+      <EntryFormField>
         <Label htmlFor="shipment_no">Shipment No.</Label>
         <Input
           id="shipment_no"
@@ -93,17 +97,19 @@ export function EntryFormGroupShipmentVehicle({
         {isDuplicateShipmentNo && (
           <p className="text-xs text-destructive">This Shipment No. is already in use.</p>
         )}
-      </div>
+      </EntryFormField>
 
-      <AutocompleteField
-        label="LR No."
-        value={values.lr_no}
-        onChange={(value) => onFieldChange("lr_no", value)}
-        suggestions={suggestions.lrNo}
-        placeholder="Party loads only…"
-      />
+      <EntryFormField>
+        <AutocompleteField
+          label="LR No."
+          value={values.lr_no}
+          onChange={(value) => onFieldChange("lr_no", value)}
+          suggestions={suggestions.lrNo}
+          placeholder="Party loads only…"
+        />
+      </EntryFormField>
 
-      <div className="flex flex-col gap-1.5">
+      <EntryFormField>
         <AutocompleteField
           label="Driver Name"
           value={values.driver_name}
@@ -114,9 +120,9 @@ export function EntryFormGroupShipmentVehicle({
         {isNewDriver && values.driver_name.trim().length > 0 && (
           <p className="text-xs text-muted-foreground">New driver — confirmed on save.</p>
         )}
-      </div>
+      </EntryFormField>
 
-      <div className="flex flex-col gap-1.5">
+      <EntryFormField>
         <Label htmlFor="license_no">License No.</Label>
         <Input
           id="license_no"
@@ -124,7 +130,7 @@ export function EntryFormGroupShipmentVehicle({
           onChange={(event) => onFieldChange("license_no", event.target.value)}
         />
         {values.license_pending && <Badge variant="pending">· pending</Badge>}
-      </div>
-    </fieldset>
+      </EntryFormField>
+    </EntryFormSectionCard>
   );
 }

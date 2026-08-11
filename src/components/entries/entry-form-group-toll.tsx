@@ -1,10 +1,15 @@
 "use client";
 
+import { TrafficCone } from "lucide-react";
 import type { ShipmentFormInput } from "@/lib/actions/save-shipment";
+import { EntryFormField, EntryFormSectionCard } from "./entry-form-section-card";
+import { CurrencyInputGroup } from "./currency-input-group";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CHALLAN_STATUS_OPTIONS, TOLL_PAYMENT_STATUS_OPTIONS, TOLL_STATUS_PLACEHOLDER } from "@/lib/constants/entry-form";
+
+const TOLL_FIELD_COUNT = 6;
 
 type EntryFormGroupTollProps = {
   values: ShipmentFormInput;
@@ -14,10 +19,8 @@ type EntryFormGroupTollProps = {
 
 export function EntryFormGroupToll({ values, onFieldChange, isTollApplicable }: EntryFormGroupTollProps) {
   return (
-    <fieldset className="grid grid-cols-2 gap-4">
-      <legend className="col-span-2 text-sm font-medium">Toll</legend>
-
-      <div className="flex flex-col gap-1.5">
+    <EntryFormSectionCard icon={TrafficCone} title="Toll" fieldCount={TOLL_FIELD_COUNT}>
+      <EntryFormField>
         <Label htmlFor="challan_status">Challan Status</Label>
         <Select
           value={values.challan_status}
@@ -35,9 +38,9 @@ export function EntryFormGroupToll({ values, onFieldChange, isTollApplicable }: 
             ))}
           </SelectContent>
         </Select>
-      </div>
+      </EntryFormField>
 
-      <div className="flex flex-col gap-1.5">
+      <EntryFormField>
         <Label htmlFor="toll_status">Toll Status</Label>
         <Input
           id="toll_status"
@@ -46,20 +49,19 @@ export function EntryFormGroupToll({ values, onFieldChange, isTollApplicable }: 
           disabled={!isTollApplicable}
           onChange={(event) => onFieldChange("toll_status", event.target.value)}
         />
-      </div>
+      </EntryFormField>
 
-      <div className="flex flex-col gap-1.5">
+      <EntryFormField>
         <Label htmlFor="toll_amount">Toll Amount</Label>
-        <Input
+        <CurrencyInputGroup
           id="toll_amount"
-          type="number"
           value={values.toll_amount}
           disabled={!isTollApplicable}
-          onChange={(event) => onFieldChange("toll_amount", Number(event.target.value))}
+          onChange={(value) => onFieldChange("toll_amount", value)}
         />
-      </div>
+      </EntryFormField>
 
-      <div className="flex flex-col gap-1.5">
+      <EntryFormField>
         <Label htmlFor="toll_payment_status">Toll Payment Status</Label>
         <Select
           value={values.toll_payment_status}
@@ -77,29 +79,27 @@ export function EntryFormGroupToll({ values, onFieldChange, isTollApplicable }: 
             ))}
           </SelectContent>
         </Select>
-      </div>
+      </EntryFormField>
 
-      <div className="flex flex-col gap-1.5">
+      <EntryFormField>
         <Label htmlFor="cash_toll">Cash Toll</Label>
-        <Input
+        <CurrencyInputGroup
           id="cash_toll"
-          type="number"
           value={values.cash_toll}
           disabled={!isTollApplicable}
-          onChange={(event) => onFieldChange("cash_toll", Number(event.target.value))}
+          onChange={(value) => onFieldChange("cash_toll", value)}
         />
-      </div>
+      </EntryFormField>
 
-      <div className="flex flex-col gap-1.5">
+      <EntryFormField>
         <Label htmlFor="toll_short">Toll Short</Label>
-        <Input
+        <CurrencyInputGroup
           id="toll_short"
-          type="number"
           value={values.toll_short}
           disabled={!isTollApplicable}
-          onChange={(event) => onFieldChange("toll_short", Number(event.target.value))}
+          onChange={(value) => onFieldChange("toll_short", value)}
         />
-      </div>
-    </fieldset>
+      </EntryFormField>
+    </EntryFormSectionCard>
   );
 }

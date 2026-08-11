@@ -159,3 +159,90 @@ describe("EntryFormDialog - reopening for a different entry", () => {
     expect(screen.queryByDisplayValue("SHP-FIRST")).not.toBeInTheDocument();
   });
 });
+
+describe("EntryFormDialog - section rail and status pills", () => {
+  it("renders one rail dot per form section", () => {
+    render(
+      <EntryFormDialog
+        open
+        onOpenChange={() => {}}
+        initialValues={null}
+        lookups={baseLookups}
+        onSaved={vi.fn()}
+        defaults={buildDefaultEntryFormValues("2026-08-10", null)}
+      />,
+    );
+
+    expect(screen.getByTestId("section-rail-dot-shipment-vehicle")).toBeInTheDocument();
+    expect(screen.getByTestId("section-rail-dot-route-product")).toBeInTheDocument();
+    expect(screen.getByTestId("section-rail-dot-billing")).toBeInTheDocument();
+    expect(screen.getByTestId("section-rail-dot-toll")).toBeInTheDocument();
+    expect(screen.getByTestId("section-rail-dot-payment")).toBeInTheDocument();
+  });
+
+  it("marks the payment rail dot filled once a trip payment status is chosen", async () => {
+    const user = userEvent.setup();
+    render(
+      <EntryFormDialog
+        open
+        onOpenChange={() => {}}
+        initialValues={null}
+        lookups={baseLookups}
+        onSaved={vi.fn()}
+        defaults={buildDefaultEntryFormValues("2026-08-10", null)}
+      />,
+    );
+
+    expect(screen.getByTestId("section-rail-dot-payment")).toHaveAttribute("data-state", "empty");
+
+    await user.click(screen.getByLabelText("Trip Payment Status"));
+    await user.click(await screen.findByRole("option", { name: "Payment Pending" }));
+
+    expect(screen.getByTestId("section-rail-dot-payment")).toHaveAttribute("data-state", "filled");
+  });
+
+  it("reflects the entry's trip payment status as a badge in the header", () => {
+    const entry: ShipmentFormInput & { id: string } = {
+      ...buildDefaultEntryFormValues("2026-08-10", null),
+      id: "entry-1",
+      shipment_no: "SHP-1",
+      payment_status: "Payment Received",
+    };
+
+    render(
+      <EntryFormDialog
+        open
+        onOpenChange={() => {}}
+        initialValues={entry}
+        lookups={baseLookups}
+        onSaved={vi.fn()}
+        defaults={buildDefaultEntryFormValues("2026-08-10", null)}
+      />,
+    );
+
+    expect(screen.getByText(/Trip payment: Payment Received/)).toBeInTheDocument();
+  });
+
+  it("shows the net payable amount in the header, formatted as currency", () => {
+    const entry: ShipmentFormInput & { id: string } = {
+      ...buildDefaultEntryFormValues("2026-08-10", null),
+      id: "entry-1",
+      shipment_no: "SHP-1",
+      vehicle_qnt: 12,
+      rate: 1450,
+    };
+
+    render(
+      <EntryFormDialog
+        open
+        onOpenChange={() => {}}
+        initialValues={entry}
+        lookups={baseLookups}
+        onSaved={vi.fn()}
+        defaults={buildDefaultEntryFormValues("2026-08-10", null)}
+      />,
+    );
+
+    expect(screen.getAllByText("₹17,400").length).toBeGreaterThan(0);
+  });
+});

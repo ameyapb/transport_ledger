@@ -1,8 +1,15 @@
 "use client";
 
+import { Banknote } from "lucide-react";
 import type { ShipmentFormInput } from "@/lib/actions/save-shipment";
+import { EntryFormField, EntryFormSectionCard } from "./entry-form-section-card";
+import { CurrencyInputGroup } from "./currency-input-group";
+import { ComputedValueCard } from "./computed-value-card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import { formatCurrency } from "@/lib/format-currency";
+
+const BILLING_FIELD_COUNT = 5;
 
 type EntryFormGroupBillingProps = {
   values: ShipmentFormInput;
@@ -11,6 +18,16 @@ type EntryFormGroupBillingProps = {
   shortAmountPreview: number;
 };
 
+function getBillAmountFormula(values: ShipmentFormInput): string {
+  const quantityLabel = values.vehicle_qnt_unit
+    ? `${values.vehicle_qnt} ${values.vehicle_qnt_unit}`
+    : `${values.vehicle_qnt}`;
+  if (values.rtkm > 0) {
+    return `${quantityLabel} × ₹${values.rate} × ${values.rtkm} km`;
+  }
+  return `${quantityLabel} × ₹${values.rate}`;
+}
+
 export function EntryFormGroupBilling({
   values,
   onFieldChange,
@@ -18,25 +35,17 @@ export function EntryFormGroupBilling({
   shortAmountPreview,
 }: EntryFormGroupBillingProps) {
   return (
-    <fieldset className="grid grid-cols-2 gap-4">
-      <legend className="col-span-2 text-sm font-medium">Billing</legend>
-
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="rate">Trip Rate (per {values.vehicle_qnt_unit})</Label>
-        <Input
+    <EntryFormSectionCard icon={Banknote} title="Billing" fieldCount={BILLING_FIELD_COUNT}>
+      <EntryFormField>
+        <Label htmlFor="rate">Trip Rate{values.vehicle_qnt_unit ? ` (per ${values.vehicle_qnt_unit})` : ""}</Label>
+        <CurrencyInputGroup
           id="rate"
-          type="number"
           value={values.rate}
-          onChange={(event) => onFieldChange("rate", Number(event.target.value))}
+          onChange={(value) => onFieldChange("rate", value)}
         />
-      </div>
+      </EntryFormField>
 
-      <div className="flex flex-col gap-1.5">
-        <Label>Bill Amount (auto)</Label>
-        <p className="font-mono tabular-nums text-primary">{billAmountPreview}</p>
-      </div>
-
-      <div className="flex flex-col gap-1.5">
+      <EntryFormField>
         <Label htmlFor="short_qty">Short Quantity</Label>
         <Input
           id="short_qty"
@@ -44,22 +53,30 @@ export function EntryFormGroupBilling({
           value={values.short_qty}
           onChange={(event) => onFieldChange("short_qty", Number(event.target.value))}
         />
-      </div>
+      </EntryFormField>
 
-      <div className="flex flex-col gap-1.5">
+      <EntryFormField>
         <Label htmlFor="shortage_rate">Shortage Rate</Label>
-        <Input
+        <CurrencyInputGroup
           id="shortage_rate"
-          type="number"
           value={values.shortage_rate}
-          onChange={(event) => onFieldChange("shortage_rate", Number(event.target.value))}
+          onChange={(value) => onFieldChange("shortage_rate", value)}
         />
-      </div>
+      </EntryFormField>
 
-      <div className="flex flex-col gap-1.5">
-        <Label>Short Amount (auto)</Label>
-        <p className="font-mono tabular-nums text-primary">{shortAmountPreview}</p>
-      </div>
-    </fieldset>
+      <EntryFormField wide className="flex-row items-center gap-3.5">
+        <div className="min-w-0 flex-1 font-mono text-[11px] text-muted-foreground">
+          {getBillAmountFormula(values)}
+        </div>
+      </EntryFormField>
+
+      <EntryFormField wide>
+        <ComputedValueCard icon={Banknote} label="Bill Amount (auto)" value={formatCurrency(billAmountPreview)} />
+      </EntryFormField>
+
+      <EntryFormField wide>
+        <ComputedValueCard icon={Banknote} label="Short Amount (auto)" value={formatCurrency(shortAmountPreview)} />
+      </EntryFormField>
+    </EntryFormSectionCard>
   );
 }

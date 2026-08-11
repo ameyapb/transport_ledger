@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { CheckCircle2, ClipboardList, Compass, Info } from "lucide-react";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { useEntryForm } from "@/hooks/use-entry-form";
 import { EntryFormGroupShipmentVehicle } from "./entry-form-group-shipment-vehicle";
 import { EntryFormGroupRouteProduct } from "./entry-form-group-route-product";
@@ -13,6 +15,8 @@ import { EntryFormGroupPayment } from "./entry-form-group-payment";
 import { SaveConfirmationDialog, type SaveConfirmationStep } from "./save-confirmation-dialog";
 import { createShipment, updateShipment, type ShipmentFormInput } from "@/lib/actions/save-shipment";
 import { saveCustomConfigValue } from "@/lib/actions/save-custom-config-value";
+import { formatCurrency } from "@/lib/format-currency";
+import { ENTRY_FORM_SECTIONS, getSectionCompletionState } from "@/lib/entry-form-sections";
 import {
   checkMinimumIdentification,
   isDuplicateShipmentNo,
@@ -26,6 +30,15 @@ import {
   SAVE_SHIPMENT_ERROR_DUPLICATE_SHIPMENT_NO,
   SAVE_SHIPMENT_ERROR_MIN_IDENTIFICATION,
 } from "@/lib/constants/shipment";
+
+const PAID_PAYMENT_STATUSES = new Set(["Payment Received"]);
+const PARTIAL_PAYMENT_STATUSES = new Set(["Partial Paid"]);
+
+function getPaymentStatusBadgeVariant(status: string): "paid" | "partial" | "pending" {
+  if (PAID_PAYMENT_STATUSES.has(status)) return "paid";
+  if (PARTIAL_PAYMENT_STATUSES.has(status)) return "partial";
+  return "pending";
+}
 
 export type EntryFormLookups = {
   eligibleLocations: string[];
@@ -77,12 +90,52 @@ export function EntryFormDialog({
 
   const [confirmationStep, setConfirmationStep] = useState<SaveConfirmationStep | null>(null);
   const [saving, setSaving] = useState(false);
+  const [currentSectionIndex, setCurrentSectionIndex] = useState(0);
+  const sectionRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const bodyRef = useRef<HTMLDivElement | null>(null);
 
   const isDuplicateShipmentNoNow = isDuplicateShipmentNo(
     values.shipment_no,
     activeShipments,
     initialValues?.id,
   );
+
+  const vehicleAndDriverKnown =
+    !isNewVehicle(values.vehicle_no, lookups.knownVehicles) && !isNewDriver(values.driver_name, lookups.knownDrivers);
+
+  const sectionCompletion = useMemo(
+    () => getSectionCompletionState(values, isTollApplicableNow),
+    [values, isTollApplicableNow],
+  );
+
+  useEffect(() => {
+    if (!open) return;
+
+    const rootElement = bodyRef.current;
+    if (!rootElement) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visibleEntry = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (!visibleEntry) return;
+
+        const index = sectionRefs.current.findIndex((node) => node === visibleEntry.target);
+        if (index !== -1) setCurrentSectionIndex(index);
+      },
+      { root: rootElement, threshold: 0.3 },
+    );
+
+    sectionRefs.current.forEach((node) => {
+      if (node) observer.observe(node);
+    });
+
+    return () => {
+      observer.disconnect();
+      setCurrentSectionIndex(0);
+    };
+  }, [open]);
 
   async function persist() {
     setSaving(true);
@@ -164,52 +217,201 @@ export function EntryFormDialog({
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-h-[85vh] max-w-3xl overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>{isEditMode ? "Edit Entry" : "New Entry"}</DialogTitle>
-          </DialogHeader>
-
-          <div className="flex flex-col gap-6">
-            <EntryFormGroupShipmentVehicle
-              values={values}
-              onFieldChange={setField}
-              suggestions={{
-                enteredBy: lookups.enteredBySuggestions,
-                vehicleNo: lookups.vehicleNoSuggestions,
-                lrNo: lookups.lrNoSuggestions,
-                driverName: lookups.driverNameSuggestions,
-              }}
-              isNewVehicle={isNewVehicle(values.vehicle_no, lookups.knownVehicles)}
-              isNewDriver={isNewDriver(values.driver_name, lookups.knownDrivers)}
-              isDuplicateShipmentNo={isDuplicateShipmentNoNow}
-            />
-            <EntryFormGroupRouteProduct
-              values={values}
-              onFieldChange={setField}
-              onUnitChange={setUnit}
-              suggestions={{
-                loadedFrom: lookups.loadedFromSuggestions,
-                loadedTo: lookups.loadedToSuggestions,
-                loadingRefinery: lookups.loadingRefinerySuggestions,
-              }}
-              products={lookups.products}
-              loadingPartyNames={lookups.loadingPartyNames}
-              onCustomProductSaved={(product) => void saveCustomConfigValue(PRODUCTS_TABLE, product)}
-              onCustomPartySaved={(name) =>
-                void saveCustomConfigValue(LOADING_PARTY_NAMES_TABLE, name, { isCustom: true })
-              }
-            />
-            <EntryFormGroupBilling
-              values={values}
-              onFieldChange={setField}
-              billAmountPreview={billAmountPreview}
-              shortAmountPreview={shortAmountPreview}
-            />
-            <EntryFormGroupToll values={values} onFieldChange={setField} isTollApplicable={isTollApplicableNow} />
-            <EntryFormGroupPayment values={values} onFieldChange={setField} paymentStatusOptions={paymentStatusOptions} />
+        <DialogContent className="grid max-h-[85vh] w-full max-w-[min(96vw,64rem)] grid-cols-[28px_1fr] grid-rows-[auto_1fr_auto] gap-0 overflow-hidden p-0 sm:max-w-[min(96vw,64rem)]">
+          <div
+            className="row-span-3 flex flex-col items-center gap-3 border-r border-border bg-muted/40 py-6"
+            aria-hidden="true"
+          >
+            {ENTRY_FORM_SECTIONS.map((section, index) => (
+              <div key={section} className="flex flex-1 flex-col items-center gap-3 first:flex-none last:flex-none">
+                {index > 0 && <div className="w-px flex-1 bg-border" />}
+                <span
+                  data-testid={`section-rail-dot-${section}`}
+                  data-state={
+                    index === currentSectionIndex ? "current" : sectionCompletion[section] ? "filled" : "empty"
+                  }
+                  className="size-2.5 shrink-0 rounded-full bg-border data-[state=current]:size-3 data-[state=current]:bg-primary data-[state=current]:ring-4 data-[state=current]:ring-primary/25 data-[state=filled]:bg-primary data-[state=filled]:ring-3 data-[state=filled]:ring-primary/20"
+                />
+              </div>
+            ))}
           </div>
 
-          <DialogFooter>
+          <DialogHeader className="gap-3 border-b border-border px-6 py-5">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex flex-col gap-1">
+                <span className="text-[10.5px] font-bold tracking-wide text-primary uppercase">
+                  {isEditMode ? "Editing entry" : "New entry"}
+                </span>
+                <DialogTitle className="text-lg">
+                  {values.shipment_no.trim().length > 0 ? values.shipment_no : "Untitled shipment"}
+                </DialogTitle>
+                <p className="text-xs text-muted-foreground">
+                  {[values.vehicle_no, values.driver_name, values.date_of_loading].filter(Boolean).join(" · ") ||
+                    "Fill in shipment details below"}
+                </p>
+              </div>
+              <div className="shrink-0 text-right">
+                <div className="text-[10.5px] font-bold tracking-wide text-muted-foreground uppercase">
+                  Net payable
+                </div>
+                <div className="font-mono text-2xl font-bold tabular-nums text-primary">
+                  {formatCurrency(billAmountPreview)}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <Badge variant={getPaymentStatusBadgeVariant(values.payment_status)}>
+                Trip payment: {values.payment_status || "Not set"}
+              </Badge>
+              {isTollApplicableNow && (
+                <Badge variant={getPaymentStatusBadgeVariant(values.toll_payment_status)}>
+                  Toll: {values.toll_payment_status || "Not set"}
+                </Badge>
+              )}
+              <Badge variant={vehicleAndDriverKnown ? "paid" : "pending"}>
+                {vehicleAndDriverKnown ? (
+                  <CheckCircle2 className="size-3" />
+                ) : (
+                  <Info className="size-3" />
+                )}
+                {vehicleAndDriverKnown ? "Vehicle & driver on file" : "New vehicle or driver"}
+              </Badge>
+            </div>
+          </DialogHeader>
+
+          <div ref={bodyRef} className="grid grid-cols-1 gap-4 overflow-y-auto px-6 py-5 lg:grid-cols-[1fr_240px] lg:items-start">
+            <div className="flex min-w-0 flex-col gap-4">
+              <div ref={(node) => { sectionRefs.current[0] = node; }}>
+                <EntryFormGroupShipmentVehicle
+                  values={values}
+                  onFieldChange={setField}
+                  suggestions={{
+                    enteredBy: lookups.enteredBySuggestions,
+                    vehicleNo: lookups.vehicleNoSuggestions,
+                    lrNo: lookups.lrNoSuggestions,
+                    driverName: lookups.driverNameSuggestions,
+                  }}
+                  isNewVehicle={isNewVehicle(values.vehicle_no, lookups.knownVehicles)}
+                  isNewDriver={isNewDriver(values.driver_name, lookups.knownDrivers)}
+                  isDuplicateShipmentNo={isDuplicateShipmentNoNow}
+                />
+              </div>
+              <div ref={(node) => { sectionRefs.current[1] = node; }}>
+                <EntryFormGroupRouteProduct
+                  values={values}
+                  onFieldChange={setField}
+                  onUnitChange={setUnit}
+                  suggestions={{
+                    loadedFrom: lookups.loadedFromSuggestions,
+                    loadedTo: lookups.loadedToSuggestions,
+                    loadingRefinery: lookups.loadingRefinerySuggestions,
+                  }}
+                  products={lookups.products}
+                  loadingPartyNames={lookups.loadingPartyNames}
+                  onCustomProductSaved={(product) => void saveCustomConfigValue(PRODUCTS_TABLE, product)}
+                  onCustomPartySaved={(name) =>
+                    void saveCustomConfigValue(LOADING_PARTY_NAMES_TABLE, name, { isCustom: true })
+                  }
+                />
+              </div>
+              <div ref={(node) => { sectionRefs.current[2] = node; }}>
+                <EntryFormGroupBilling
+                  values={values}
+                  onFieldChange={setField}
+                  billAmountPreview={billAmountPreview}
+                  shortAmountPreview={shortAmountPreview}
+                />
+              </div>
+              <div ref={(node) => { sectionRefs.current[3] = node; }}>
+                <EntryFormGroupToll values={values} onFieldChange={setField} isTollApplicable={isTollApplicableNow} />
+              </div>
+              <div ref={(node) => { sectionRefs.current[4] = node; }}>
+                <EntryFormGroupPayment values={values} onFieldChange={setField} paymentStatusOptions={paymentStatusOptions} />
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-4 lg:sticky lg:top-0">
+              <section className="overflow-hidden rounded-lg border border-border bg-card">
+                <div className="flex items-center gap-2.5 border-b border-border px-4 py-2.5">
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-primary/20 text-primary">
+                    <Compass className="size-3.5" />
+                  </span>
+                  <h3 className="text-[13px] font-semibold">Trip summary</h3>
+                </div>
+                <div className="flex flex-col gap-3 p-4 text-xs">
+                  <div className="flex flex-col gap-0.5">
+                    <span className="text-[10.5px] font-semibold tracking-wide text-muted-foreground uppercase">
+                      Route distance
+                    </span>
+                    <span className="text-[13px] font-medium tabular-nums">
+                      {values.rtkm > 0 ? `${values.rtkm} km` : "Not set"}
+                    </span>
+                  </div>
+                  <div className="flex flex-col gap-0.5">
+                    <span className="text-[10.5px] font-semibold tracking-wide text-muted-foreground uppercase">
+                      Load size
+                    </span>
+                    <span className="text-[13px] font-medium tabular-nums">
+                      {values.vehicle_qnt} {values.vehicle_qnt_unit}
+                    </span>
+                  </div>
+                  <div className="h-px bg-border" />
+                  <div className="flex flex-col gap-0.5">
+                    <span className="text-[10.5px] font-semibold tracking-wide text-muted-foreground uppercase">
+                      Toll amount
+                    </span>
+                    <span className="text-[13px] font-medium tabular-nums">{formatCurrency(values.toll_amount)}</span>
+                  </div>
+                  <div className="flex flex-col gap-0.5">
+                    <span className="text-[10.5px] font-semibold tracking-wide text-muted-foreground uppercase">
+                      Received so far
+                    </span>
+                    <span className="text-[13px] font-medium tabular-nums">{formatCurrency(values.payment_recd)}</span>
+                  </div>
+                </div>
+              </section>
+
+              <section className="overflow-hidden rounded-lg border border-border bg-card">
+                <div className="flex items-center gap-2.5 border-b border-border px-4 py-2.5">
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-primary/20 text-primary">
+                    <ClipboardList className="size-3.5" />
+                  </span>
+                  <h3 className="text-[13px] font-semibold">Checks</h3>
+                </div>
+                <div className="flex flex-col gap-2.5 p-4">
+                  <div className="flex items-start gap-2 text-xs text-muted-foreground">
+                    {vehicleAndDriverKnown ? (
+                      <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-primary" />
+                    ) : (
+                      <Info className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
+                    )}
+                    {vehicleAndDriverKnown
+                      ? "Vehicle and driver already on file"
+                      : "New vehicle or driver — confirmed on save"}
+                  </div>
+                  <div className="flex items-start gap-2 text-xs text-muted-foreground">
+                    {isDuplicateShipmentNoNow ? (
+                      <Info className="mt-0.5 size-3.5 shrink-0 text-destructive" />
+                    ) : (
+                      <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-primary" />
+                    )}
+                    {isDuplicateShipmentNoNow ? "Shipment No. is already in use" : "Shipment No. is unique"}
+                  </div>
+                  <div className="flex items-start gap-2 text-xs text-muted-foreground">
+                    {isLicenseMissing(values.license_no) ? (
+                      <Info className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
+                    ) : (
+                      <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-primary" />
+                    )}
+                    {isLicenseMissing(values.license_no) ? "License No. is blank" : "License No. on file"}
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+
+          <DialogFooter className="mx-0 mb-0 rounded-b-none border-t border-border bg-muted/50 px-6 py-4">
             <Button variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>

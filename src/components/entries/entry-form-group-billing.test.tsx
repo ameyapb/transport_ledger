@@ -4,7 +4,7 @@ import { EntryFormGroupBilling } from "./entry-form-group-billing";
 import { buildDefaultEntryFormValues } from "@/lib/constants/entry-form-defaults";
 
 describe("EntryFormGroupBilling", () => {
-  it("renders Bill Amount and Short Amount as non-editable text, not inputs", () => {
+  it("renders Bill Amount and Short Amount as non-editable, currency-formatted text, not inputs", () => {
     render(
       <EntryFormGroupBilling
         values={buildDefaultEntryFormValues("2026-08-10", null)}
@@ -15,8 +15,8 @@ describe("EntryFormGroupBilling", () => {
     );
 
     expect(screen.queryByLabelText(/bill amount/i)).not.toBeInTheDocument();
-    expect(screen.getByText("1234.56")).toBeInTheDocument();
-    expect(screen.getByText("78.9")).toBeInTheDocument();
+    expect(screen.getByText("₹1,235")).toBeInTheDocument();
+    expect(screen.getByText("₹79")).toBeInTheDocument();
   });
 
   it("Rate, Short Qty, and Shortage Rate remain editable inputs", () => {
