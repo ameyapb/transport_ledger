@@ -1,24 +1,19 @@
 import { EXPORT_COLUMNS, type ExportColumnKey } from "@/lib/constants/export-columns";
+import {
+  matchesShipmentDateVehicleFilter,
+  type ShipmentDateVehicleFilter,
+} from "./shipment-date-vehicle-filter";
 import type { ShipmentRow } from "@/lib/actions/save-shipment";
 
 export type ExportRow = Partial<Record<ExportColumnKey, string | number>>;
 
-export type ExportRowFilters = {
-  dateFrom?: string;
-  dateTo?: string;
-  vehicleNo?: string;
-};
+export type ExportRowFilters = ShipmentDateVehicleFilter;
 
 export function filterShipmentsForExport(
   shipments: ShipmentRow[],
   filters: ExportRowFilters,
 ): ShipmentRow[] {
-  return shipments.filter((shipment) => {
-    if (filters.dateFrom && shipment.date_of_loading < filters.dateFrom) return false;
-    if (filters.dateTo && shipment.date_of_loading > filters.dateTo) return false;
-    if (filters.vehicleNo && shipment.vehicle_no !== filters.vehicleNo) return false;
-    return true;
-  });
+  return shipments.filter((shipment) => matchesShipmentDateVehicleFilter(shipment, filters));
 }
 
 export function buildExportRows(
