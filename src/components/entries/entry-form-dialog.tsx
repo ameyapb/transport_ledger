@@ -15,6 +15,7 @@ import { createShipment, updateShipment, type ShipmentFormInput } from "@/lib/ac
 import { saveCustomConfigValue } from "@/lib/actions/save-custom-config-value";
 import {
   checkMinimumIdentification,
+  isDuplicateShipmentNo,
   isLicenseMissing,
   isNewDriver,
   isNewVehicle,
@@ -22,6 +23,7 @@ import {
 import {
   LOADING_PARTY_NAMES_TABLE,
   PRODUCTS_TABLE,
+  SAVE_SHIPMENT_ERROR_DUPLICATE_SHIPMENT_NO,
   SAVE_SHIPMENT_ERROR_MIN_IDENTIFICATION,
 } from "@/lib/constants/shipment";
 
@@ -49,6 +51,7 @@ type EntryFormDialogProps = {
   defaults: ShipmentFormInput;
   onSaved: (id: string) => void;
   fetchRtkm?: (loadedFrom: string, loadedTo: string) => Promise<number | null>;
+  activeShipments?: { id: string; shipment_no: string }[];
 };
 
 export function EntryFormDialog({
@@ -59,6 +62,7 @@ export function EntryFormDialog({
   defaults,
   onSaved,
   fetchRtkm = async () => null,
+  activeShipments = [],
 }: EntryFormDialogProps) {
   const isEditMode = initialValues !== null;
   const { values, setField, setUnit, isTollApplicableNow, billAmountPreview, shortAmountPreview, paymentStatusOptions } =
@@ -66,6 +70,12 @@ export function EntryFormDialog({
 
   const [confirmationStep, setConfirmationStep] = useState<SaveConfirmationStep | null>(null);
   const [saving, setSaving] = useState(false);
+
+  const isDuplicateShipmentNoNow = isDuplicateShipmentNo(
+    values.shipment_no,
+    activeShipments,
+    initialValues?.id,
+  );
 
   async function persist() {
     setSaving(true);
@@ -103,6 +113,11 @@ export function EntryFormDialog({
   function handleSaveClick() {
     if (!checkMinimumIdentification(values.vehicle_no, values.shipment_no, values.lr_no)) {
       toast.error(SAVE_SHIPMENT_ERROR_MIN_IDENTIFICATION);
+      return;
+    }
+
+    if (isDuplicateShipmentNoNow) {
+      toast.error(SAVE_SHIPMENT_ERROR_DUPLICATE_SHIPMENT_NO);
       return;
     }
 
@@ -159,7 +174,7 @@ export function EntryFormDialog({
               }}
               isNewVehicle={isNewVehicle(values.vehicle_no, lookups.knownVehicles)}
               isNewDriver={isNewDriver(values.driver_name, lookups.knownDrivers)}
-              isDuplicateShipmentNo={false}
+              isDuplicateShipmentNo={isDuplicateShipmentNoNow}
             />
             <EntryFormGroupRouteProduct
               values={values}

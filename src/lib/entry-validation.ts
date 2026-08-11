@@ -16,6 +16,18 @@ export function isNewDriver(driverName: string, knownDrivers: string[]): boolean
   return !knownDrivers.some((known) => known.trim().toUpperCase() === normalized);
 }
 
+export function isDuplicateShipmentNo(
+  shipmentNo: string,
+  activeShipments: { id: string; shipment_no: string }[],
+  excludeId?: string,
+): boolean {
+  const normalized = shipmentNo.trim().toUpperCase();
+  if (normalized.length === 0) return false;
+  return activeShipments.some(
+    (shipment) => shipment.id !== excludeId && shipment.shipment_no.trim().toUpperCase() === normalized,
+  );
+}
+
 export function isLicenseMissing(licenseNo: string): boolean {
   return licenseNo.trim().length === 0;
 }

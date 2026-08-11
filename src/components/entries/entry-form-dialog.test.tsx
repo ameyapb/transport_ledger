@@ -4,7 +4,10 @@ import userEvent from "@testing-library/user-event";
 import { EntryFormDialog } from "./entry-form-dialog";
 import { buildDefaultEntryFormValues } from "@/lib/constants/entry-form-defaults";
 import { Toaster } from "@/components/ui/sonner";
-import { SAVE_SHIPMENT_ERROR_MIN_IDENTIFICATION } from "@/lib/constants/shipment";
+import {
+  SAVE_SHIPMENT_ERROR_DUPLICATE_SHIPMENT_NO,
+  SAVE_SHIPMENT_ERROR_MIN_IDENTIFICATION,
+} from "@/lib/constants/shipment";
 
 const mockCreateShipment = vi.fn();
 vi.mock("@/lib/actions/save-shipment", async () => {
@@ -58,6 +61,33 @@ describe("EntryFormDialog - save chain", () => {
 
     expect(mockCreateShipment).not.toHaveBeenCalled();
     expect(await screen.findByText(SAVE_SHIPMENT_ERROR_MIN_IDENTIFICATION)).toBeInTheDocument();
+  });
+
+  it("shows a live warning and blocks save when Shipment No. duplicates an active shipment", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <EntryFormDialog
+          open
+          onOpenChange={() => {}}
+          initialValues={null}
+          lookups={baseLookups}
+          onSaved={vi.fn()}
+          defaults={buildDefaultEntryFormValues("2026-08-10", null)}
+          activeShipments={[{ id: "existing-1", shipment_no: "SHP-1" }]}
+        />
+        <Toaster />
+      </>,
+    );
+
+    await user.type(screen.getByLabelText("Shipment No."), "shp-1");
+
+    expect(await screen.findByText("This Shipment No. is already in use.")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /save/i }));
+
+    expect(mockCreateShipment).not.toHaveBeenCalled();
+    expect(await screen.findByText(SAVE_SHIPMENT_ERROR_DUPLICATE_SHIPMENT_NO)).toBeInTheDocument();
   });
 
   it(

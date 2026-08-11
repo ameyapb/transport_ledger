@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EntriesTable } from "@/components/entries/entries-table";
 import { EntriesFilterBar } from "@/components/entries/entries-filter-bar";
 import { EntryFormDialog, type EntryFormLookups } from "@/components/entries/entry-form-dialog";
@@ -27,6 +28,11 @@ type EntriesPageClientProps = {
   lookups: EntryFormLookups;
   lastEnteredBy: string | null;
 };
+
+const ENTRIES_SUB_TABS = {
+  DAILY_LOADING: "daily-loading",
+  STATEMENT_OF_BILLS: "statement-of-bills",
+} as const;
 
 export function EntriesPageClient({ initialShipments, lookups, lastEnteredBy }: EntriesPageClientProps) {
   const router = useRouter();
@@ -66,6 +72,11 @@ export function EntriesPageClient({ initialShipments, lookups, lastEnteredBy }: 
     [initialShipments],
   );
 
+  const activeShipments = useMemo(
+    () => initialShipments.map((shipment) => ({ id: shipment.id, shipment_no: shipment.shipment_no })),
+    [initialShipments],
+  );
+
   function openNewEntry() {
     setEditingShipment(null);
     setDialogOpen(true);
@@ -94,7 +105,7 @@ export function EntriesPageClient({ initialShipments, lookups, lastEnteredBy }: 
   return (
     <div className="flex flex-col gap-4 p-8">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Entries — Daily Loading</h1>
+        <h1 className="text-2xl font-semibold">Entries</h1>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => setImportDialogOpen(true)}>
             Import Data
@@ -106,16 +117,29 @@ export function EntriesPageClient({ initialShipments, lookups, lastEnteredBy }: 
         </div>
       </div>
 
-      <EntriesFilterBar
-        search={search}
-        onSearchChange={setSearch}
-        paymentStatus={paymentStatusFilter}
-        onPaymentStatusChange={setPaymentStatusFilter}
-        tollStatus={tollStatusFilter}
-        onTollStatusChange={setTollStatusFilter}
-      />
+      <Tabs defaultValue={ENTRIES_SUB_TABS.DAILY_LOADING}>
+        <TabsList>
+          <TabsTrigger value={ENTRIES_SUB_TABS.DAILY_LOADING}>Daily Loading</TabsTrigger>
+          <TabsTrigger value={ENTRIES_SUB_TABS.STATEMENT_OF_BILLS}>Statement of Bills</TabsTrigger>
+        </TabsList>
 
-      <EntriesTable shipments={filteredShipments} onRowClick={openEditEntry} onDelete={handleDelete} />
+        <TabsContent value={ENTRIES_SUB_TABS.DAILY_LOADING} className="flex flex-col gap-4">
+          <EntriesFilterBar
+            search={search}
+            onSearchChange={setSearch}
+            paymentStatus={paymentStatusFilter}
+            onPaymentStatusChange={setPaymentStatusFilter}
+            tollStatus={tollStatusFilter}
+            onTollStatusChange={setTollStatusFilter}
+          />
+
+          <EntriesTable shipments={filteredShipments} onRowClick={openEditEntry} onDelete={handleDelete} />
+        </TabsContent>
+
+        <TabsContent value={ENTRIES_SUB_TABS.STATEMENT_OF_BILLS}>
+          <p className="p-8 text-muted-foreground">Coming in Phase 4.</p>
+        </TabsContent>
+      </Tabs>
 
       <EntriesPrintView rows={printRows} columns={EXPORT_COLUMNS} />
 
@@ -126,6 +150,7 @@ export function EntriesPageClient({ initialShipments, lookups, lastEnteredBy }: 
         lookups={lookups}
         defaults={buildDefaultEntryFormValues(new Date().toISOString().slice(0, 10), lastEnteredBy)}
         fetchRtkm={fetchRtkmForRoute}
+        activeShipments={activeShipments}
         onSaved={() => router.refresh()}
       />
 
