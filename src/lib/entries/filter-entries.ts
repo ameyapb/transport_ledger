@@ -22,6 +22,9 @@ export type EntriesFilterCriteria = {
   search: string;
   paymentStatus: EntriesStatusFilterValue;
   tollStatus: EntriesStatusFilterValue;
+  dateFrom?: string;
+  dateTo?: string;
+  vehicleNo?: string;
 };
 
 function matchesSearch(shipment: ShipmentRow, search: string): boolean {
@@ -38,6 +41,17 @@ function matchesStatusFilter(value: string, filter: EntriesStatusFilterValue): b
   return bucketPaymentStatus(value) === filter;
 }
 
+function matchesDateRange(dateOfLoading: string, dateFrom?: string, dateTo?: string): boolean {
+  if (dateFrom && dateOfLoading < dateFrom) return false;
+  if (dateTo && dateOfLoading > dateTo) return false;
+  return true;
+}
+
+function matchesVehicle(vehicleNo: string, filterVehicleNo?: string): boolean {
+  if (!filterVehicleNo) return true;
+  return vehicleNo === filterVehicleNo;
+}
+
 export function filterEntries(
   shipments: ShipmentRow[],
   criteria: EntriesFilterCriteria,
@@ -46,6 +60,8 @@ export function filterEntries(
     (shipment) =>
       matchesSearch(shipment, criteria.search) &&
       matchesStatusFilter(shipment.payment_status, criteria.paymentStatus) &&
-      matchesStatusFilter(shipment.toll_status, criteria.tollStatus),
+      matchesStatusFilter(shipment.toll_status, criteria.tollStatus) &&
+      matchesDateRange(shipment.date_of_loading, criteria.dateFrom, criteria.dateTo) &&
+      matchesVehicle(shipment.vehicle_no, criteria.vehicleNo),
   );
 }

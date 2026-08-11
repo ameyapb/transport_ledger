@@ -112,4 +112,22 @@ describe("filterEntries", () => {
 
     expect(result).toEqual([expect.objectContaining({ id: "match" })]);
   });
+
+  it("applies an optional inclusive date range on date_of_loading", () => {
+    const shipments = [
+      buildShipment({ id: "1", date_of_loading: "2026-07-31" }),
+      buildShipment({ id: "2", date_of_loading: "2026-08-05" }),
+    ];
+    const result = filterEntries(shipments, { ...criteriaAll, dateFrom: "2026-08-01" });
+    expect(result).toEqual([expect.objectContaining({ id: "2" })]);
+  });
+
+  it("applies an optional exact vehicleNo filter", () => {
+    const shipments = [
+      buildShipment({ id: "1", vehicle_no: "MH01AB1234" }),
+      buildShipment({ id: "2", vehicle_no: "MH02CD5678" }),
+    ];
+    const result = filterEntries(shipments, { ...criteriaAll, vehicleNo: "MH02CD5678" });
+    expect(result).toEqual([expect.objectContaining({ id: "2" })]);
+  });
 });
