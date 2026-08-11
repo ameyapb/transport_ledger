@@ -17,3 +17,6 @@ export const SAVE_SHIPMENT_ERROR_DUPLICATE_SHIPMENT_NO =
 export const SAVE_SHIPMENT_ERROR_WRITE_FAILED = "Could not save the entry. Please try again.";
 export const SAVE_SHIPMENT_ACTION_LOG_LABEL_CREATE = "create";
 export const SAVE_SHIPMENT_ACTION_LOG_LABEL_UPDATE = "update";
+
+export const IMPORT_SHIPMENTS_ERROR_WRITE_FAILED = "Could not import entries. Please try again.";
+export const IMPORT_SHIPMENTS_ACTION_LOG_LABEL = "import";
