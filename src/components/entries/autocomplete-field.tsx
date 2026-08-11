@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
@@ -25,6 +25,7 @@ export function AutocompleteField({
 }: AutocompleteFieldProps) {
   const [open, setOpen] = useState(false);
   const fieldId = `autocomplete-${label.toLowerCase().replace(/\s+/g, "-")}`;
+  const anchorRef = useRef<HTMLInputElement | null>(null);
 
   function handleInputChange(next: string) {
     onChange(uppercase ? next.toUpperCase() : next);
@@ -36,6 +37,7 @@ export function AutocompleteField({
       <Popover open={open && suggestions.length > 0} onOpenChange={setOpen}>
         <PopoverAnchor asChild>
           <Input
+            ref={anchorRef}
             id={fieldId}
             value={value}
             placeholder={placeholder}
@@ -44,7 +46,14 @@ export function AutocompleteField({
             autoComplete="off"
           />
         </PopoverAnchor>
-        <PopoverContent align="start" className="p-0" onOpenAutoFocus={(event) => event.preventDefault()}>
+        <PopoverContent
+          align="start"
+          className="p-0"
+          onOpenAutoFocus={(event) => event.preventDefault()}
+          onInteractOutside={(event) => {
+            if (event.target === anchorRef.current) event.preventDefault();
+          }}
+        >
           <Command>
             <CommandList>
               <CommandEmpty>No matches</CommandEmpty>
