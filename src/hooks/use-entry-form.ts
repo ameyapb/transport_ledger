@@ -19,6 +19,7 @@ type UseEntryFormOptions = {
   eligibleTenders: string[];
   fetchRtkm: (loadedFrom: string, loadedTo: string) => Promise<number | null>;
   defaults: ShipmentFormInput;
+  open: boolean;
 };
 
 export function useEntryForm({
@@ -27,9 +28,16 @@ export function useEntryForm({
   eligibleTenders,
   fetchRtkm,
   defaults,
+  open,
 }: UseEntryFormOptions) {
   const [values, setValues] = useState<ShipmentFormInput>(initialValues ?? defaults);
   const isNewEntry = initialValues === null;
+
+  useEffect(() => {
+    if (!open) return;
+    setValues(initialValues ?? defaults);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, initialValues]);
 
   const isTollApplicableNow = isTollApplicable(
     values.loaded_from,

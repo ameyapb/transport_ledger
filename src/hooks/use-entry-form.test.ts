@@ -15,6 +15,7 @@ function setup(fetchRtkm = vi.fn().mockResolvedValue(null)) {
       eligibleTenders: ELIGIBLE_TENDERS,
       fetchRtkm,
       defaults: buildDefaultEntryFormValues("2026-08-10", null),
+      open: true,
     }),
   );
 }
@@ -103,6 +104,58 @@ describe("useEntryForm - RTKM autofill", () => {
 
     await waitFor(() => expect(fetchRtkm).not.toHaveBeenCalled());
     expect(result.current.values.rtkm).toBe(5);
+  });
+});
+
+describe("useEntryForm - reopen with new initialValues", () => {
+  it("loads the newly selected entry's values instead of keeping the previously edited entry's values", () => {
+    const defaults = buildDefaultEntryFormValues("2026-08-10", null);
+    const firstEntry = { ...defaults, shipment_no: "SHP-1", vehicle_no: "MH01AB1111" };
+    const secondEntry = { ...defaults, shipment_no: "SHP-2", vehicle_no: "MH02CD2222" };
+
+    const { result, rerender } = renderHook(
+      ({ initialValues, open }) =>
+        useEntryForm({
+          initialValues,
+          eligibleLocations: ELIGIBLE_LOCATIONS,
+          eligibleTenders: ELIGIBLE_TENDERS,
+          fetchRtkm: vi.fn().mockResolvedValue(null),
+          defaults,
+          open,
+        }),
+      { initialProps: { initialValues: firstEntry, open: true } },
+    );
+
+    expect(result.current.values.shipment_no).toBe("SHP-1");
+
+    rerender({ initialValues: secondEntry, open: true });
+
+    expect(result.current.values.shipment_no).toBe("SHP-2");
+    expect(result.current.values.vehicle_no).toBe("MH02CD2222");
+  });
+
+  it("resets to defaults when reopened for a new entry after editing an existing one", () => {
+    const defaults = buildDefaultEntryFormValues("2026-08-10", null);
+    const existingEntry = { ...defaults, shipment_no: "SHP-1", vehicle_no: "MH01AB1111" };
+
+    const { result, rerender } = renderHook(
+      ({ initialValues, open }) =>
+        useEntryForm({
+          initialValues,
+          eligibleLocations: ELIGIBLE_LOCATIONS,
+          eligibleTenders: ELIGIBLE_TENDERS,
+          fetchRtkm: vi.fn().mockResolvedValue(null),
+          defaults,
+          open,
+        }),
+      { initialProps: { initialValues: existingEntry as typeof defaults | null, open: true } },
+    );
+
+    expect(result.current.values.shipment_no).toBe("SHP-1");
+
+    rerender({ initialValues: null, open: true });
+
+    expect(result.current.values.shipment_no).toBe(defaults.shipment_no);
   });
 });
 

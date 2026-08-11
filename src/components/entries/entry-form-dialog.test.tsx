@@ -1,5 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
+import type { ShipmentFormInput } from "@/lib/actions/save-shipment";
 import userEvent from "@testing-library/user-event";
 import { EntryFormDialog } from "./entry-form-dialog";
 import { buildDefaultEntryFormValues } from "@/lib/constants/entry-form-defaults";
@@ -113,4 +114,48 @@ describe("EntryFormDialog - save chain", () => {
     },
     15000,
   );
+});
+
+describe("EntryFormDialog - reopening for a different entry", () => {
+  it("shows the newly selected entry's data instead of the previously edited entry's data", async () => {
+    const firstEntry: ShipmentFormInput & { id: string } = {
+      ...buildDefaultEntryFormValues("2026-08-10", null),
+      id: "entry-1",
+      shipment_no: "SHP-FIRST",
+      vehicle_no: "MH01AB1111",
+    };
+    const secondEntry: ShipmentFormInput & { id: string } = {
+      ...buildDefaultEntryFormValues("2026-08-10", null),
+      id: "entry-2",
+      shipment_no: "SHP-SECOND",
+      vehicle_no: "MH02CD2222",
+    };
+
+    const { rerender } = render(
+      <EntryFormDialog
+        open
+        onOpenChange={() => {}}
+        initialValues={firstEntry}
+        lookups={baseLookups}
+        onSaved={vi.fn()}
+        defaults={buildDefaultEntryFormValues("2026-08-10", null)}
+      />,
+    );
+
+    expect(await screen.findByDisplayValue("SHP-FIRST")).toBeInTheDocument();
+
+    rerender(
+      <EntryFormDialog
+        open
+        onOpenChange={() => {}}
+        initialValues={secondEntry}
+        lookups={baseLookups}
+        onSaved={vi.fn()}
+        defaults={buildDefaultEntryFormValues("2026-08-10", null)}
+      />,
+    );
+
+    expect(await screen.findByDisplayValue("SHP-SECOND")).toBeInTheDocument();
+    expect(screen.queryByDisplayValue("SHP-FIRST")).not.toBeInTheDocument();
+  });
 });

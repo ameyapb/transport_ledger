@@ -66,7 +66,14 @@ export function EntryFormDialog({
 }: EntryFormDialogProps) {
   const isEditMode = initialValues !== null;
   const { values, setField, setUnit, isTollApplicableNow, billAmountPreview, shortAmountPreview, paymentStatusOptions } =
-    useEntryForm({ initialValues, eligibleLocations: lookups.eligibleLocations, eligibleTenders: lookups.eligibleTenders, fetchRtkm, defaults });
+    useEntryForm({
+      initialValues,
+      eligibleLocations: lookups.eligibleLocations,
+      eligibleTenders: lookups.eligibleTenders,
+      fetchRtkm,
+      defaults,
+      open,
+    });
 
   const [confirmationStep, setConfirmationStep] = useState<SaveConfirmationStep | null>(null);
   const [saving, setSaving] = useState(false);
