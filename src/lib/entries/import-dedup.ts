@@ -1,0 +1,88 @@
+import { EXPORT_COLUMNS } from "@/lib/constants/export-columns";
+import type { ShipmentFormInput, ShipmentRow } from "@/lib/actions/save-shipment";
+
+const NUMERIC_FORM_FIELDS = new Set<keyof ShipmentFormInput>([
+  "vehicle_qnt",
+  "rtkm",
+  "rate",
+  "short_qty",
+  "shortage_rate",
+  "toll_amount",
+  "cash_toll",
+  "toll_short",
+  "payment_recd",
+]);
+
+const LABEL_TO_FORM_FIELD = new Map(
+  EXPORT_COLUMNS.filter((column) => column.field !== "sr_no" && column.field !== "bill_amount" && column.field !== "short_amount").map(
+    (column) => [column.label, column.field as keyof ShipmentFormInput],
+  ),
+);
+
+export function buildShipmentSignature(record: {
+  vehicle_no: string;
+  shipment_no: string;
+  date_of_loading: string;
+  lr_no: string;
+}): string {
+  return [record.vehicle_no, record.shipment_no, record.date_of_loading, record.lr_no]
+    .join("|")
+    .toLowerCase();
+}
+
+export function normalizeCsvRow(labeledRow: Record<string, string>): {
+  input: Partial<ShipmentFormInput>;
+  skipped: boolean;
+} {
+  const input: Partial<ShipmentFormInput> = {};
+
+  for (const [label, rawValue] of Object.entries(labeledRow)) {
+    const field = LABEL_TO_FORM_FIELD.get(label);
+    if (!field) continue;
+
+    if (NUMERIC_FORM_FIELDS.has(field)) {
+      (input as Record<string, number>)[field] = Number(rawValue) || 0;
+    } else {
+      (input as Record<string, string>)[field] = rawValue ?? "";
+    }
+  }
+
+  const skipped = !input.vehicle_no?.trim() && !input.shipment_no?.trim() && !input.lr_no?.trim();
+
+  return { input, skipped };
+}
+
+export function partitionNewAndDuplicate(
+  candidates: Partial<ShipmentFormInput>[],
+  existing: ShipmentRow[],
+): { toInsert: ShipmentFormInput[]; duplicateCount: number; skippedCount: number } {
+  const existingSignatures = new Set(existing.map((row) => buildShipmentSignature(row)));
+  const toInsert: ShipmentFormInput[] = [];
+  let duplicateCount = 0;
+  let skippedCount = 0;
+
+  for (const candidate of candidates) {
+    const identityFields = {
+      vehicle_no: candidate.vehicle_no ?? "",
+      shipment_no: candidate.shipment_no ?? "",
+      date_of_loading: candidate.date_of_loading ?? "",
+      lr_no: candidate.lr_no ?? "",
+    };
+
+    if (!identityFields.vehicle_no.trim() && !identityFields.shipment_no.trim() && !identityFields.lr_no.trim()) {
+      skippedCount += 1;
+      continue;
+    }
+
+    const signature = buildShipmentSignature(identityFields);
+    if (existingSignatures.has(signature)) {
+      duplicateCount += 1;
+      continue;
+    }
+
+    existingSignatures.add(signature);
+    toInsert.push(candidate as ShipmentFormInput);
+  }
+
+  return { toInsert, duplicateCount, skippedCount };
+}
