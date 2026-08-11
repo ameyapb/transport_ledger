@@ -40,4 +40,11 @@ describe("parseShipmentCsv", () => {
     const { errors } = parseShipmentCsv(csv);
     expect(errors.length).toBeGreaterThan(0);
   });
+
+  it("accepts a header-only CSV with zero data rows", () => {
+    const csv = '"Vehicle No","Company Name"\r\n';
+    const { rows, errors } = parseShipmentCsv(csv);
+    expect(errors).toHaveLength(0);
+    expect(rows).toHaveLength(0);
+  });
 });

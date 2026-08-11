@@ -23,25 +23,31 @@ function stripBom(text: string): string {
   return text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
 }
 
+function looksLikeHeaderRow(row: string[]): boolean {
+  return row.some((cell) => KNOWN_COLUMN_LABELS.has(cell.trim()));
+}
+
 export function parseShipmentCsv(fileText: string): {
   rows: Record<string, string>[];
   errors: string[];
 } {
   const cleanText = stripBom(fileText);
+  const withoutHeaderDetection = Papa.parse<string[]>(cleanText, { skipEmptyLines: true, delimiter: "," });
+
+  if (withoutHeaderDetection.errors.length > 0) {
+    return { rows: [], errors: withoutHeaderDetection.errors.map((error) => error.message) };
+  }
+
+  const [firstRow] = withoutHeaderDetection.data;
+  if (!firstRow || !looksLikeHeaderRow(firstRow)) {
+    return { rows: [], errors: ["No recognizable header row found."] };
+  }
+
   const parsed = Papa.parse<Record<string, string>>(cleanText, {
     header: true,
     skipEmptyLines: true,
     delimiter: ",",
   });
 
-  if (parsed.errors.length > 0) {
-    return { rows: [], errors: parsed.errors.map((error) => error.message) };
-  }
-
-  const firstRowKeys = Object.keys(parsed.data[0] || {});
-  if (firstRowKeys.length === 0 || !firstRowKeys.some((key) => KNOWN_COLUMN_LABELS.has(key.trim()))) {
-    return { rows: [], errors: ["No recognizable header row found."] };
-  }
-
-  return { rows: parsed.data, errors: [] };
+  return { rows: parsed.data, errors: parsed.errors.map((error) => error.message) };
 }
