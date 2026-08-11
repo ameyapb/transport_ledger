@@ -32,6 +32,17 @@ if (typeof Element.prototype.releasePointerCapture === "undefined") {
   Element.prototype.releasePointerCapture = () => {};
 }
 
+if (typeof Blob.prototype.text === "undefined") {
+  Blob.prototype.text = function (this: Blob) {
+    return new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(reader.error);
+      reader.readAsText(this);
+    });
+  };
+}
+
 if (typeof window.matchMedia === "undefined") {
   window.matchMedia = (query: string) => ({
     matches: false,

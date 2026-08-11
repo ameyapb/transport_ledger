@@ -26,3 +26,10 @@ export const EXPORT_DIALOG_SUCCESS_JSON = "JSON file downloaded";
 export const EXPORT_DIALOG_SUCCESS_COPY = "Copied for Excel/Sheets";
 export const EXPORT_DIALOG_ERROR_COPY_FAILED = "Copy failed - downloaded as CSV instead";
 export const EXPORT_DIALOG_ERROR_XLSX_FAILED = "Could not generate the Excel file. Please try again.";
+
+export const IMPORT_DIALOG_TITLE = "Import Data";
+export const IMPORT_DIALOG_FILE_LABEL = "Import file (.json or .csv)";
+export const IMPORT_DIALOG_BUTTON_LABEL = "Import";
+export const IMPORT_DIALOG_ERROR_NO_FILE = "Choose a .json or .csv file first.";
+export const IMPORT_DIALOG_ERROR_UNSUPPORTED_TYPE = "Unsupported file type, choose .json or .csv.";
+export const IMPORT_DIALOG_ERROR_PARSE_FAILED = "Could not read the file.";

@@ -1,0 +1,115 @@
+import { describe, expect, it, vi, beforeEach } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { ImportDataDialog } from "./import-data-dialog";
+import { Toaster } from "@/components/ui/sonner";
+import * as importShipmentsModule from "@/lib/actions/import-shipments";
+import type { ShipmentRow } from "@/lib/actions/save-shipment";
+
+vi.mock("@/lib/actions/import-shipments", () => ({
+  importShipments: vi.fn(),
+}));
+
+function buildFile(contents: string, name: string, type: string): File {
+  return new File([contents], name, { type });
+}
+
+describe("ImportDataDialog", () => {
+  beforeEach(() => {
+    vi.mocked(importShipmentsModule.importShipments).mockReset();
+  });
+
+  it("imports a JSON file and shows the 'Imported N entries' summary toast", async () => {
+    vi.mocked(importShipmentsModule.importShipments).mockResolvedValue({
+      success: true,
+      insertedCount: 1,
+    });
+    const onImported = vi.fn();
+    const user = userEvent.setup();
+
+    render(
+      <>
+        <ImportDataDialog open onOpenChange={vi.fn()} existingShipments={[]} onImported={onImported} />
+        <Toaster />
+      </>,
+    );
+
+    const file = buildFile(
+      JSON.stringify([{ vehicle_no: "MH01AB1234", shipment_no: "SHP-1", date_of_loading: "2026-08-01", lr_no: "" }]),
+      "entries.json",
+      "application/json",
+    );
+    const input = screen.getByLabelText(/import file/i);
+    await user.upload(input, file);
+    await user.click(screen.getByRole("button", { name: /import/i }));
+
+    expect(await screen.findByText("Imported 1 entry")).toBeInTheDocument();
+    expect(onImported).toHaveBeenCalled();
+  });
+
+  it("appends the skipped-duplicates clause only when duplicates were skipped", async () => {
+    vi.mocked(importShipmentsModule.importShipments).mockResolvedValue({
+      success: true,
+      insertedCount: 1,
+    });
+    const user = userEvent.setup();
+    const existing: ShipmentRow[] = [
+      {
+        id: "1",
+        company_name: "SDC",
+        date_of_loading: "2026-08-01",
+        vehicle_no: "MH02CD5678",
+        shipment_no: "SHP-2",
+        lr_no: "",
+        driver_name: "",
+        license_no: "",
+        loaded_from: "",
+        loaded_to: "",
+        product: "",
+        loading_refinery: "",
+        loading_party_name: "",
+        vehicle_qnt: 0,
+        vehicle_qnt_unit: "KL",
+        rtkm: 0,
+        rate: 0,
+        bill_amount: 0,
+        short_qty: 0,
+        shortage_rate: 0,
+        short_amount: 0,
+        challan_status: "",
+        toll_status: "",
+        toll_amount: 0,
+        toll_payment_status: "",
+        cash_toll: 0,
+        toll_short: 0,
+        payment_status: "",
+        payment_recd: 0,
+        payment_details: "",
+        runsheet_payment_details: "",
+        entered_by: "",
+        license_pending: false,
+      },
+    ];
+
+    render(
+      <>
+        <ImportDataDialog open onOpenChange={vi.fn()} existingShipments={existing} onImported={vi.fn()} />
+        <Toaster />
+      </>,
+    );
+
+    const file = buildFile(
+      JSON.stringify([
+        { vehicle_no: "MH01AB1234", shipment_no: "SHP-1", date_of_loading: "2026-08-01", lr_no: "" },
+        { vehicle_no: "MH02CD5678", shipment_no: "SHP-2", date_of_loading: "2026-08-01", lr_no: "" },
+      ]),
+      "entries.json",
+      "application/json",
+    );
+    const input = screen.getByLabelText(/import file/i);
+    await user.upload(input, file);
+    await user.click(screen.getByRole("button", { name: /import/i }));
+
+    expect(await screen.findByText("Imported 1 entry, skipped 1 duplicate")).toBeInTheDocument();
+  });
+});
