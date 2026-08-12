@@ -96,4 +96,39 @@ describe("ExportColumnsDialog", () => {
 
     expect(onFiltersApplied).toHaveBeenCalledWith(expect.objectContaining({ vehicleNo: "MH01AB1234" }));
   });
+
+  it("narrows the visible columns to those matching the search text", async () => {
+    const user = userEvent.setup();
+    render(
+      <ExportColumnsDialog
+        open
+        onOpenChange={vi.fn()}
+        shipments={[buildShipment()]}
+        knownVehicles={[]}
+        onFiltersApplied={vi.fn()}
+      />,
+    );
+
+    await user.type(screen.getByLabelText("Filter columns..."), "toll");
+
+    expect(screen.getByLabelText("Toll Status")).toBeInTheDocument();
+    expect(screen.queryByLabelText("SR No")).not.toBeInTheDocument();
+  });
+
+  it("shows a no-matches message when the column search matches nothing", async () => {
+    const user = userEvent.setup();
+    render(
+      <ExportColumnsDialog
+        open
+        onOpenChange={vi.fn()}
+        shipments={[buildShipment()]}
+        knownVehicles={[]}
+        onFiltersApplied={vi.fn()}
+      />,
+    );
+
+    await user.type(screen.getByLabelText("Filter columns..."), "nonexistent-column-xyz");
+
+    expect(screen.getByText("No columns match your search.")).toBeInTheDocument();
+  });
 });
