@@ -17,7 +17,7 @@ export function EntryTypeToggle({ value, onValueChange }: EntryTypeToggleProps) 
       <TabsList className="h-auto gap-0 border border-border-strong bg-card p-[3px]">
         <TabsTrigger
           value="daily-loading"
-          className="h-9 min-w-43 rounded-none px-4 text-[13px] font-semibold data-active:bg-primary data-active:text-primary-foreground data-active:shadow-none"
+          className="h-9 min-w-43 rounded-none px-4 text-[13px] font-semibold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-none"
         >
           Daily Loading
         </TabsTrigger>
@@ -25,7 +25,7 @@ export function EntryTypeToggle({ value, onValueChange }: EntryTypeToggleProps) 
           value="statement-of-bills"
           disabled
           title={STATEMENT_OF_BILLS_TOOLTIP}
-          className="h-9 min-w-43 rounded-none px-4 text-[13px] font-semibold data-active:bg-primary data-active:text-primary-foreground data-active:shadow-none"
+          className="h-9 min-w-43 rounded-none px-4 text-[13px] font-semibold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-none"
         >
           Statement of Bills
         </TabsTrigger>
