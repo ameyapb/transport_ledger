@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -65,19 +66,28 @@ export function ConfigListEditor({ label, table, initialValues }: ConfigListEdit
         </Button>
       </div>
 
-      <ul className="flex flex-col divide-y rounded-md border">
-        {values.length === 0 && (
-          <li className="px-4 py-3 text-sm text-muted-foreground">No values yet.</li>
-        )}
-        {values.map((row) => (
-          <li key={row.id} className="flex items-center justify-between px-4 py-2">
-            <span className="text-sm">{row.value}</span>
-            <Button variant="outline" size="sm" onClick={() => handleDelete(row.id)}>
-              Delete
-            </Button>
-          </li>
-        ))}
-      </ul>
+      {values.length === 0 ? (
+        <p className="text-[12.5px] text-muted-foreground">No values yet.</p>
+      ) : (
+        <ul className="flex flex-wrap gap-2">
+          {values.map((row) => (
+            <li
+              key={row.id}
+              className="flex items-center gap-2 border border-border bg-muted py-1.5 pr-1.5 pl-3 text-[12.5px]"
+            >
+              <span>{row.value}</span>
+              <button
+                type="button"
+                aria-label={`Delete ${row.value}`}
+                onClick={() => handleDelete(row.id)}
+                className="flex size-4.5 items-center justify-center text-muted-foreground hover:text-destructive"
+              >
+                <X className="size-3" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

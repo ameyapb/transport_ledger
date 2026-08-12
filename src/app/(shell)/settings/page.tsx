@@ -16,14 +16,21 @@ export default async function SettingsPage() {
   ]);
 
   return (
-    <div className="flex flex-col gap-4 p-8">
-      <h1 className="text-2xl font-semibold">Settings</h1>
-      <SettingsPageClient
-        tollEligibleLocations={tollEligibleLocations}
-        tollEligibleTenders={tollEligibleTenders}
-        products={products}
-        loadingPartyNames={loadingPartyNames}
-      />
+    <div className="flex flex-col gap-5.5 px-9 pt-7 pb-10">
+      <div>
+        <h1 className="text-[22px] font-semibold tracking-tight">Settings</h1>
+        <p className="mt-1 text-[13px] text-muted-foreground">
+          Manage the controlled vocabularies used across Daily Loading entries
+        </p>
+      </div>
+      <div className="border border-border bg-card">
+        <SettingsPageClient
+          tollEligibleLocations={tollEligibleLocations}
+          tollEligibleTenders={tollEligibleTenders}
+          products={products}
+          loadingPartyNames={loadingPartyNames}
+        />
+      </div>
     </div>
   );
 }
