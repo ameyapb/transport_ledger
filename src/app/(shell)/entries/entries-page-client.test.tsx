@@ -86,7 +86,7 @@ describe("EntriesPageClient entry type toggle", () => {
     await user.click(screen.getByRole("tab", { name: /statement of bills/i }));
 
     expect(screen.getByRole("tab", { name: /statement of bills/i })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByText("Coming in Phase 4.")).toBeInTheDocument();
+    expect(screen.getByText("Coming in Phase 5.")).toBeInTheDocument();
   });
 });
 

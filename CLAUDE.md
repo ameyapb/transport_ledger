@@ -10,7 +10,7 @@ A real, hosted re-implementation of the Manifest Ledger POC (a trucking/tanker t
 
 **Bug policy:** every known bug flagged in the spec is fixed as part of the phase that touches that feature — nothing POC-buggy gets ported forward on purpose.
 
-**Delete/soft-delete policy:** every feature that adds a delete button implements soft-delete (`deletedAt`) + a PIN prompt (server-checked, not hardcoded) from the start.
+**Delete/soft-delete policy:** every feature that adds a delete button implements soft-delete (`deletedAt`) from the start. Authorization for delete/restore is a real role check (Admin only) tied to a logged-in Supabase Auth session as of Phase 2 — Phase 1 used a placeholder server-checked PIN, since fully removed; no PIN prompts remain anywhere in the app.
 
 ## Code Quality
 

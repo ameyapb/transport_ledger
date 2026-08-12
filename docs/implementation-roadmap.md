@@ -10,8 +10,8 @@
 - **Hosting:** Vercel (free tier), deployed from Phase 0 onward — every phase ends with a live URL, not just local dev
 - **UI layer:** shadcn/ui + Tailwind as the base component system, with hand-picked pieces (from shadcn's theme gallery and uiverse.io) layered in for visual personality — decided together in Phase 0, not left to defaults
 - **Bug policy:** every known bug flagged in the spec is fixed as part of the phase that touches that feature — nothing POC-buggy gets ported forward on purpose
-- **Delete/soft-delete policy:** every phase that adds a delete button implements soft-delete (`deletedAt`) + a simple PIN prompt immediately, rather than shipping delete-less screens. Phase 5 then builds one unified Trash *view* over data that's already being soft-deleted correctly since Phase 1.
-- **Auth policy:** no login/signup UI until Phase 6. Phases 1–5 gate destructive actions with simple server-checked PIN prompts (placeholder security, matching the POC's spirit but not hardcoded client-side). Phase 6 replaces PINs with real Supabase Auth + 3 roles.
+- **Delete/soft-delete policy:** every phase that adds a delete button implements soft-delete (`deletedAt`) from the start. Phase 1 used a placeholder PIN prompt; from Phase 2 onward, deletes are gated by real role checks instead (see Auth policy below). Phase 6 then builds one unified Trash *view* over data that's already being soft-deleted correctly since Phase 1.
+- **Auth policy:** Phase 1 gated destructive actions with a simple server-checked PIN prompt (placeholder security, matching the POC's spirit but not hardcoded client-side). Phase 2 replaces PINs entirely with real Supabase Auth + 3 roles (Admin/User/Other), gates the whole app behind login, and every phase from Phase 2 onward is built directly against role checks — no PIN prompts remain anywhere after Phase 2.
 
 ---
 
@@ -73,13 +73,32 @@
 - **Admin-editable config lists**: toll-eligible locations/tenders, products, loading party names — a `/settings` page with add + PIN-gated soft-delete per list, instead of hardcoded arrays (resolves spec §13 items 3 & 5). Product field now locked to the managed list, matching Loading Party Name.
 - **Historical data migration**: one-time import script parsing the POC's bundled ~2,214 shipment rows into the new `shipments` table.
 - Soft-delete wired in now: `deletedAt` on delete, gated by a simple PIN prompt (server-checked, not hardcoded).
-- Statement of Bills sub-tab: nav shell exists (Daily Loading / Statement of Bills pill tabs on the Entries page, defaults to Daily Loading, not persisted across reload), content stubbed as "Coming in Phase 4."
+- Statement of Bills sub-tab: nav shell exists (Daily Loading / Statement of Bills pill tabs on the Entries page, defaults to Daily Loading, not persisted across reload), content stubbed as "Coming in Phase 5."
 
 **Exit criteria:** Daily Loading is fully usable in production with real historical data, deployed to Vercel.
 
 ---
 
-## Phase 2 — Dashboard Tab
+## Phase 2 — Auth & Roles
+
+**Goal:** Replace placeholder PIN prompts with real authentication and role-based access, and gate the whole app behind login before it's shown to a client. Full design: [docs/superpowers/specs/2026-08-12-phase2-auth-and-roles-design.md](superpowers/specs/2026-08-12-phase2-auth-and-roles-design.md).
+
+- Supabase Auth wired in (email/password only, no OIDC/social providers).
+- `profiles` table (id references `auth.users`, `role` column) as the source of truth for role, set manually per account — no self-service sign-up.
+- 3 roles:
+  - **Admin** — full access, including delete/settings.
+  - **User** — create/edit entries day-to-day; no delete, no settings.
+  - **Other** — read-only access.
+- `middleware.ts` refreshes sessions and redirects unauthenticated requests away from the whole `(shell)` app to `/login`. No route or view stays public.
+- New `/login` page (email/password); visual design picked together at implementation time, same "shop together" pattern as Phase 0.
+- Every PIN-gated action from Phase 1 (`deleteShipment`, `addConfigValue`/`deleteConfigValue`) becomes a real role check tied to a logged-in session — PINs (`DELETE_PIN` env var, PIN-entry UI) removed outright, not left as a fallback.
+- RLS policies on all Phase 1 tables tightened from the placeholder `allow all` to role-aware policies matching the matrix above.
+
+**Exit criteria:** No hardcoded/shared PINs remain in the app; access is per-user and per-role; nothing is reachable without a logged-in session.
+
+---
+
+## Phase 3 — Dashboard Tab
 
 **Goal:** At-a-glance KPIs + recent activity, built on real Phase 1 data.
 
@@ -91,7 +110,7 @@
 
 ---
 
-## Phase 3 — Documents Tab
+## Phase 4 — Documents Tab
 
 **Goal:** Generic expiry/renewal tracker, extensible without schema migrations.
 
@@ -100,13 +119,13 @@
 - Vehicle age rule (§7.2): 8-year rule, "Ignore Age" checkbox.
 - Extensibility: Add Row / Add Column / Add Partition, all live-saving.
 - App-wide alert banner (dismissible, shows expired/warning counts) + Documents nav badge.
-- Soft-delete + PIN prompt inline, same pattern as Phase 1.
+- Soft-delete + role-gated delete (Admin only), same pattern established in Phase 2.
 
 **Exit criteria:** Documents tab fully usable, alert banner working app-wide even though other tabs are already live.
 
 ---
 
-## Phase 4 — Generate Bill Tab (+ Statement of Bills)
+## Phase 5 — Generate Bill Tab (+ Statement of Bills)
 
 **Goal:** Bill authoring (Runsheet, Toll) and the billing ledger they feed, built together since Statement of Bills is mostly bill-driven.
 
@@ -118,39 +137,23 @@
 - Statement of Bills: full 25-column table, filters, two-way payment sync (row ↔ source bill), manual "+ Add Row" for unlinked entries.
 - Payment Prompt shared modal (§6).
 - IOCL Manual Bill and the generic shipment-picker bill flow **stay out of scope** — spec §13 items 1 & 2 need business input before either is buildable; tiles can exist as explicit "not yet available" placeholders.
-- Soft-delete + PIN prompt inline for bills and SoB rows — using **one** PIN consistently, not the POC's split Delete-PIN/Trash-PIN for SoB rows (resolves spec §13 item 9).
+- Soft-delete + role-gated delete (Admin only) for bills and SoB rows — one consistent role check, not the POC's split Delete-PIN/Trash-PIN for SoB rows (resolves spec §13 item 9).
 
 **Exit criteria:** Both real bill types fully functional, Statement of Bills fully wired to live bill data, no silent data-loss path on edit.
 
 ---
 
-## Phase 5 — Trash (Unified)
+## Phase 6 — Trash (Unified)
 
-**Goal:** One Trash view across every soft-deleted source built in Phases 1, 3, 4.
+**Goal:** One Trash view across every soft-deleted source built in Phases 1, 4, 5.
 
 - Unified Trash view: entries, Statement of Bills rows, Documents rows — tagged by source, sorted by `deletedAt` descending.
 - Multi-select bulk Restore / Delete Permanently, plus single-row actions.
-- Restore becomes PIN-gated too (fixes spec §13 item 10 — POC leaves Restore unprotected).
+- Restore becomes role-gated too (Admin only; fixes spec §13 item 10 — POC leaves Restore unprotected).
 - Cascade rule finalized: deleting a bill trashes its linked Statement of Bills rows.
 - Decide and implement handling for the dangling-reference edge case (restoring a SoB row whose source bill was hard-deleted) — e.g. strip the link on restore.
 
-**Exit criteria:** Nothing is ever silently, permanently lost except via explicit PIN-gated Purge.
-
----
-
-## Phase 6 — Real Auth & Roles
-
-**Goal:** Replace placeholder PIN prompts with real authentication and role-based access.
-
-- Supabase Auth wired in.
-- 3 roles:
-  - **Admin** — full access, including delete/trash/bills/settings.
-  - **User** — create/edit entries (Daily Loading, Documents) day-to-day; no delete, no bills, no settings.
-  - **Other** — read-only access (Dashboard, view-only tables).
-- Every PIN-gated action from Phases 1–5 becomes a real role check tied to a logged-in session instead of a shared numeric PIN.
-- (Exact permission matrix refined at this phase, using the above as the starting default.)
-
-**Exit criteria:** No hardcoded/shared PINs remain in the app; access is per-user and per-role.
+**Exit criteria:** Nothing is ever silently, permanently lost except via explicit Admin-gated Purge.
 
 ---
 

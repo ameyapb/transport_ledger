@@ -172,7 +172,7 @@ export function EntriesPageClient({ initialShipments, lookups, lastEnteredBy }: 
           />
         </div>
       ) : (
-        <p className="p-8 text-muted-foreground">Coming in Phase 4.</p>
+        <p className="p-8 text-muted-foreground">Coming in Phase 5.</p>
       )}
 
       <EntriesPrintView rows={printRows} columns={printColumns} />
