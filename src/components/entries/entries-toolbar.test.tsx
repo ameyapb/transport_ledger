@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { EntriesFilterBar } from "./entries-filter-bar";
+import { EntriesToolbar } from "./entries-toolbar";
 import { ENTRIES_STATUS_FILTER_ALL } from "@/lib/entries/filter-entries";
 
-function renderFilterBar(overrides: Partial<React.ComponentProps<typeof EntriesFilterBar>> = {}) {
+function renderToolbar(overrides: Partial<React.ComponentProps<typeof EntriesToolbar>> = {}) {
   const props = {
     search: "",
     onSearchChange: vi.fn(),
@@ -12,22 +12,24 @@ function renderFilterBar(overrides: Partial<React.ComponentProps<typeof EntriesF
     onPaymentStatusChange: vi.fn(),
     tollStatus: ENTRIES_STATUS_FILTER_ALL,
     onTollStatusChange: vi.fn(),
+    resultCount: 8,
+    totalCount: 8,
     ...overrides,
   };
-  render(<EntriesFilterBar {...props} />);
+  render(<EntriesToolbar {...props} />);
   return props;
 }
 
-describe("EntriesFilterBar", () => {
+describe("EntriesToolbar", () => {
   it("renders a search input showing the current search value", () => {
-    renderFilterBar({ search: "MH01" });
+    renderToolbar({ search: "MH01" });
 
     expect(screen.getByRole("textbox", { name: /search/i })).toHaveValue("MH01");
   });
 
   it("calls onSearchChange as the user types", async () => {
     const user = userEvent.setup();
-    const props = renderFilterBar();
+    const props = renderToolbar();
 
     await user.type(screen.getByRole("textbox", { name: /search/i }), "a");
 
@@ -35,9 +37,15 @@ describe("EntriesFilterBar", () => {
   });
 
   it("renders payment status and toll status selects with All as default label", () => {
-    renderFilterBar();
+    renderToolbar();
 
     expect(screen.getByRole("combobox", { name: /payment status/i })).toHaveTextContent("All");
     expect(screen.getByRole("combobox", { name: /toll status/i })).toHaveTextContent("All");
+  });
+
+  it("shows the result count relative to the total", () => {
+    renderToolbar({ resultCount: 3, totalCount: 8 });
+
+    expect(screen.getByText("3 of 8 shown")).toBeInTheDocument();
   });
 });
