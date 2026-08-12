@@ -27,7 +27,7 @@ export function Sidebar() {
   return (
     <aside className="sticky top-0 flex h-screen w-54 shrink-0 flex-col border-r border-border bg-background max-[900px]:w-16 max-[720px]:h-auto max-[720px]:w-full max-[720px]:flex-row max-[720px]:items-center">
       <div className="flex items-center justify-center border-b border-border px-4.5 py-5 max-[720px]:border-r max-[720px]:border-b-0">
-        <span className="font-devanagari text-xl leading-none text-sidebar-primary">
+        <span className="font-devanagari text-2xl leading-none text-sidebar-primary">
           दगडू शेठ
         </span>
       </div>
