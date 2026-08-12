@@ -78,14 +78,15 @@ const lookups = {
 };
 
 describe("EntriesPageClient entry type toggle", () => {
-  it("does not switch to Statement of Bills when its disabled tab is clicked", async () => {
+  it("switches to Statement of Bills and shows the phase stub message when clicked", async () => {
     const shipments = [buildShipment({ id: "1" })];
     const user = userEvent.setup();
     render(<EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} />);
 
     await user.click(screen.getByRole("tab", { name: /statement of bills/i }));
 
-    expect(screen.getByRole("tab", { name: /daily loading/i })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: /statement of bills/i })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByText("Coming in Phase 4.")).toBeInTheDocument();
   });
 });
 
