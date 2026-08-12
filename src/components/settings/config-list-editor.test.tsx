@@ -46,8 +46,9 @@ describe("ConfigListEditor", () => {
     const user = userEvent.setup();
     render(<ConfigListEditor label="Product" table="products" initialValues={initialValues} />);
 
+    await user.click(screen.getByRole("button", { name: /add value/i }));
     await user.type(screen.getByPlaceholderText(/new product value/i), "Kerosene");
-    await user.click(screen.getByRole("button", { name: /add/i }));
+    await user.click(screen.getByRole("button", { name: /^add$/i }));
 
     expect(mockAddConfigValue).toHaveBeenCalledWith("products", "Kerosene", "1234");
   });
@@ -57,8 +58,9 @@ describe("ConfigListEditor", () => {
     const user = userEvent.setup();
     render(<ConfigListEditor label="Product" table="products" initialValues={initialValues} />);
 
+    await user.click(screen.getByRole("button", { name: /add value/i }));
     await user.type(screen.getByPlaceholderText(/new product value/i), "Kerosene");
-    await user.click(screen.getByRole("button", { name: /add/i }));
+    await user.click(screen.getByRole("button", { name: /^add$/i }));
 
     expect(mockAddConfigValue).not.toHaveBeenCalled();
   });

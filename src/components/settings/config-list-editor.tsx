@@ -1,10 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Search, X } from "lucide-react";
+import { Plus, Search, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { addConfigValue, deleteConfigValue } from "@/lib/actions/config-list";
 import type { ConfigListRow } from "@/lib/supabase/queries/config-lists";
 import type { ConfigListTable } from "@/lib/constants/shipment";
@@ -21,6 +22,7 @@ export function ConfigListEditor({ label, table, initialValues }: ConfigListEdit
   const [values, setValues] = useState(initialValues);
   const [newValue, setNewValue] = useState("");
   const [search, setSearch] = useState("");
+  const [addPopoverOpen, setAddPopoverOpen] = useState(false);
 
   const filteredValues = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -43,6 +45,7 @@ export function ConfigListEditor({ label, table, initialValues }: ConfigListEdit
 
     toast.success(`${label} value added`);
     setNewValue("");
+    setAddPopoverOpen(false);
     window.location.reload();
   }
 
@@ -63,21 +66,8 @@ export function ConfigListEditor({ label, table, initialValues }: ConfigListEdit
   return (
     <div className="flex flex-col gap-4">
       <div className="flex gap-2">
-        <Input
-          placeholder={`New ${label.toLowerCase()} value`}
-          value={newValue}
-          onChange={(event) => setNewValue(event.target.value)}
-        />
-        <Button type="button" onClick={handleAdd}>
-          Add
-        </Button>
-      </div>
-
-      {values.length === 0 ? (
-        <p className="text-[12.5px] text-muted-foreground">No values yet.</p>
-      ) : (
-        <>
-          <div className="relative">
+        {values.length > 0 && (
+          <div className="relative flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input
               aria-label={`Search ${label.toLowerCase()} values`}
@@ -87,7 +77,36 @@ export function ConfigListEditor({ label, table, initialValues }: ConfigListEdit
               className="pl-8"
             />
           </div>
+        )}
 
+        <Popover open={addPopoverOpen} onOpenChange={setAddPopoverOpen}>
+          <PopoverTrigger asChild>
+            <Button type="button" variant={values.length > 0 ? "outline" : "default"} className="shrink-0 gap-1.5">
+              <Plus className="size-3.5" />
+              Add value
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="end" className="w-72">
+            <Input
+              autoFocus
+              placeholder={`New ${label.toLowerCase()} value`}
+              value={newValue}
+              onChange={(event) => setNewValue(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") handleAdd();
+              }}
+            />
+            <Button type="button" onClick={handleAdd}>
+              Add
+            </Button>
+          </PopoverContent>
+        </Popover>
+      </div>
+
+      {values.length === 0 ? (
+        <p className="text-[12.5px] text-muted-foreground">No values yet.</p>
+      ) : (
+        <>
           {filteredValues.length === 0 ? (
             <p className="text-[12.5px] text-muted-foreground">No matches for &ldquo;{search.trim()}&rdquo;.</p>
           ) : (
