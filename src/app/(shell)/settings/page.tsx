@@ -23,14 +23,12 @@ export default async function SettingsPage() {
           Manage the controlled vocabularies used across Daily Loading entries
         </p>
       </div>
-      <div className="border border-border bg-card">
-        <SettingsPageClient
-          tollEligibleLocations={tollEligibleLocations}
-          tollEligibleTenders={tollEligibleTenders}
-          products={products}
-          loadingPartyNames={loadingPartyNames}
-        />
-      </div>
+      <SettingsPageClient
+        tollEligibleLocations={tollEligibleLocations}
+        tollEligibleTenders={tollEligibleTenders}
+        products={products}
+        loadingPartyNames={loadingPartyNames}
+      />
     </div>
   );
 }

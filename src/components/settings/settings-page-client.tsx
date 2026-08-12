@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { ListChecks } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PanelSectionCard } from "@/components/entries/panel-section-card";
 import { ConfigListEditor } from "./config-list-editor";
 import type { ConfigListRow } from "@/lib/supabase/queries/config-lists";
 import {
@@ -68,9 +70,9 @@ export function SettingsPageClient({
   const [activeTab, setActiveTab] = useState(vocabularies[0].tab);
 
   return (
-    <Tabs value={activeTab} onValueChange={setActiveTab} orientation="vertical" className="flex-row gap-0">
-      <TabsList className="h-fit w-44 shrink-0 flex-col items-stretch gap-px rounded-none border-r border-border bg-transparent p-0">
-        <span className="px-3.5 pt-1 pb-2 font-mono text-[10.5px] font-bold tracking-wider text-muted-foreground uppercase">
+    <Tabs value={activeTab} onValueChange={setActiveTab} orientation="vertical" className="flex-row items-start gap-4">
+      <TabsList className="h-fit w-52 shrink-0 flex-col items-stretch gap-px rounded-none border border-border bg-card p-0">
+        <span className="px-4.5 pt-2.5 pb-2.5 font-mono text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
           Vocabularies
         </span>
         {vocabularies.map((vocabulary) => (
@@ -78,7 +80,7 @@ export function SettingsPageClient({
             key={vocabulary.tab}
             value={vocabulary.tab}
             className={cn(
-              "h-auto justify-between rounded-none border-0 border-l-2 border-l-transparent px-3.5 py-1.75 text-[12.5px] font-medium text-muted-foreground shadow-none",
+              "h-auto justify-between rounded-none border-0 border-l-2 border-l-transparent px-4.5 py-2.5 text-[13px] font-medium text-muted-foreground shadow-none",
               "data-[state=active]:border-l-primary data-[state=active]:bg-primary/9 data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-none",
               "dark:data-[state=active]:border-l-primary dark:data-[state=active]:bg-primary/9",
             )}
@@ -87,8 +89,8 @@ export function SettingsPageClient({
             <span
               aria-hidden="true"
               className={cn(
-                "font-mono text-[10.5px] font-medium text-muted-foreground",
-                activeTab === vocabulary.tab && "text-primary",
+                "rounded-full bg-muted px-2 py-0.5 font-mono text-[11px] text-muted-foreground",
+                activeTab === vocabulary.tab && "bg-primary/15 text-primary",
               )}
             >
               {vocabulary.values.length}
@@ -98,14 +100,18 @@ export function SettingsPageClient({
       </TabsList>
 
       {vocabularies.map((vocabulary) => (
-        <TabsContent key={vocabulary.tab} value={vocabulary.tab} className="min-w-0 px-6 py-5.5">
-          <div className="mb-1 flex items-center justify-between">
-            <h3 className="text-[15px] font-bold">{vocabulary.label}</h3>
-            <span className="text-xs text-muted-foreground">{vocabulary.values.length} values</span>
-          </div>
-          <p className="mb-4.5 text-[12.5px] leading-relaxed text-muted-foreground">{vocabulary.description}</p>
+        <TabsContent key={vocabulary.tab} value={vocabulary.tab} className="min-w-0">
+          <PanelSectionCard
+            icon={ListChecks}
+            title={vocabulary.label}
+            meta={`${vocabulary.values.length} values`}
+          >
+            <div className="p-4">
+              <p className="mb-4.5 text-[12.5px] leading-relaxed text-muted-foreground">{vocabulary.description}</p>
 
-          <ConfigListEditor label={vocabulary.label} table={vocabulary.table} initialValues={vocabulary.values} />
+              <ConfigListEditor label={vocabulary.label} table={vocabulary.table} initialValues={vocabulary.values} />
+            </div>
+          </PanelSectionCard>
         </TabsContent>
       ))}
     </Tabs>
