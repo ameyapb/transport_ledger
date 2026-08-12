@@ -4,9 +4,9 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EntriesTable } from "@/components/entries/entries-table";
-import { EntriesFilterBar } from "@/components/entries/entries-filter-bar";
+import { EntriesToolbar } from "@/components/entries/entries-toolbar";
+import { EntryTypeToggle, type EntryTypeValue } from "@/components/entries/entry-type-toggle";
 import { EntryFormDialog, type EntryFormLookups } from "@/components/entries/entry-form-dialog";
 import { ExportColumnsDialog } from "@/components/entries/export-columns-dialog";
 import { ImportDataDialog } from "@/components/entries/import-data-dialog";
@@ -33,7 +33,7 @@ type EntriesPageClientProps = {
 const ENTRIES_SUB_TABS = {
   DAILY_LOADING: "daily-loading",
   STATEMENT_OF_BILLS: "statement-of-bills",
-} as const;
+} as const satisfies Record<string, EntryTypeValue>;
 
 export function EntriesPageClient({ initialShipments, lookups, lastEnteredBy }: EntriesPageClientProps) {
   const router = useRouter();
@@ -51,6 +51,7 @@ export function EntriesPageClient({ initialShipments, lookups, lastEnteredBy }: 
     ENTRIES_STATUS_FILTER_ALL,
   );
   const [exportFilters, setExportFilters] = useState<ExportRowFilters>({});
+  const [entryType, setEntryType] = useState<EntryTypeValue>(ENTRIES_SUB_TABS.DAILY_LOADING);
 
   const filteredShipments = useMemo(
     () =>
@@ -106,10 +107,13 @@ export function EntriesPageClient({ initialShipments, lookups, lastEnteredBy }: 
   }
 
   return (
-    <div className="flex flex-col gap-4 p-8">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Entries</h1>
-        <div className="flex gap-2">
+    <div className="flex flex-col gap-5.5 px-9 pt-7 pb-10">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-[22px] font-semibold tracking-tight">Entries</h1>
+          <p className="mt-1 text-[13px] text-muted-foreground">Loading &amp; offloading register</p>
+        </div>
+        <div className="flex shrink-0 gap-2">
           <Button variant="outline" onClick={() => setImportDialogOpen(true)}>
             Import Data
           </Button>
@@ -120,29 +124,29 @@ export function EntriesPageClient({ initialShipments, lookups, lastEnteredBy }: 
         </div>
       </div>
 
-      <Tabs defaultValue={ENTRIES_SUB_TABS.DAILY_LOADING}>
-        <TabsList>
-          <TabsTrigger value={ENTRIES_SUB_TABS.DAILY_LOADING}>Daily Loading</TabsTrigger>
-          <TabsTrigger value={ENTRIES_SUB_TABS.STATEMENT_OF_BILLS}>Statement of Bills</TabsTrigger>
-        </TabsList>
+      <div className="flex flex-wrap items-center gap-2.5">
+        <span className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">Viewing</span>
+        <EntryTypeToggle value={entryType} onValueChange={setEntryType} />
+      </div>
 
-        <TabsContent value={ENTRIES_SUB_TABS.DAILY_LOADING} className="flex flex-col gap-4">
-          <EntriesFilterBar
+      {entryType === ENTRIES_SUB_TABS.DAILY_LOADING ? (
+        <div className="flex flex-col gap-4">
+          <EntriesToolbar
             search={search}
             onSearchChange={setSearch}
             paymentStatus={paymentStatusFilter}
             onPaymentStatusChange={setPaymentStatusFilter}
             tollStatus={tollStatusFilter}
             onTollStatusChange={setTollStatusFilter}
+            resultCount={filteredShipments.length}
+            totalCount={initialShipments.length}
           />
 
           <EntriesTable shipments={filteredShipments} onRowClick={openEditEntry} onDelete={handleDelete} />
-        </TabsContent>
-
-        <TabsContent value={ENTRIES_SUB_TABS.STATEMENT_OF_BILLS}>
-          <p className="p-8 text-muted-foreground">Coming in Phase 4.</p>
-        </TabsContent>
-      </Tabs>
+        </div>
+      ) : (
+        <p className="p-8 text-muted-foreground">Coming in Phase 4.</p>
+      )}
 
       <EntriesPrintView rows={printRows} columns={EXPORT_COLUMNS} />
 

@@ -20,11 +20,11 @@ const badgeVariants = cva(
           "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
         link: "text-primary underline-offset-4 hover:underline",
         paid:
-          "border-transparent bg-chart-1/20 text-chart-1 rounded-full",
+          "border-transparent bg-chart-1/20 text-chart-1 rounded-full before:content-[''] before:size-1.25 before:rounded-full before:bg-current",
         partial:
-          "border-transparent bg-primary/20 text-primary rounded-full",
+          "border-transparent bg-primary/20 text-primary rounded-full before:content-[''] before:size-1.25 before:rounded-full before:bg-current",
         pending:
-          "border-transparent bg-destructive/20 text-destructive rounded-full",
+          "border-transparent bg-destructive/20 text-destructive rounded-full before:content-[''] before:size-1.25 before:rounded-full before:bg-current",
       },
     },
     defaultVariants: {

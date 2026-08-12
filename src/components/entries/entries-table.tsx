@@ -1,5 +1,6 @@
 "use client";
 
+import { Pencil, Trash2 } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -10,7 +11,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { bucketPaymentStatus, PAYMENT_STATUS_BADGE_VARIANT, PAYMENT_STATUS_LABEL } from "@/lib/constants/status";
 import type { ShipmentRow } from "@/lib/actions/save-shipment";
 
@@ -34,50 +34,131 @@ function StatusBadge({ status }: { status: string }) {
 
 export function EntriesTable({ shipments, onRowClick, onDelete }: EntriesTableProps) {
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Vehicle No.</TableHead>
-          <TableHead>Date of Loading</TableHead>
-          <TableHead>Route</TableHead>
-          <TableHead>Bill Amount</TableHead>
-          <TableHead>Payment Status</TableHead>
-          <TableHead>Toll Status</TableHead>
-          <TableHead>Actions</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {shipments.map((shipment) => (
-          <TableRow key={shipment.id} className="cursor-pointer" onClick={() => onRowClick(shipment.id)}>
-            <TableCell>{shipment.vehicle_no}</TableCell>
-            <TableCellMono>{shipment.date_of_loading}</TableCellMono>
-            <TableCell>
-              {shipment.loaded_from}
-              {ROUTE_SEPARATOR}
-              {shipment.loaded_to}
-            </TableCell>
-            <TableCellMono>{shipment.bill_amount}</TableCellMono>
-            <TableCell>
-              <StatusBadge status={shipment.payment_status} />
-            </TableCell>
-            <TableCell>
-              <StatusBadge status={shipment.toll_status} />
-            </TableCell>
-            <TableCell>
-              <Button
-                variant="destructive"
-                size="sm"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  onDelete(shipment.id);
-                }}
+    <div className="border border-border bg-card">
+      <div className="overflow-x-auto">
+        <Table className="min-w-225 table-fixed">
+          <colgroup>
+            <col className="w-[15%]" />
+            <col className="w-[12%]" />
+            <col className="w-[30%]" />
+            <col className="w-[14%]" />
+            <col className="w-[12%]" />
+            <col className="w-[12%]" />
+            <col className="w-[5%]" />
+          </colgroup>
+          <TableHeader>
+            <TableRow className="border-b-border-strong hover:bg-transparent">
+              <TableHead className="sticky top-0 z-10 bg-card py-2.75 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+                Vehicle No.
+              </TableHead>
+              <TableHead className="sticky top-0 z-10 bg-card py-2.75 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+                Date of Loading
+              </TableHead>
+              <TableHead className="sticky top-0 z-10 bg-card py-2.75 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+                Route
+              </TableHead>
+              <TableHead className="sticky top-0 z-10 bg-card py-2.75 text-right text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+                Bill Amount
+              </TableHead>
+              <TableHead className="sticky top-0 z-10 bg-card py-2.75 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+                Payment Status
+              </TableHead>
+              <TableHead className="sticky top-0 z-10 bg-card py-2.75 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+                Toll Status
+              </TableHead>
+              <TableHead className="sticky top-0 z-10 bg-card py-2.75 text-right text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+                Actions
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {shipments.map((shipment) => (
+              <TableRow
+                key={shipment.id}
+                className="group cursor-pointer border-b-border hover:bg-white/3"
+                onClick={() => onRowClick(shipment.id)}
               >
-                Delete
-              </Button>
-            </TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+                <TableCell className="py-3 font-semibold">{shipment.vehicle_no}</TableCell>
+                <TableCellMono className="py-3">{shipment.date_of_loading}</TableCellMono>
+                <TableCell className="py-3">
+                  {shipment.loaded_from}
+                  <span className="mx-1.5 text-muted-foreground">{ROUTE_SEPARATOR.trim()}</span>
+                  {shipment.loaded_to}
+                </TableCell>
+                <TableCellMono
+                  className={
+                    shipment.bill_amount === 0
+                      ? "py-3 text-right font-normal text-muted-foreground"
+                      : "py-3 text-right font-semibold"
+                  }
+                >
+                  {shipment.bill_amount}
+                </TableCellMono>
+                <TableCell className="py-3">
+                  <StatusBadge status={shipment.payment_status} />
+                </TableCell>
+                <TableCell className="py-3">
+                  <StatusBadge status={shipment.toll_status} />
+                </TableCell>
+                <TableCell className="py-3 text-right">
+                  <div className="flex justify-end gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+                    <button
+                      type="button"
+                      aria-label="Edit"
+                      className="flex size-7 items-center justify-center border border-transparent text-muted-foreground hover:border-border-strong hover:bg-accent hover:text-foreground"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onRowClick(shipment.id);
+                      }}
+                    >
+                      <Pencil className="size-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Delete"
+                      className="flex size-7 items-center justify-center border border-transparent text-muted-foreground hover:border-destructive/30 hover:bg-destructive/10 hover:text-destructive"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onDelete(shipment.id);
+                      }}
+                    >
+                      <Trash2 className="size-3.5" />
+                    </button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+
+      <div className="flex items-center justify-between border-t border-border px-4.5 py-2.5 text-xs text-muted-foreground">
+        <span>
+          Showing <span className="font-mono">{shipments.length === 0 ? 0 : 1}</span>
+          {"–"}
+          <span className="font-mono">{shipments.length}</span> of{" "}
+          <span className="font-mono">{shipments.length}</span> entries
+        </span>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            disabled
+            aria-label="Previous page"
+            className="flex size-7 items-center justify-center border border-border-strong text-muted-foreground opacity-35"
+          >
+            {"‹"}
+          </button>
+          <span className="px-1 font-mono text-foreground">1 / 1</span>
+          <button
+            type="button"
+            disabled
+            aria-label="Next page"
+            className="flex size-7 items-center justify-center border border-border-strong text-muted-foreground opacity-35"
+          >
+            {"›"}
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }
