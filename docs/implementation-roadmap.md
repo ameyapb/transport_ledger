@@ -83,16 +83,16 @@
 
 **Goal:** Replace placeholder PIN prompts with real authentication and role-based access, and gate the whole app behind login before it's shown to a client. Full design: [docs/superpowers/specs/2026-08-12-phase2-auth-and-roles-design.md](superpowers/specs/2026-08-12-phase2-auth-and-roles-design.md).
 
-- Supabase Auth wired in (email/password only, no OIDC/social providers).
-- `profiles` table (id references `auth.users`, `role` column) as the source of truth for role, set manually per account — no self-service sign-up.
-- 3 roles:
-  - **Admin** — full access, including delete/settings.
-  - **User** — create/edit entries day-to-day; no delete, no settings.
-  - **Other** — read-only access.
-- `middleware.ts` refreshes sessions and redirects unauthenticated requests away from the whole `(shell)` app to `/login`. No route or view stays public.
-- New `/login` page (email/password); visual design picked together at implementation time, same "shop together" pattern as Phase 0.
-- Every PIN-gated action from Phase 1 (`deleteShipment`, `addConfigValue`/`deleteConfigValue`) becomes a real role check tied to a logged-in session — PINs (`DELETE_PIN` env var, PIN-entry UI) removed outright, not left as a fallback.
-- RLS policies on all Phase 1 tables tightened from the placeholder `allow all` to role-aware policies matching the matrix above.
+**Status:** split into sub-plans, executed one at a time rather than as a single pass (same approach as Phase 1).
+
+- **Sub-plan 1 — DB: `profiles` + role-aware RLS** — `profiles` table (`id` references `auth.users`, `role` column, no client-side write policy — role assignment happens server-side only), a `current_user_role()` SQL helper, and the 5 existing Phase 1 `_allow_all` RLS policies replaced with role-aware policies matching the Admin/User/Other matrix. Added to the single pre-production master migration file per the project's migration policy, applied to the live Supabase project, and 3 real test accounts (admin/user/other) created with matching `profiles` rows. **Complete**, full test suite passing (218 tests), `tsc` clean, migration verified against remote `pg_policies` output. Purely additive at this point — the app's behavior doesn't change yet (PINs still gate deletes), so this shipped as schema-only groundwork. The MCP-driven RLS allow/deny verification pass (confirming each role is actually blocked/allowed per the matrix, not just that the policies exist) is deferred to a later sub-plan, per the design doc.
+- **Sub-plan 2 — Session plumbing: middleware + login** — `src/middleware.ts` (refreshes sessions, redirects unauthenticated requests away from `(shell)` to `/login`, redirects authenticated requests away from `/login`), new `/login` page (email/password `signInWithPassword` via Server Action; functional first pass, visual design shopped together at implementation time), a logout action in the shell header, and the `getCurrentProfile()` / `hasRole()` server-side helpers. Exit state: the whole app requires login, but Phase 1's PIN prompts still sit underneath unchanged (belt-and-suspenders, not yet removed).
+- **Sub-plan 3 — Remove PINs + role-gate the UI** — `deleteShipment`/`addConfigValue`/`deleteConfigValue` drop their `pin` parameter and call `getCurrentProfile()`/`hasRole()` instead, requiring `admin`; the `window.prompt("Enter delete PIN")` call sites are deleted outright; `DELETE_PIN` env var and the PIN error constants are removed; Entries page hides delete for non-Admin and hides create/edit for `other`; `/settings` becomes Admin-only (others redirected to `/entries`); full role-based test coverage replaces the old PIN-based test cases. This is the sub-plan that actually satisfies Phase 2's exit criteria.
+
+3 roles used throughout:
+- **Admin** — full access, including delete/settings.
+- **User** — create/edit entries day-to-day; no delete, no settings.
+- **Other** — read-only access.
 
 **Exit criteria:** No hardcoded/shared PINs remain in the app; access is per-user and per-role; nothing is reachable without a logged-in session.
 
