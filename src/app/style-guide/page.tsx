@@ -23,8 +23,8 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import {
-  PAYMENT_STATUS_BADGE_VARIANT,
-  PAYMENT_STATUS_LABEL,
+  BILLING_STATUS_BADGE_VARIANT,
+  BILLING_STATUS_LABEL,
 } from "@/lib/constants/status";
 import { STYLE_GUIDE_SHIPMENT_ROWS, STYLE_GUIDE_STATS } from "./fake-data";
 
@@ -69,8 +69,8 @@ export default function StyleGuidePage() {
                 <TableCell>{row.vehicleNumber}</TableCell>
                 <TableCellMono>{row.billAmount}</TableCellMono>
                 <TableCell>
-                  <Badge variant={PAYMENT_STATUS_BADGE_VARIANT[row.paymentStatus]}>
-                    {PAYMENT_STATUS_LABEL[row.paymentStatus]}
+                  <Badge variant={BILLING_STATUS_BADGE_VARIANT[row.paymentStatus]}>
+                    {BILLING_STATUS_LABEL[row.paymentStatus]}
                   </Badge>
                 </TableCell>
               </TableRow>

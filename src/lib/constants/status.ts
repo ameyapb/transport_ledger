@@ -1,28 +1,38 @@
-export const PAYMENT_STATUS = {
+import type { VariantProps } from "class-variance-authority";
+import type { badgeVariants } from "@/components/ui/badge";
+import { NOT_APPLICABLE_LABEL } from "@/lib/constants/entry-form";
+
+type BadgeVariant = NonNullable<VariantProps<typeof badgeVariants>["variant"]>;
+
+export const BILLING_STATUS = {
   PAID: "paid",
   PARTIAL: "partial",
   PENDING: "pending",
+  NOT_APPLICABLE: "not_applicable",
 } as const;
 
-export type PaymentStatus = (typeof PAYMENT_STATUS)[keyof typeof PAYMENT_STATUS];
+export type BillingStatus = (typeof BILLING_STATUS)[keyof typeof BILLING_STATUS];
 
-export const PAYMENT_STATUS_LABEL: Record<PaymentStatus, string> = {
-  [PAYMENT_STATUS.PAID]: "Paid",
-  [PAYMENT_STATUS.PARTIAL]: "Partial",
-  [PAYMENT_STATUS.PENDING]: "Pending",
+export const BILLING_STATUS_LABEL: Record<BillingStatus, string> = {
+  [BILLING_STATUS.PAID]: "Paid",
+  [BILLING_STATUS.PARTIAL]: "Partial",
+  [BILLING_STATUS.PENDING]: "Pending",
+  [BILLING_STATUS.NOT_APPLICABLE]: NOT_APPLICABLE_LABEL,
 };
 
-export const PAYMENT_STATUS_BADGE_VARIANT: Record<PaymentStatus, PaymentStatus> = {
-  [PAYMENT_STATUS.PAID]: PAYMENT_STATUS.PAID,
-  [PAYMENT_STATUS.PARTIAL]: PAYMENT_STATUS.PARTIAL,
-  [PAYMENT_STATUS.PENDING]: PAYMENT_STATUS.PENDING,
+export const BILLING_STATUS_BADGE_VARIANT: Record<BillingStatus, BadgeVariant> = {
+  [BILLING_STATUS.PAID]: BILLING_STATUS.PAID,
+  [BILLING_STATUS.PARTIAL]: BILLING_STATUS.PARTIAL,
+  [BILLING_STATUS.PENDING]: BILLING_STATUS.PENDING,
+  [BILLING_STATUS.NOT_APPLICABLE]: "secondary",
 };
 
-export function bucketPaymentStatus(status: string): PaymentStatus {
-  const normalized = status.toLowerCase();
-  if (normalized.includes("partial")) return PAYMENT_STATUS.PARTIAL;
+export function bucketBillingStatus(status: string): BillingStatus {
+  const normalized = status.trim().toLowerCase();
+  if (normalized === NOT_APPLICABLE_LABEL.toLowerCase()) return BILLING_STATUS.NOT_APPLICABLE;
+  if (normalized.includes("partial")) return BILLING_STATUS.PARTIAL;
   if (normalized.includes("paid") || normalized.includes("received") || normalized.includes("done")) {
-    return PAYMENT_STATUS.PAID;
+    return BILLING_STATUS.PAID;
   }
-  return PAYMENT_STATUS.PENDING;
+  return BILLING_STATUS.PENDING;
 }

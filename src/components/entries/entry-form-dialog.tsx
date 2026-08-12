@@ -18,6 +18,7 @@ import { createShipment, updateShipment, type ShipmentFormInput } from "@/lib/ac
 import { saveCustomConfigValue } from "@/lib/actions/save-custom-config-value";
 import { formatCurrency } from "@/lib/format-currency";
 import { ENTRY_FORM_SECTIONS, getSectionCompletionState } from "@/lib/entry-form-sections";
+import { bucketBillingStatus, BILLING_STATUS_BADGE_VARIANT } from "@/lib/constants/status";
 import {
   checkMinimumIdentification,
   isDuplicateShipmentNo,
@@ -31,15 +32,6 @@ import {
   SAVE_SHIPMENT_ERROR_DUPLICATE_SHIPMENT_NO,
   SAVE_SHIPMENT_ERROR_MIN_IDENTIFICATION,
 } from "@/lib/constants/shipment";
-
-const PAID_PAYMENT_STATUSES = new Set(["Payment Received"]);
-const PARTIAL_PAYMENT_STATUSES = new Set(["Partial Paid"]);
-
-function getPaymentStatusBadgeVariant(status: string): "paid" | "partial" | "pending" {
-  if (PAID_PAYMENT_STATUSES.has(status)) return "paid";
-  if (PARTIAL_PAYMENT_STATUSES.has(status)) return "partial";
-  return "pending";
-}
 
 export type EntryFormLookups = {
   eligibleLocations: string[];
@@ -218,7 +210,7 @@ export function EntryFormDialog({
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="grid max-h-[85vh] w-full max-w-[min(96vw,64rem)] grid-cols-[28px_1fr] grid-rows-[auto_1fr_auto] gap-0 overflow-hidden p-0 sm:max-w-[min(96vw,64rem)]">
+        <DialogContent className="grid w-full max-w-[min(96vw,64rem)] grid-cols-[28px_1fr] grid-rows-[auto_1fr_auto] gap-0 overflow-hidden p-0 sm:max-w-[min(96vw,64rem)]">
           <div
             className="row-span-3 flex flex-col items-center gap-3 border-r border-border bg-muted/40 py-6"
             aria-hidden="true"
@@ -262,11 +254,11 @@ export function EntryFormDialog({
             </div>
 
             <div className="flex flex-wrap gap-2">
-              <Badge variant={getPaymentStatusBadgeVariant(values.payment_status)}>
+              <Badge variant={BILLING_STATUS_BADGE_VARIANT[bucketBillingStatus(values.payment_status)]}>
                 Trip payment: {values.payment_status || "Not set"}
               </Badge>
               {isTollApplicableNow && (
-                <Badge variant={getPaymentStatusBadgeVariant(values.toll_payment_status)}>
+                <Badge variant={BILLING_STATUS_BADGE_VARIANT[bucketBillingStatus(values.toll_payment_status)]}>
                   Toll: {values.toll_payment_status || "Not set"}
                 </Badge>
               )}

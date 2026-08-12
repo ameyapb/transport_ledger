@@ -8,6 +8,7 @@ import { ENTRIES_FILTER_STATUS_OPTIONS, ENTRIES_SEARCH_PLACEHOLDER } from "@/lib
 import { TABLE_ROW_DENSITY, TABLE_ROW_DENSITY_LABEL, type TableRowDensity } from "@/lib/constants/table-density";
 import { cn } from "@/lib/utils";
 import type { EntriesStatusFilterValue } from "@/lib/entries/filter-entries";
+import { PanelSectionCard } from "./panel-section-card";
 
 type EntriesToolbarProps = {
   search: string;
@@ -37,14 +38,7 @@ export function EntriesToolbar({
   onRowDensityChange,
 }: EntriesToolbarProps) {
   return (
-    <div className="border border-border bg-card">
-      <div className="flex items-center gap-2.5 border-b border-border px-4.5 py-2.5">
-        <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-primary/20 text-primary">
-          <Filter className="size-3.5" />
-        </span>
-        <h3 className="text-[13px] font-semibold">Filter entries</h3>
-      </div>
-
+    <PanelSectionCard icon={Filter} title="Filter entries">
       <div className="flex flex-wrap items-end gap-3.5 p-4">
         <div className="flex min-w-80 flex-1 flex-col gap-1.5">
           <Label htmlFor="entries-search">Search</Label>
@@ -115,6 +109,6 @@ export function EntriesToolbar({
           ))}
         </div>
       </div>
-    </div>
+    </PanelSectionCard>
   );
 }

@@ -53,6 +53,26 @@ export type ShipmentRow = ShipmentFormInput & {
 
 export type SaveShipmentResult = { success: true; id: string } | { success: false; error: string };
 
+type ShipmentActionLogEntry = {
+  action: string;
+  shipmentId?: string;
+  error?: string;
+  errorCode?: string;
+};
+
+function logShipmentAction({ action, shipmentId, error, errorCode }: ShipmentActionLogEntry): void {
+  const log = error === undefined && errorCode === undefined ? console.log : console.error;
+  log(
+    JSON.stringify({
+      ...(shipmentId !== undefined && { shipmentId }),
+      action,
+      ...(error !== undefined && { error }),
+      ...(errorCode !== undefined && { errorCode }),
+      timestamp: new Date().toISOString(),
+    }),
+  );
+}
+
 async function validateShipment(
   input: ShipmentFormInput,
   excludeId?: string,
@@ -82,24 +102,15 @@ export async function createShipment(input: ShipmentFormInput): Promise<SaveShip
     .single();
 
   if (error || !data) {
-    console.error(
-      JSON.stringify({
-        action: SAVE_SHIPMENT_ACTION_LOG_LABEL_CREATE,
-        error: error?.message,
-        errorCode: error?.code,
-        timestamp: new Date().toISOString(),
-      }),
-    );
+    logShipmentAction({
+      action: SAVE_SHIPMENT_ACTION_LOG_LABEL_CREATE,
+      error: error?.message,
+      errorCode: error?.code,
+    });
     return { success: false, error: SAVE_SHIPMENT_ERROR_WRITE_FAILED };
   }
 
-  console.log(
-    JSON.stringify({
-      shipmentId: data.id,
-      action: SAVE_SHIPMENT_ACTION_LOG_LABEL_CREATE,
-      timestamp: new Date().toISOString(),
-    }),
-  );
+  logShipmentAction({ action: SAVE_SHIPMENT_ACTION_LOG_LABEL_CREATE, shipmentId: data.id });
 
   return { success: true, id: data.id };
 }
@@ -117,25 +128,16 @@ export async function updateShipment(
   const { error } = await supabase.from(SHIPMENTS_TABLE).update(input).eq("id", id);
 
   if (error) {
-    console.error(
-      JSON.stringify({
-        shipmentId: id,
-        action: SAVE_SHIPMENT_ACTION_LOG_LABEL_UPDATE,
-        error: error.message,
-        errorCode: error.code,
-        timestamp: new Date().toISOString(),
-      }),
-    );
+    logShipmentAction({
+      action: SAVE_SHIPMENT_ACTION_LOG_LABEL_UPDATE,
+      shipmentId: id,
+      error: error.message,
+      errorCode: error.code,
+    });
     return { success: false, error: SAVE_SHIPMENT_ERROR_WRITE_FAILED };
   }
 
-  console.log(
-    JSON.stringify({
-      shipmentId: id,
-      action: SAVE_SHIPMENT_ACTION_LOG_LABEL_UPDATE,
-      timestamp: new Date().toISOString(),
-    }),
-  );
+  logShipmentAction({ action: SAVE_SHIPMENT_ACTION_LOG_LABEL_UPDATE, shipmentId: id });
 
   return { success: true, id };
 }

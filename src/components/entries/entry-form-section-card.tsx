@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { PanelSectionCard } from "./panel-section-card";
 
 type EntryFormSectionCardProps = {
   icon: LucideIcon;
@@ -7,19 +8,13 @@ type EntryFormSectionCardProps = {
   children: React.ReactNode;
 };
 
-export function EntryFormSectionCard({ icon: Icon, title, children }: EntryFormSectionCardProps) {
+export function EntryFormSectionCard({ icon, title, children }: EntryFormSectionCardProps) {
   return (
-    <section className="overflow-hidden rounded-lg border border-border bg-card transition-colors focus-within:border-primary/60 focus-within:ring-3 focus-within:ring-primary/15">
-      <div className="flex items-center gap-2.5 border-b border-border px-4 py-2.5">
-        <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-primary/20 text-primary">
-          <Icon className="size-3.5" />
-        </span>
-        <h3 className="text-[13px] font-semibold">{title}</h3>
-      </div>
+    <PanelSectionCard icon={icon} title={title} focusable>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-x-3.5 gap-y-3.5 p-4">
         {children}
       </div>
-    </section>
+    </PanelSectionCard>
   );
 }
 

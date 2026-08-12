@@ -1,8 +1,8 @@
-import { bucketPaymentStatus, type PaymentStatus } from "@/lib/constants/status";
+import { bucketBillingStatus, type BillingStatus } from "@/lib/constants/status";
 import { matchesShipmentDateVehicleFilter } from "./shipment-date-vehicle-filter";
 import type { ShipmentRow } from "@/lib/actions/save-shipment";
 
-export const ENTRIES_SEARCH_FIELDS: (keyof ShipmentRow)[] = [
+const ENTRIES_SEARCH_FIELDS: (keyof ShipmentRow)[] = [
   "company_name",
   "vehicle_no",
   "shipment_no",
@@ -17,7 +17,7 @@ export const ENTRIES_SEARCH_FIELDS: (keyof ShipmentRow)[] = [
 
 export const ENTRIES_STATUS_FILTER_ALL = "all" as const;
 
-export type EntriesStatusFilterValue = typeof ENTRIES_STATUS_FILTER_ALL | PaymentStatus;
+export type EntriesStatusFilterValue = typeof ENTRIES_STATUS_FILTER_ALL | BillingStatus;
 
 export type EntriesFilterCriteria = {
   search: string;
@@ -39,7 +39,7 @@ function matchesSearch(shipment: ShipmentRow, search: string): boolean {
 
 function matchesStatusFilter(value: string, filter: EntriesStatusFilterValue): boolean {
   if (filter === ENTRIES_STATUS_FILTER_ALL) return true;
-  return bucketPaymentStatus(value) === filter;
+  return bucketBillingStatus(value) === filter;
 }
 
 export function filterEntries(

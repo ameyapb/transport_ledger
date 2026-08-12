@@ -1,17 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { bucketPaymentStatus, PAYMENT_STATUS } from "./status";
+import { bucketBillingStatus, BILLING_STATUS } from "./status";
 
-describe("bucketPaymentStatus", () => {
+describe("bucketBillingStatus", () => {
   it("buckets 'Partial Paid' as partial, not paid (fixes POC's paid-before-partial bug)", () => {
-    expect(bucketPaymentStatus("Partial Paid")).toBe(PAYMENT_STATUS.PARTIAL);
+    expect(bucketBillingStatus("Partial Paid")).toBe(BILLING_STATUS.PARTIAL);
   });
 
   it("buckets 'Payment Received' as paid", () => {
-    expect(bucketPaymentStatus("Payment Received")).toBe(PAYMENT_STATUS.PAID);
+    expect(bucketBillingStatus("Payment Received")).toBe(BILLING_STATUS.PAID);
   });
 
   it("buckets 'Payment Pending' and blank as pending", () => {
-    expect(bucketPaymentStatus("Payment Pending")).toBe(PAYMENT_STATUS.PENDING);
-    expect(bucketPaymentStatus("")).toBe(PAYMENT_STATUS.PENDING);
+    expect(bucketBillingStatus("Payment Pending")).toBe(BILLING_STATUS.PENDING);
+    expect(bucketBillingStatus("")).toBe(BILLING_STATUS.PENDING);
+  });
+
+  it("buckets 'Not Applicable' as its own bucket, not pending", () => {
+    expect(bucketBillingStatus("Not Applicable")).toBe(BILLING_STATUS.NOT_APPLICABLE);
   });
 });

@@ -232,7 +232,7 @@ export function ExportColumnsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="grid max-h-[85vh] w-full max-w-[min(96vw,60rem)] grid-rows-[auto_1fr_auto] gap-0 overflow-hidden p-0 sm:max-w-[min(96vw,60rem)]">
+      <DialogContent className="grid w-full max-w-[min(96vw,60rem)] grid-rows-[auto_1fr_auto] gap-0 overflow-hidden p-0 sm:max-w-[min(96vw,60rem)]">
         <DialogHeader className="gap-1 border-b border-border px-6 py-5">
           <span className="text-[10.5px] font-bold tracking-wide text-primary uppercase">
             Export daily loading

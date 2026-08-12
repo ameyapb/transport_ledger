@@ -11,7 +11,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { bucketPaymentStatus, PAYMENT_STATUS_BADGE_VARIANT, PAYMENT_STATUS_LABEL } from "@/lib/constants/status";
+import { bucketBillingStatus, BILLING_STATUS_BADGE_VARIANT, BILLING_STATUS_LABEL } from "@/lib/constants/status";
 import { TABLE_ROW_DENSITY, TABLE_ROW_DENSITY_CELL_CLASSNAME, type TableRowDensity } from "@/lib/constants/table-density";
 import { cn } from "@/lib/utils";
 import type { ShipmentRow } from "@/lib/actions/save-shipment";
@@ -31,8 +31,8 @@ type EntriesTableProps = {
 };
 
 function StatusBadge({ status }: { status: string }) {
-  const bucket = bucketPaymentStatus(status);
-  return <Badge variant={PAYMENT_STATUS_BADGE_VARIANT[bucket]}>{PAYMENT_STATUS_LABEL[bucket]}</Badge>;
+  const bucket = bucketBillingStatus(status);
+  return <Badge variant={BILLING_STATUS_BADGE_VARIANT[bucket]}>{BILLING_STATUS_LABEL[bucket]}</Badge>;
 }
 
 export function EntriesTable({
