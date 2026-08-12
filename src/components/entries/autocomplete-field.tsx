@@ -34,14 +34,17 @@ export function AutocompleteField({
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={fieldId}>{label}</Label>
-      <Popover open={open && suggestions.length > 0} onOpenChange={setOpen}>
+      <Popover open={open && value.trim().length > 0 && suggestions.length > 0} onOpenChange={setOpen}>
         <PopoverAnchor asChild>
           <Input
             ref={anchorRef}
             id={fieldId}
             value={value}
             placeholder={placeholder}
-            onChange={(event) => handleInputChange(event.target.value)}
+            onChange={(event) => {
+              handleInputChange(event.target.value);
+              setOpen(true);
+            }}
             onFocus={() => setOpen(true)}
             autoComplete="off"
           />

@@ -43,6 +43,23 @@ describe("AutocompleteField", () => {
     const handleChange = vi.fn();
     const user = userEvent.setup();
     render(
+      <ControlledAutocompleteField
+        label="Vehicle No."
+        onChange={handleChange}
+        suggestions={["MH01AB1234"]}
+      />,
+    );
+
+    await user.type(screen.getByLabelText("Vehicle No."), "MH");
+    await user.click(await screen.findByText("MH01AB1234"));
+
+    expect(handleChange).toHaveBeenCalledWith("MH01AB1234");
+  });
+
+  it("does not show suggestions on focus alone, before typing", async () => {
+    const handleChange = vi.fn();
+    const user = userEvent.setup();
+    render(
       <AutocompleteField
         label="Vehicle No."
         value=""
@@ -52,9 +69,8 @@ describe("AutocompleteField", () => {
     );
 
     await user.click(screen.getByLabelText("Vehicle No."));
-    await user.click(await screen.findByText("MH01AB1234"));
 
-    expect(handleChange).toHaveBeenCalledWith("MH01AB1234");
+    expect(screen.queryByText("MH01AB1234")).not.toBeInTheDocument();
   });
 
   it("uppercases input when uppercase is set", async () => {
