@@ -1,7 +1,7 @@
 -- 0001_phase1_shipments_and_config.sql
 -- Phase 0b backend foundation: shipments table + config tables for Phase 1 (Entries - Daily Loading).
--- RLS policies below are intentionally permissive (USING (true) / WITH CHECK (true)) because no
--- Supabase Auth session exists yet. This is a temporary placeholder, tightened in Phase 6.
+-- Phase 2 sub-plan 1 adds profiles + role-aware RLS (see docs/superpowers/specs/2026-08-12-phase2-subplan1-profiles-rls-design.md),
+-- replacing the permissive _allow_all policies below with role-aware ones.
 
 create extension if not exists pgcrypto;
 
@@ -72,12 +72,42 @@ create trigger shipments_set_updated_at
   for each row
   execute function set_updated_at();
 
+create table profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  role text not null check (role in ('admin', 'user', 'other')),
+  created_at timestamptz not null default now()
+);
+
+alter table profiles enable row level security;
+
+create policy profiles_select_own on profiles
+  for select
+  using (auth.uid() = id);
+
+create function current_user_role()
+returns text
+language sql
+security definer
+stable
+set search_path = pg_catalog, public
+as $$
+  select role from profiles where id = auth.uid();
+$$;
+
 alter table shipments enable row level security;
 
-create policy shipments_allow_all on shipments
-  for all
-  using (true)
-  with check (true);
+create policy shipments_select_authenticated on shipments
+  for select
+  using (auth.role() = 'authenticated');
+
+create policy shipments_insert_update_admin_user on shipments
+  for insert
+  with check (current_user_role() in ('admin', 'user'));
+
+create policy shipments_update_admin_user on shipments
+  for update
+  using (current_user_role() in ('admin', 'user'))
+  with check (current_user_role() in ('admin', 'user'));
 
 create table toll_eligible_locations (
   id uuid primary key default gen_random_uuid(),
@@ -88,10 +118,18 @@ create table toll_eligible_locations (
 
 alter table toll_eligible_locations enable row level security;
 
-create policy toll_eligible_locations_allow_all on toll_eligible_locations
-  for all
-  using (true)
-  with check (true);
+create policy toll_eligible_locations_select_authenticated on toll_eligible_locations
+  for select
+  using (auth.role() = 'authenticated');
+
+create policy toll_eligible_locations_insert_admin on toll_eligible_locations
+  for insert
+  with check (current_user_role() = 'admin');
+
+create policy toll_eligible_locations_update_admin on toll_eligible_locations
+  for update
+  using (current_user_role() = 'admin')
+  with check (current_user_role() = 'admin');
 
 insert into toll_eligible_locations (value) values
   ('IOCL TROMBAY'),
@@ -109,10 +147,18 @@ create table toll_eligible_tenders (
 
 alter table toll_eligible_tenders enable row level security;
 
-create policy toll_eligible_tenders_allow_all on toll_eligible_tenders
-  for all
-  using (true)
-  with check (true);
+create policy toll_eligible_tenders_select_authenticated on toll_eligible_tenders
+  for select
+  using (auth.role() = 'authenticated');
+
+create policy toll_eligible_tenders_insert_admin on toll_eligible_tenders
+  for insert
+  with check (current_user_role() = 'admin');
+
+create policy toll_eligible_tenders_update_admin on toll_eligible_tenders
+  for update
+  using (current_user_role() = 'admin')
+  with check (current_user_role() = 'admin');
 
 insert into toll_eligible_tenders (value) values
   ('BPCL SP2 SGC'),
@@ -131,10 +177,18 @@ create table products (
 
 alter table products enable row level security;
 
-create policy products_allow_all on products
-  for all
-  using (true)
-  with check (true);
+create policy products_select_authenticated on products
+  for select
+  using (auth.role() = 'authenticated');
+
+create policy products_insert_admin on products
+  for insert
+  with check (current_user_role() = 'admin');
+
+create policy products_update_admin on products
+  for update
+  using (current_user_role() = 'admin')
+  with check (current_user_role() = 'admin');
 
 insert into products (value) values
   ('Petrol'),
@@ -155,10 +209,18 @@ create table loading_party_names (
 
 alter table loading_party_names enable row level security;
 
-create policy loading_party_names_allow_all on loading_party_names
-  for all
-  using (true)
-  with check (true);
+create policy loading_party_names_select_authenticated on loading_party_names
+  for select
+  using (auth.role() = 'authenticated');
+
+create policy loading_party_names_insert_admin on loading_party_names
+  for insert
+  with check (current_user_role() = 'admin');
+
+create policy loading_party_names_update_admin on loading_party_names
+  for update
+  using (current_user_role() = 'admin')
+  with check (current_user_role() = 'admin');
 
 insert into loading_party_names (value) values
   ('BPCL SP1 Tender SDC'),
