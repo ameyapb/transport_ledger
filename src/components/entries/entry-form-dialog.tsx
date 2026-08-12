@@ -13,6 +13,7 @@ import { EntryFormGroupBilling } from "./entry-form-group-billing";
 import { EntryFormGroupToll } from "./entry-form-group-toll";
 import { EntryFormGroupPayment } from "./entry-form-group-payment";
 import { SaveConfirmationDialog, type SaveConfirmationStep } from "./save-confirmation-dialog";
+import { PanelSectionCard } from "./panel-section-card";
 import { createShipment, updateShipment, type ShipmentFormInput } from "@/lib/actions/save-shipment";
 import { saveCustomConfigValue } from "@/lib/actions/save-custom-config-value";
 import { formatCurrency } from "@/lib/format-currency";
@@ -332,13 +333,7 @@ export function EntryFormDialog({
             </div>
 
             <div className="flex flex-col gap-4 lg:sticky lg:top-0">
-              <section className="overflow-hidden rounded-lg border border-border bg-card">
-                <div className="flex items-center gap-2.5 border-b border-border px-4 py-2.5">
-                  <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-primary/20 text-primary">
-                    <Compass className="size-3.5" />
-                  </span>
-                  <h3 className="text-[13px] font-semibold">Trip summary</h3>
-                </div>
+              <PanelSectionCard icon={Compass} title="Trip summary">
                 <div className="flex flex-col gap-3 p-4 text-xs">
                   <div className="flex flex-col gap-0.5">
                     <span className="text-[10.5px] font-semibold tracking-wide text-muted-foreground uppercase">
@@ -370,15 +365,9 @@ export function EntryFormDialog({
                     <span className="text-[13px] font-medium tabular-nums">{formatCurrency(values.payment_recd)}</span>
                   </div>
                 </div>
-              </section>
+              </PanelSectionCard>
 
-              <section className="overflow-hidden rounded-lg border border-border bg-card">
-                <div className="flex items-center gap-2.5 border-b border-border px-4 py-2.5">
-                  <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-primary/20 text-primary">
-                    <ClipboardList className="size-3.5" />
-                  </span>
-                  <h3 className="text-[13px] font-semibold">Checks</h3>
-                </div>
+              <PanelSectionCard icon={ClipboardList} title="Checks">
                 <div className="flex flex-col gap-2.5 p-4">
                   <div className="flex items-start gap-2 text-xs text-muted-foreground">
                     {vehicleAndDriverKnown ? (
@@ -407,7 +396,7 @@ export function EntryFormDialog({
                     {isLicenseMissing(values.license_no) ? "License No. is blank" : "License No. on file"}
                   </div>
                 </div>
-              </section>
+              </PanelSectionCard>
             </div>
           </div>
 
