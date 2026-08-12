@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { EntriesTable } from "./entries-table";
+import { TABLE_ROW_DENSITY } from "@/lib/constants/table-density";
 
 const shipments = [
   {
@@ -74,5 +75,28 @@ describe("EntriesTable", () => {
     render(<EntriesTable shipments={zeroAmountShipment} onRowClick={vi.fn()} onDelete={vi.fn()} />);
 
     expect(screen.getByText("0")).toHaveClass("text-muted-foreground");
+  });
+
+  it("defaults to comfortable row padding when no rowDensity is given", () => {
+    render(<EntriesTable shipments={shipments} onRowClick={vi.fn()} onDelete={vi.fn()} />);
+
+    expect(screen.getByText("MH01AB1234")).toHaveClass("py-3");
+  });
+
+  it("applies tighter row padding for compact and ultra-compact density", () => {
+    const { rerender } = render(
+      <EntriesTable shipments={shipments} onRowClick={vi.fn()} onDelete={vi.fn()} rowDensity={TABLE_ROW_DENSITY.COMPACT} />,
+    );
+    expect(screen.getByText("MH01AB1234")).toHaveClass("py-2");
+
+    rerender(
+      <EntriesTable
+        shipments={shipments}
+        onRowClick={vi.fn()}
+        onDelete={vi.fn()}
+        rowDensity={TABLE_ROW_DENSITY.ULTRA_COMPACT}
+      />,
+    );
+    expect(screen.getByText("MH01AB1234")).toHaveClass("py-1");
   });
 });

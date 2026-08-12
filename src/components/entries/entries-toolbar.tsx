@@ -1,10 +1,12 @@
 "use client";
 
-import { Filter, Search, Rows3, Rows4 } from "lucide-react";
+import { Filter, Search, Rows3, Rows4, AlignJustify } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ENTRIES_FILTER_STATUS_OPTIONS, ENTRIES_SEARCH_PLACEHOLDER } from "@/lib/constants/entries-filter";
+import { TABLE_ROW_DENSITY, TABLE_ROW_DENSITY_LABEL, type TableRowDensity } from "@/lib/constants/table-density";
+import { cn } from "@/lib/utils";
 import type { EntriesStatusFilterValue } from "@/lib/entries/filter-entries";
 
 type EntriesToolbarProps = {
@@ -16,7 +18,15 @@ type EntriesToolbarProps = {
   onTollStatusChange: (value: EntriesStatusFilterValue) => void;
   resultCount: number;
   totalCount: number;
+  rowDensity: TableRowDensity;
+  onRowDensityChange: (value: TableRowDensity) => void;
 };
+
+const DENSITY_OPTIONS: { value: TableRowDensity; Icon: typeof Rows3 }[] = [
+  { value: TABLE_ROW_DENSITY.COMFORTABLE, Icon: Rows3 },
+  { value: TABLE_ROW_DENSITY.COMPACT, Icon: Rows4 },
+  { value: TABLE_ROW_DENSITY.ULTRA_COMPACT, Icon: AlignJustify },
+];
 
 export function EntriesToolbar({
   search,
@@ -27,6 +37,8 @@ export function EntriesToolbar({
   onTollStatusChange,
   resultCount,
   totalCount,
+  rowDensity,
+  onRowDensityChange,
 }: EntriesToolbarProps) {
   return (
     <div className="border border-border bg-card">
@@ -91,21 +103,23 @@ export function EntriesToolbar({
           </Select>
         </div>
 
-        <div className="hidden items-center border border-border-strong sm:flex">
-          <button
-            type="button"
-            aria-label="Comfortable density"
-            className="flex size-8.5 items-center justify-center bg-accent text-primary"
-          >
-            <Rows3 className="size-3.75" />
-          </button>
-          <button
-            type="button"
-            aria-label="Compact density"
-            className="flex size-8.5 items-center justify-center border-l border-border-strong text-muted-foreground hover:bg-accent"
-          >
-            <Rows4 className="size-3.75" />
-          </button>
+        <div className="hidden items-center border border-border-strong sm:flex" role="group" aria-label="Row density">
+          {DENSITY_OPTIONS.map(({ value, Icon }, index) => (
+            <button
+              key={value}
+              type="button"
+              aria-label={TABLE_ROW_DENSITY_LABEL[value]}
+              aria-pressed={rowDensity === value}
+              onClick={() => onRowDensityChange(value)}
+              className={cn(
+                "flex size-8.5 items-center justify-center",
+                index > 0 && "border-l border-border-strong",
+                rowDensity === value ? "bg-accent text-primary" : "text-muted-foreground hover:bg-accent",
+              )}
+            >
+              <Icon className="size-3.75" />
+            </button>
+          ))}
         </div>
       </div>
     </div>

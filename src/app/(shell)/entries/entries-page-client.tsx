@@ -22,6 +22,7 @@ import {
   type EntriesStatusFilterValue,
 } from "@/lib/entries/filter-entries";
 import { toShipmentFormInput } from "@/lib/entries/import-dedup";
+import { TABLE_ROW_DENSITY, type TableRowDensity } from "@/lib/constants/table-density";
 import type { ShipmentFormInput, ShipmentRow } from "@/lib/actions/save-shipment";
 
 type EntriesPageClientProps = {
@@ -52,6 +53,7 @@ export function EntriesPageClient({ initialShipments, lookups, lastEnteredBy }: 
   );
   const [exportFilters, setExportFilters] = useState<ExportRowFilters>({});
   const [entryType, setEntryType] = useState<EntryTypeValue>(ENTRIES_SUB_TABS.DAILY_LOADING);
+  const [rowDensity, setRowDensity] = useState<TableRowDensity>(TABLE_ROW_DENSITY.COMFORTABLE);
 
   const filteredShipments = useMemo(
     () =>
@@ -140,9 +142,16 @@ export function EntriesPageClient({ initialShipments, lookups, lastEnteredBy }: 
             onTollStatusChange={setTollStatusFilter}
             resultCount={filteredShipments.length}
             totalCount={initialShipments.length}
+            rowDensity={rowDensity}
+            onRowDensityChange={setRowDensity}
           />
 
-          <EntriesTable shipments={filteredShipments} onRowClick={openEditEntry} onDelete={handleDelete} />
+          <EntriesTable
+            shipments={filteredShipments}
+            onRowClick={openEditEntry}
+            onDelete={handleDelete}
+            rowDensity={rowDensity}
+          />
         </div>
       ) : (
         <p className="p-8 text-muted-foreground">Coming in Phase 4.</p>

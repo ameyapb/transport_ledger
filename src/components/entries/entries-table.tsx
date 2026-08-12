@@ -12,6 +12,8 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { bucketPaymentStatus, PAYMENT_STATUS_BADGE_VARIANT, PAYMENT_STATUS_LABEL } from "@/lib/constants/status";
+import { TABLE_ROW_DENSITY, TABLE_ROW_DENSITY_CELL_CLASSNAME, type TableRowDensity } from "@/lib/constants/table-density";
+import { cn } from "@/lib/utils";
 import type { ShipmentRow } from "@/lib/actions/save-shipment";
 
 const ROUTE_SEPARATOR = " → ";
@@ -25,6 +27,7 @@ type EntriesTableProps = {
   shipments: EntryRow[];
   onRowClick: (id: string) => void;
   onDelete: (id: string) => void;
+  rowDensity?: TableRowDensity;
 };
 
 function StatusBadge({ status }: { status: string }) {
@@ -32,7 +35,14 @@ function StatusBadge({ status }: { status: string }) {
   return <Badge variant={PAYMENT_STATUS_BADGE_VARIANT[bucket]}>{PAYMENT_STATUS_LABEL[bucket]}</Badge>;
 }
 
-export function EntriesTable({ shipments, onRowClick, onDelete }: EntriesTableProps) {
+export function EntriesTable({
+  shipments,
+  onRowClick,
+  onDelete,
+  rowDensity = TABLE_ROW_DENSITY.COMFORTABLE,
+}: EntriesTableProps) {
+  const cellClassName = TABLE_ROW_DENSITY_CELL_CLASSNAME[rowDensity];
+
   return (
     <div className="border border-border bg-card">
       <div className="overflow-x-auto">
@@ -78,29 +88,29 @@ export function EntriesTable({ shipments, onRowClick, onDelete }: EntriesTablePr
                 className="group cursor-pointer border-b-border hover:bg-white/3"
                 onClick={() => onRowClick(shipment.id)}
               >
-                <TableCell className="py-3 font-semibold">{shipment.vehicle_no}</TableCell>
-                <TableCellMono className="py-3">{shipment.date_of_loading}</TableCellMono>
-                <TableCell className="py-3">
+                <TableCell className={cn(cellClassName, "font-semibold")}>{shipment.vehicle_no}</TableCell>
+                <TableCellMono className={cellClassName}>{shipment.date_of_loading}</TableCellMono>
+                <TableCell className={cellClassName}>
                   {shipment.loaded_from}
                   <span className="mx-1.5 text-muted-foreground">{ROUTE_SEPARATOR.trim()}</span>
                   {shipment.loaded_to}
                 </TableCell>
                 <TableCellMono
-                  className={
-                    shipment.bill_amount === 0
-                      ? "py-3 text-right font-normal text-muted-foreground"
-                      : "py-3 text-right font-semibold"
-                  }
+                  className={cn(
+                    cellClassName,
+                    "text-right",
+                    shipment.bill_amount === 0 ? "font-normal text-muted-foreground" : "font-semibold",
+                  )}
                 >
                   {shipment.bill_amount}
                 </TableCellMono>
-                <TableCell className="py-3">
+                <TableCell className={cellClassName}>
                   <StatusBadge status={shipment.payment_status} />
                 </TableCell>
-                <TableCell className="py-3">
+                <TableCell className={cellClassName}>
                   <StatusBadge status={shipment.toll_status} />
                 </TableCell>
-                <TableCell className="py-3 text-right">
+                <TableCell className={cn(cellClassName, "text-right")}>
                   <div className="flex justify-end gap-1 opacity-0 transition-opacity group-hover:opacity-100">
                     <button
                       type="button"

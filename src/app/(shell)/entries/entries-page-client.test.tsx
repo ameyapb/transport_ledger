@@ -90,6 +90,21 @@ describe("EntriesPageClient entry type toggle", () => {
   });
 });
 
+describe("EntriesPageClient row density", () => {
+  it("applies the toolbar's selected row density to the visible table", async () => {
+    const shipments = [buildShipment({ id: "1" })];
+    const user = userEvent.setup();
+    const { container } = render(
+      <EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} />,
+    );
+
+    await user.click(screen.getByRole("button", { name: /^compact density$/i }));
+
+    const table = getVisibleTable(container);
+    expect(within(table).getByText("MH01AB1234")).toHaveClass("py-2");
+  });
+});
+
 describe("EntriesPageClient filtering", () => {
   it("hides shipments that don't match the search text", async () => {
     const shipments = [
