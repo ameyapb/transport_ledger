@@ -208,4 +208,65 @@ describe("EntriesPageClient export/import dialogs", () => {
     expect(table.getByText("MH01AB1234")).toBeInTheDocument();
     expect(table.queryByText("MH02ZZ9999")).not.toBeInTheDocument();
   });
+
+  it("shows an export filter indicator on the toolbar once an export filter is applied", async () => {
+    const shipments = [
+      buildShipment({ id: "1", vehicle_no: "MH01AB1234" }),
+      buildShipment({ id: "2", vehicle_no: "MH02ZZ9999" }),
+    ];
+    const user = userEvent.setup();
+    render(<EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} />);
+
+    expect(screen.queryByText("Export filter active")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /export/i }));
+    await user.click(screen.getByRole("combobox", { name: "Vehicle" }));
+    await user.click(screen.getByRole("option", { name: "MH01AB1234" }));
+
+    expect(screen.getByText("Export filter active")).toBeInTheDocument();
+  });
+
+  it("restores the full table when the export filter indicator's clear button is clicked", async () => {
+    const shipments = [
+      buildShipment({ id: "1", vehicle_no: "MH01AB1234" }),
+      buildShipment({ id: "2", vehicle_no: "MH02ZZ9999" }),
+    ];
+    const user = userEvent.setup();
+    const { container } = render(
+      <EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} />,
+    );
+    const table = within(getVisibleTable(container));
+
+    await user.click(screen.getByRole("button", { name: /export/i }));
+    await user.click(screen.getByRole("combobox", { name: "Vehicle" }));
+    await user.click(screen.getByRole("option", { name: "MH01AB1234" }));
+    expect(table.queryByText("MH02ZZ9999")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    await user.click(screen.getByRole("button", { name: /clear export filter/i }));
+
+    expect(table.getByText("MH01AB1234")).toBeInTheDocument();
+    expect(table.getByText("MH02ZZ9999")).toBeInTheDocument();
+    expect(screen.queryByText("Export filter active")).not.toBeInTheDocument();
+  });
+
+  it("only prints the columns selected in the Export Columns dialog", async () => {
+    const shipments = [buildShipment({ id: "1", vehicle_no: "MH01AB1234" })];
+    const user = userEvent.setup();
+    const { container } = render(
+      <EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} />,
+    );
+
+    await user.click(screen.getByRole("button", { name: /export/i }));
+    await user.click(screen.getByRole("button", { name: "Clear All" }));
+    await user.click(screen.getByLabelText("Vehicle No"));
+
+    const printTable = container.querySelector<HTMLElement>("table.print\\:table");
+    if (!printTable) throw new Error("Print table not found");
+    const printTableScope = within(printTable);
+
+    expect(printTableScope.getByText("Vehicle No")).toBeInTheDocument();
+    expect(printTableScope.queryByText("SR No")).not.toBeInTheDocument();
+    expect(printTableScope.getByText("MH01AB1234")).toBeInTheDocument();
+  });
 });

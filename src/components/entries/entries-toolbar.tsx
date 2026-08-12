@@ -1,10 +1,16 @@
 "use client";
 
-import { Filter, Search, Rows3, Rows4, AlignJustify } from "lucide-react";
+import { Filter, Search, Rows3, Rows4, AlignJustify, X } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ENTRIES_FILTER_STATUS_OPTIONS, ENTRIES_SEARCH_PLACEHOLDER } from "@/lib/constants/entries-filter";
+import {
+  ENTRIES_FILTER_STATUS_OPTIONS,
+  ENTRIES_SEARCH_PLACEHOLDER,
+  EXPORT_FILTER_ACTIVE_LABEL,
+  EXPORT_FILTER_CLEAR_LABEL,
+} from "@/lib/constants/entries-filter";
 import { TABLE_ROW_DENSITY, TABLE_ROW_DENSITY_LABEL, type TableRowDensity } from "@/lib/constants/table-density";
 import { cn } from "@/lib/utils";
 import type { EntriesStatusFilterValue } from "@/lib/entries/filter-entries";
@@ -19,6 +25,8 @@ type EntriesToolbarProps = {
   onTollStatusChange: (value: EntriesStatusFilterValue) => void;
   rowDensity: TableRowDensity;
   onRowDensityChange: (value: TableRowDensity) => void;
+  isExportFilterActive: boolean;
+  onClearExportFilter: () => void;
 };
 
 const DENSITY_OPTIONS: { value: TableRowDensity; Icon: typeof Rows3 }[] = [
@@ -36,10 +44,26 @@ export function EntriesToolbar({
   onTollStatusChange,
   rowDensity,
   onRowDensityChange,
+  isExportFilterActive,
+  onClearExportFilter,
 }: EntriesToolbarProps) {
   return (
     <PanelSectionCard icon={Filter} title="Filter entries">
       <div className="flex flex-wrap items-end gap-3.5 p-4">
+        {isExportFilterActive && (
+          <Badge variant="outline" className="h-7 gap-1.5 px-2.5 text-[11px]">
+            {EXPORT_FILTER_ACTIVE_LABEL}
+            <button
+              type="button"
+              aria-label={EXPORT_FILTER_CLEAR_LABEL}
+              onClick={onClearExportFilter}
+              className="text-muted-foreground hover:text-foreground"
+            >
+              <X className="size-3" />
+            </button>
+          </Badge>
+        )}
+
         <div className="flex min-w-80 flex-1 flex-col gap-1.5">
           <Label htmlFor="entries-search">Search</Label>
           <div className="relative">

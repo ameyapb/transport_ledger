@@ -61,7 +61,9 @@ type ExportColumnsDialogProps = {
   onOpenChange: (open: boolean) => void;
   shipments: ShipmentRow[];
   knownVehicles: string[];
+  appliedFilters: ExportRowFilters;
   onFiltersApplied: (filters: ExportRowFilters) => void;
+  onColumnsChanged: (columnKeys: ExportColumnKey[]) => void;
 };
 
 type ExportFormatOption = {
@@ -83,18 +85,31 @@ function downloadBlob(blob: Blob, filename: string) {
   URL.revokeObjectURL(url);
 }
 
-export function ExportColumnsDialog({
+export function ExportColumnsDialog({ open, onOpenChange, ...contentProps }: ExportColumnsDialogProps) {
+  return (
+    <ExportColumnsDialogContent
+      key={open ? "open" : "closed"}
+      open={open}
+      onOpenChange={onOpenChange}
+      {...contentProps}
+    />
+  );
+}
+
+function ExportColumnsDialogContent({
   open,
   onOpenChange,
   shipments,
   knownVehicles,
+  appliedFilters,
   onFiltersApplied,
+  onColumnsChanged,
 }: ExportColumnsDialogProps) {
   const [selectedKeys, setSelectedKeys] = useState<ExportColumnKey[]>(DEFAULT_SELECTED_EXPORT_COLUMN_KEYS);
   const [columnSearch, setColumnSearch] = useState("");
-  const [dateFrom, setDateFrom] = useState("");
-  const [dateTo, setDateTo] = useState("");
-  const [vehicleNo, setVehicleNo] = useState(EXPORT_VEHICLE_ALL_VALUE);
+  const [dateFrom, setDateFrom] = useState(appliedFilters.dateFrom ?? "");
+  const [dateTo, setDateTo] = useState(appliedFilters.dateTo ?? "");
+  const [vehicleNo, setVehicleNo] = useState(appliedFilters.vehicleNo ?? EXPORT_VEHICLE_ALL_VALUE);
   const [exporting, setExporting] = useState(false);
 
   const filters: ExportRowFilters = useMemo(
@@ -110,9 +125,14 @@ export function ExportColumnsDialog({
     onFiltersApplied(next);
   }
 
+  function applyColumns(next: ExportColumnKey[]) {
+    setSelectedKeys(next);
+    onColumnsChanged(next);
+  }
+
   function toggleColumn(key: ExportColumnKey, checked: boolean) {
-    setSelectedKeys((current) =>
-      checked ? [...current, key] : current.filter((existingKey) => existingKey !== key),
+    applyColumns(
+      checked ? [...selectedKeys, key] : selectedKeys.filter((existingKey) => existingKey !== key),
     );
   }
 
@@ -262,14 +282,14 @@ export function ExportColumnsDialog({
                   <button
                     type="button"
                     className="text-[11px] font-semibold text-primary hover:underline"
-                    onClick={() => setSelectedKeys(DEFAULT_SELECTED_EXPORT_COLUMN_KEYS)}
+                    onClick={() => applyColumns(DEFAULT_SELECTED_EXPORT_COLUMN_KEYS)}
                   >
                     {EXPORT_DIALOG_SELECT_ALL_LABEL}
                   </button>
                   <button
                     type="button"
                     className="text-[11px] font-semibold text-primary hover:underline"
-                    onClick={() => setSelectedKeys([])}
+                    onClick={() => applyColumns([])}
                   >
                     {EXPORT_DIALOG_CLEAR_ALL_LABEL}
                   </button>

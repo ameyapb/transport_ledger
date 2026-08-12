@@ -15,6 +15,8 @@ function renderToolbar(overrides: Partial<React.ComponentProps<typeof EntriesToo
     onTollStatusChange: vi.fn(),
     rowDensity: TABLE_ROW_DENSITY.COMFORTABLE,
     onRowDensityChange: vi.fn(),
+    isExportFilterActive: false,
+    onClearExportFilter: vi.fn(),
     ...overrides,
   };
   render(<EntriesToolbar {...props} />);
@@ -59,5 +61,26 @@ describe("EntriesToolbar", () => {
     await user.click(screen.getByRole("button", { name: /ultra-compact density/i }));
 
     expect(props.onRowDensityChange).toHaveBeenCalledWith(TABLE_ROW_DENSITY.ULTRA_COMPACT);
+  });
+
+  it("hides the export filter indicator when no export filter is active", () => {
+    renderToolbar({ isExportFilterActive: false });
+
+    expect(screen.queryByText("Export filter active")).not.toBeInTheDocument();
+  });
+
+  it("shows the export filter indicator when an export filter is active", () => {
+    renderToolbar({ isExportFilterActive: true });
+
+    expect(screen.getByText("Export filter active")).toBeInTheDocument();
+  });
+
+  it("calls onClearExportFilter when the indicator's clear button is clicked", async () => {
+    const user = userEvent.setup();
+    const props = renderToolbar({ isExportFilterActive: true });
+
+    await user.click(screen.getByRole("button", { name: /clear export filter/i }));
+
+    expect(props.onClearExportFilter).toHaveBeenCalledTimes(1);
   });
 });

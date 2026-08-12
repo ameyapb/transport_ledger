@@ -14,7 +14,11 @@ import { EntriesPrintView } from "@/components/entries/entries-print-view";
 import { fetchRtkmForRoute } from "@/lib/actions/fetch-rtkm-for-route";
 import { deleteShipment } from "@/lib/actions/delete-shipment";
 import { buildDefaultEntryFormValues } from "@/lib/constants/entry-form-defaults";
-import { EXPORT_COLUMNS, DEFAULT_SELECTED_EXPORT_COLUMN_KEYS } from "@/lib/constants/export-columns";
+import {
+  EXPORT_COLUMNS,
+  DEFAULT_SELECTED_EXPORT_COLUMN_KEYS,
+  type ExportColumnKey,
+} from "@/lib/constants/export-columns";
 import { buildExportRows, type ExportRowFilters } from "@/lib/entries/build-export-rows";
 import {
   filterEntries,
@@ -52,6 +56,7 @@ export function EntriesPageClient({ initialShipments, lookups, lastEnteredBy }: 
     ENTRIES_STATUS_FILTER_ALL,
   );
   const [exportFilters, setExportFilters] = useState<ExportRowFilters>({});
+  const [exportColumns, setExportColumns] = useState<ExportColumnKey[]>(DEFAULT_SELECTED_EXPORT_COLUMN_KEYS);
   const [entryType, setEntryType] = useState<EntryTypeValue>(ENTRIES_SUB_TABS.DAILY_LOADING);
   const [rowDensity, setRowDensity] = useState<TableRowDensity>(TABLE_ROW_DENSITY.COMFORTABLE);
 
@@ -69,8 +74,13 @@ export function EntriesPageClient({ initialShipments, lookups, lastEnteredBy }: 
   );
 
   const printRows = useMemo(
-    () => buildExportRows(filteredShipments, DEFAULT_SELECTED_EXPORT_COLUMN_KEYS, {}),
-    [filteredShipments],
+    () => buildExportRows(filteredShipments, exportColumns, {}),
+    [filteredShipments, exportColumns],
+  );
+
+  const printColumns = useMemo(
+    () => EXPORT_COLUMNS.filter((column) => exportColumns.includes(column.key)),
+    [exportColumns],
   );
 
   const knownVehicles = useMemo(
@@ -82,6 +92,14 @@ export function EntriesPageClient({ initialShipments, lookups, lastEnteredBy }: 
     () => initialShipments.map((shipment) => ({ id: shipment.id, shipment_no: shipment.shipment_no })),
     [initialShipments],
   );
+
+  const isExportFilterActive = Boolean(
+    exportFilters.dateFrom || exportFilters.dateTo || exportFilters.vehicleNo,
+  );
+
+  function clearExportFilter() {
+    setExportFilters({});
+  }
 
   function openNewEntry() {
     setEditingShipment(null);
@@ -142,6 +160,8 @@ export function EntriesPageClient({ initialShipments, lookups, lastEnteredBy }: 
             onTollStatusChange={setTollStatusFilter}
             rowDensity={rowDensity}
             onRowDensityChange={setRowDensity}
+            isExportFilterActive={isExportFilterActive}
+            onClearExportFilter={clearExportFilter}
           />
 
           <EntriesTable
@@ -155,7 +175,7 @@ export function EntriesPageClient({ initialShipments, lookups, lastEnteredBy }: 
         <p className="p-8 text-muted-foreground">Coming in Phase 4.</p>
       )}
 
-      <EntriesPrintView rows={printRows} columns={EXPORT_COLUMNS} />
+      <EntriesPrintView rows={printRows} columns={printColumns} />
 
       <EntryFormDialog
         open={dialogOpen}
@@ -173,7 +193,9 @@ export function EntriesPageClient({ initialShipments, lookups, lastEnteredBy }: 
         onOpenChange={setExportDialogOpen}
         shipments={filteredShipments}
         knownVehicles={knownVehicles}
+        appliedFilters={exportFilters}
         onFiltersApplied={setExportFilters}
+        onColumnsChanged={setExportColumns}
       />
 
       <ImportDataDialog

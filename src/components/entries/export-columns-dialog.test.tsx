@@ -44,32 +44,31 @@ function buildShipment(overrides: Partial<ShipmentRow> = {}): ShipmentRow {
   };
 }
 
+function renderDialog(overrides: Partial<React.ComponentProps<typeof ExportColumnsDialog>> = {}) {
+  const props = {
+    open: true,
+    onOpenChange: vi.fn(),
+    shipments: [buildShipment()],
+    knownVehicles: ["MH01AB1234"],
+    appliedFilters: {},
+    onFiltersApplied: vi.fn(),
+    onColumnsChanged: vi.fn(),
+    ...overrides,
+  };
+  const view = render(<ExportColumnsDialog {...props} />);
+  return { ...view, props };
+}
+
 describe("ExportColumnsDialog", () => {
   it("renders all 31 column checkboxes, checked by default", () => {
-    render(
-      <ExportColumnsDialog
-        open
-        onOpenChange={vi.fn()}
-        shipments={[buildShipment()]}
-        knownVehicles={["MH01AB1234"]}
-        onFiltersApplied={vi.fn()}
-      />,
-    );
+    renderDialog();
     expect(screen.getByLabelText("SR No")).toBeChecked();
     expect(screen.getAllByRole("checkbox")).toHaveLength(EXPORT_COLUMN_KEYS.length);
   });
 
   it("Clear All unchecks every column, Select All rechecks them", async () => {
     const user = userEvent.setup();
-    render(
-      <ExportColumnsDialog
-        open
-        onOpenChange={vi.fn()}
-        shipments={[buildShipment()]}
-        knownVehicles={[]}
-        onFiltersApplied={vi.fn()}
-      />,
-    );
+    renderDialog();
 
     await user.click(screen.getByRole("button", { name: "Clear All" }));
     expect(screen.getByLabelText("SR No")).not.toBeChecked();
@@ -80,34 +79,17 @@ describe("ExportColumnsDialog", () => {
 
   it("calls onFiltersApplied when the vehicle filter changes", async () => {
     const user = userEvent.setup();
-    const onFiltersApplied = vi.fn();
-    render(
-      <ExportColumnsDialog
-        open
-        onOpenChange={vi.fn()}
-        shipments={[buildShipment()]}
-        knownVehicles={["MH01AB1234"]}
-        onFiltersApplied={onFiltersApplied}
-      />,
-    );
+    const { props } = renderDialog();
 
     await user.click(screen.getByLabelText("Vehicle"));
     await user.click(await screen.findByText("MH01AB1234"));
 
-    expect(onFiltersApplied).toHaveBeenCalledWith(expect.objectContaining({ vehicleNo: "MH01AB1234" }));
+    expect(props.onFiltersApplied).toHaveBeenCalledWith(expect.objectContaining({ vehicleNo: "MH01AB1234" }));
   });
 
   it("narrows the visible columns to those matching the search text", async () => {
     const user = userEvent.setup();
-    render(
-      <ExportColumnsDialog
-        open
-        onOpenChange={vi.fn()}
-        shipments={[buildShipment()]}
-        knownVehicles={[]}
-        onFiltersApplied={vi.fn()}
-      />,
-    );
+    renderDialog();
 
     await user.type(screen.getByLabelText("Filter columns..."), "toll");
 
@@ -117,18 +99,48 @@ describe("ExportColumnsDialog", () => {
 
   it("shows a no-matches message when the column search matches nothing", async () => {
     const user = userEvent.setup();
-    render(
-      <ExportColumnsDialog
-        open
-        onOpenChange={vi.fn()}
-        shipments={[buildShipment()]}
-        knownVehicles={[]}
-        onFiltersApplied={vi.fn()}
-      />,
-    );
+    renderDialog();
 
     await user.type(screen.getByLabelText("Filter columns..."), "nonexistent-column-xyz");
 
     expect(screen.getByText("No columns match your search.")).toBeInTheDocument();
+  });
+
+  it("calls onColumnsChanged when a column checkbox is toggled", async () => {
+    const user = userEvent.setup();
+    const { props } = renderDialog();
+
+    await user.click(screen.getByLabelText("SR No"));
+
+    expect(props.onColumnsChanged).toHaveBeenCalledWith(
+      expect.not.arrayContaining(["sr_no"]),
+    );
+  });
+
+  it("calls onColumnsChanged with an empty array when Clear All is clicked", async () => {
+    const user = userEvent.setup();
+    const { props } = renderDialog();
+
+    await user.click(screen.getByRole("button", { name: "Clear All" }));
+
+    expect(props.onColumnsChanged).toHaveBeenCalledWith([]);
+  });
+
+  it("syncs its filter fields from appliedFilters when reopened", () => {
+    const { rerender } = renderDialog({ open: false, appliedFilters: { vehicleNo: "MH01AB1234" } });
+
+    rerender(
+      <ExportColumnsDialog
+        open
+        onOpenChange={vi.fn()}
+        shipments={[buildShipment()]}
+        knownVehicles={["MH01AB1234"]}
+        appliedFilters={{ vehicleNo: "MH01AB1234" }}
+        onFiltersApplied={vi.fn()}
+        onColumnsChanged={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByLabelText("Vehicle")).toHaveTextContent("MH01AB1234");
   });
 });

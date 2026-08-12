@@ -11,6 +11,9 @@ export const ENTRIES_FILTER_STATUS_OPTIONS: { value: EntriesStatusFilterValue; l
 export const ENTRIES_SEARCH_PLACEHOLDER =
   "Search company, vehicle, shipment/LR no., driver, route, product, party...";
 
+export const EXPORT_FILTER_ACTIVE_LABEL = "Export filter active";
+export const EXPORT_FILTER_CLEAR_LABEL = "Clear export filter";
+
 export const EXPORT_DIALOG_TITLE = "Export Columns";
 export const EXPORT_DIALOG_CANCEL_LABEL = "Cancel";
 export const EXPORT_DIALOG_DATE_FROM_LABEL = "From";
