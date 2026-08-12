@@ -114,6 +114,7 @@
   --radius-xl: var(--radius);
   --font-sans: var(--font-roboto);
   --font-mono: var(--font-jetbrains-mono);
+  --font-devanagari: var(--font-yatra-one);
 }
 
 body {

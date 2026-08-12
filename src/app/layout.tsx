@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Roboto, JetBrains_Mono } from "next/font/google";
+import { Roboto, JetBrains_Mono, Yatra_One } from "next/font/google";
 import "./globals.css";
 
 const roboto = Roboto({
@@ -13,6 +13,12 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
 });
 
+const yatraOne = Yatra_One({
+  variable: "--font-yatra-one",
+  subsets: ["devanagari"],
+  weight: "400",
+});
+
 export const metadata: Metadata = {
   title: "Manifest Ledger",
   description: "Transport business ledger: daily loading entries, bills, documents.",
@@ -22,7 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${roboto.variable} ${jetbrainsMono.variable} dark h-full antialiased`}
+      className={`${roboto.variable} ${jetbrainsMono.variable} ${yatraOne.variable} dark h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
