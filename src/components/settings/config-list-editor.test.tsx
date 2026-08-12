@@ -75,4 +75,31 @@ describe("ConfigListEditor", () => {
     expect(await screen.findByText("Petrol")).toBeInTheDocument();
     expect(screen.queryByText("Diesel")).not.toBeInTheDocument();
   });
+
+  it("filters the visible values as the user types in the search box", async () => {
+    const user = userEvent.setup();
+    render(<ConfigListEditor label="Product" table="products" initialValues={initialValues} />);
+
+    await user.type(screen.getByPlaceholderText(/search product values/i), "die");
+
+    expect(screen.getByText("Diesel")).toBeInTheDocument();
+    expect(screen.queryByText("Petrol")).not.toBeInTheDocument();
+  });
+
+  it("shows a no-matches message when the search query matches nothing", async () => {
+    const user = userEvent.setup();
+    render(<ConfigListEditor label="Product" table="products" initialValues={initialValues} />);
+
+    await user.type(screen.getByPlaceholderText(/search product values/i), "kerosene");
+
+    expect(screen.getByText(/no matches for/i)).toBeInTheDocument();
+    expect(screen.queryByText("Diesel")).not.toBeInTheDocument();
+    expect(screen.queryByText("Petrol")).not.toBeInTheDocument();
+  });
+
+  it("does not show the search box when there are no values yet", () => {
+    render(<ConfigListEditor label="Product" table="products" initialValues={[]} />);
+
+    expect(screen.queryByPlaceholderText(/search product values/i)).not.toBeInTheDocument();
+  });
 });

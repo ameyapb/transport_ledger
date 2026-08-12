@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { X } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Search, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,6 +20,13 @@ type ConfigListEditorProps = {
 export function ConfigListEditor({ label, table, initialValues }: ConfigListEditorProps) {
   const [values, setValues] = useState(initialValues);
   const [newValue, setNewValue] = useState("");
+  const [search, setSearch] = useState("");
+
+  const filteredValues = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    if (!query) return values;
+    return values.filter((row) => row.value.toLowerCase().includes(query));
+  }, [values, search]);
 
   async function handleAdd() {
     const trimmed = newValue.trim();
@@ -69,24 +76,41 @@ export function ConfigListEditor({ label, table, initialValues }: ConfigListEdit
       {values.length === 0 ? (
         <p className="text-[12.5px] text-muted-foreground">No values yet.</p>
       ) : (
-        <ul className="flex flex-wrap gap-2">
-          {values.map((row) => (
-            <li
-              key={row.id}
-              className="flex items-center gap-2 border border-border bg-muted py-1.5 pr-1.5 pl-3 text-[12.5px]"
-            >
-              <span>{row.value}</span>
-              <button
-                type="button"
-                aria-label={`Delete ${row.value}`}
-                onClick={() => handleDelete(row.id)}
-                className="flex size-4.5 items-center justify-center text-muted-foreground hover:text-destructive"
-              >
-                <X className="size-3" />
-              </button>
-            </li>
-          ))}
-        </ul>
+        <>
+          <div className="relative">
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              aria-label={`Search ${label.toLowerCase()} values`}
+              placeholder={`Search ${label.toLowerCase()} values`}
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              className="pl-8"
+            />
+          </div>
+
+          {filteredValues.length === 0 ? (
+            <p className="text-[12.5px] text-muted-foreground">No matches for &ldquo;{search.trim()}&rdquo;.</p>
+          ) : (
+            <ul className="flex flex-wrap gap-2">
+              {filteredValues.map((row) => (
+                <li
+                  key={row.id}
+                  className="flex items-center gap-2 border border-border bg-muted py-1.5 pr-1.5 pl-3 text-[12.5px]"
+                >
+                  <span>{row.value}</span>
+                  <button
+                    type="button"
+                    aria-label={`Delete ${row.value}`}
+                    onClick={() => handleDelete(row.id)}
+                    className="flex size-4.5 items-center justify-center text-muted-foreground hover:text-destructive"
+                  >
+                    <X className="size-3" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
       )}
     </div>
   );
