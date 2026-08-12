@@ -16,8 +16,6 @@ type EntriesToolbarProps = {
   onPaymentStatusChange: (value: EntriesStatusFilterValue) => void;
   tollStatus: EntriesStatusFilterValue;
   onTollStatusChange: (value: EntriesStatusFilterValue) => void;
-  resultCount: number;
-  totalCount: number;
   rowDensity: TableRowDensity;
   onRowDensityChange: (value: TableRowDensity) => void;
 };
@@ -35,8 +33,6 @@ export function EntriesToolbar({
   onPaymentStatusChange,
   tollStatus,
   onTollStatusChange,
-  resultCount,
-  totalCount,
   rowDensity,
   onRowDensityChange,
 }: EntriesToolbarProps) {
@@ -47,9 +43,6 @@ export function EntriesToolbar({
           <Filter className="size-3.5" />
         </span>
         <h3 className="text-[13px] font-semibold">Filter entries</h3>
-        <span className="ml-auto rounded-full bg-muted px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
-          {resultCount} of {totalCount} shown
-        </span>
       </div>
 
       <div className="flex flex-wrap items-end gap-3.5 p-4">

@@ -8,8 +8,6 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-const PAYMENT_FIELD_COUNT = 4;
-
 type EntryFormGroupPaymentProps = {
   values: ShipmentFormInput;
   onFieldChange: (key: keyof ShipmentFormInput, value: unknown) => void;
@@ -18,7 +16,7 @@ type EntryFormGroupPaymentProps = {
 
 export function EntryFormGroupPayment({ values, onFieldChange, paymentStatusOptions }: EntryFormGroupPaymentProps) {
   return (
-    <EntryFormSectionCard icon={CreditCard} title="Payment" fieldCount={PAYMENT_FIELD_COUNT}>
+    <EntryFormSectionCard icon={CreditCard} title="Payment">
       <EntryFormField>
         <Label htmlFor="payment_status">Trip Payment Status</Label>
         <Select value={values.payment_status} onValueChange={(value) => onFieldChange("payment_status", value)}>

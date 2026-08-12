@@ -9,8 +9,6 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { formatCurrency } from "@/lib/format-currency";
 
-const BILLING_FIELD_COUNT = 5;
-
 type EntryFormGroupBillingProps = {
   values: ShipmentFormInput;
   onFieldChange: (key: keyof ShipmentFormInput, value: unknown) => void;
@@ -35,7 +33,7 @@ export function EntryFormGroupBilling({
   shortAmountPreview,
 }: EntryFormGroupBillingProps) {
   return (
-    <EntryFormSectionCard icon={Banknote} title="Billing" fieldCount={BILLING_FIELD_COUNT}>
+    <EntryFormSectionCard icon={Banknote} title="Billing">
       <EntryFormField>
         <Label htmlFor="rate">Trip Rate{values.vehicle_qnt_unit ? ` (per ${values.vehicle_qnt_unit})` : ""}</Label>
         <CurrencyInputGroup

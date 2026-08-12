@@ -9,8 +9,6 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CHALLAN_STATUS_OPTIONS, TOLL_PAYMENT_STATUS_OPTIONS, TOLL_STATUS_PLACEHOLDER } from "@/lib/constants/entry-form";
 
-const TOLL_FIELD_COUNT = 6;
-
 type EntryFormGroupTollProps = {
   values: ShipmentFormInput;
   onFieldChange: (key: keyof ShipmentFormInput, value: unknown) => void;
@@ -19,7 +17,7 @@ type EntryFormGroupTollProps = {
 
 export function EntryFormGroupToll({ values, onFieldChange, isTollApplicable }: EntryFormGroupTollProps) {
   return (
-    <EntryFormSectionCard icon={TrafficCone} title="Toll" fieldCount={TOLL_FIELD_COUNT}>
+    <EntryFormSectionCard icon={TrafficCone} title="Toll">
       <EntryFormField>
         <Label htmlFor="challan_status">Challan Status</Label>
         <Select

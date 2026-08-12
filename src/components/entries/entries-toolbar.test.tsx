@@ -13,8 +13,6 @@ function renderToolbar(overrides: Partial<React.ComponentProps<typeof EntriesToo
     onPaymentStatusChange: vi.fn(),
     tollStatus: ENTRIES_STATUS_FILTER_ALL,
     onTollStatusChange: vi.fn(),
-    resultCount: 8,
-    totalCount: 8,
     rowDensity: TABLE_ROW_DENSITY.COMFORTABLE,
     onRowDensityChange: vi.fn(),
     ...overrides,
@@ -44,12 +42,6 @@ describe("EntriesToolbar", () => {
 
     expect(screen.getByRole("combobox", { name: /payment status/i })).toHaveTextContent("All");
     expect(screen.getByRole("combobox", { name: /toll status/i })).toHaveTextContent("All");
-  });
-
-  it("shows the result count relative to the total", () => {
-    renderToolbar({ resultCount: 3, totalCount: 8 });
-
-    expect(screen.getByText("3 of 8 shown")).toBeInTheDocument();
   });
 
   it("marks the current row density option as pressed", () => {

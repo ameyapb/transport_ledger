@@ -10,8 +10,6 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { VEHICLE_QNT_UNIT, VEHICLE_QNT_UNIT_STEP } from "@/lib/constants/entry-form";
 
-const ROUTE_PRODUCT_FIELD_COUNT = 7;
-
 type Suggestions = {
   loadedFrom: string[];
   loadedTo: string[];
@@ -40,7 +38,7 @@ export function EntryFormGroupRouteProduct({
   onCustomPartySaved,
 }: EntryFormGroupRouteProductProps) {
   return (
-    <EntryFormSectionCard icon={Route} title="Route & Product" fieldCount={ROUTE_PRODUCT_FIELD_COUNT}>
+    <EntryFormSectionCard icon={Route} title="Route & Product">
       <EntryFormField full className="flex-row items-end gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <AutocompleteField

@@ -140,8 +140,6 @@ export function EntriesPageClient({ initialShipments, lookups, lastEnteredBy }: 
             onPaymentStatusChange={setPaymentStatusFilter}
             tollStatus={tollStatusFilter}
             onTollStatusChange={setTollStatusFilter}
-            resultCount={filteredShipments.length}
-            totalCount={initialShipments.length}
             rowDensity={rowDensity}
             onRowDensityChange={setRowDensity}
           />

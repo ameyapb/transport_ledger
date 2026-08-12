@@ -10,8 +10,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { COMPANY_NAME_OPTIONS } from "@/lib/constants/entry-form";
 
-const SHIPMENT_VEHICLE_FIELD_COUNT = 8;
-
 type Suggestions = {
   enteredBy: string[];
   vehicleNo: string[];
@@ -37,7 +35,7 @@ export function EntryFormGroupShipmentVehicle({
   isNewDriver,
 }: EntryFormGroupShipmentVehicleProps) {
   return (
-    <EntryFormSectionCard icon={Truck} title="Shipment & Vehicle" fieldCount={SHIPMENT_VEHICLE_FIELD_COUNT}>
+    <EntryFormSectionCard icon={Truck} title="Shipment & Vehicle">
       <EntryFormField>
         <AutocompleteField
           label="Entry By"
