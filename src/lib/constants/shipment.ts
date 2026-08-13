@@ -1,6 +1,6 @@
 export const SHIPMENTS_TABLE = "shipments";
 
-export const DELETE_SHIPMENT_ERROR_INVALID_PIN = "Invalid PIN.";
+export const NOT_AUTHORIZED_ERROR = "You are not authorized to perform this action.";
 export const DELETE_SHIPMENT_ERROR_NOT_FOUND =
   "Shipment not found or already deleted.";
 export const DELETE_SHIPMENT_ACTION_LOG_LABEL = "delete";
@@ -18,7 +18,6 @@ export const CONFIG_LIST_TABLES = [
 ] as const;
 export type ConfigListTable = (typeof CONFIG_LIST_TABLES)[number];
 
-export const CONFIG_LIST_ERROR_INVALID_PIN = "Invalid PIN.";
 export const CONFIG_LIST_ERROR_BLANK_VALUE = "Value cannot be blank.";
 export const CONFIG_LIST_ERROR_ADD_FAILED = "Could not add the value. Please try again.";
 export const CONFIG_LIST_ERROR_DELETE_FAILED = "Could not delete the value. Please try again.";

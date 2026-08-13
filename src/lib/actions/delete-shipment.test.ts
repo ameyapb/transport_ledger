@@ -1,41 +1,63 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { USER_ROLE_ADMIN, USER_ROLE_OTHER, USER_ROLE_USER } from "@/lib/constants/auth";
 
 const mockEq = vi.fn();
 const mockUpdate = vi.fn(() => ({ eq: mockEq }));
 const mockFrom = vi.fn(() => ({ update: mockUpdate }));
+const mockGetCurrentProfile = vi.fn();
 
 vi.mock("@/lib/supabase/server", () => ({
   createSupabaseServerClient: vi.fn(async () => ({ from: mockFrom })),
 }));
 
-describe("deleteShipment", () => {
-  const originalDeletePin = process.env.DELETE_PIN;
+vi.mock("@/lib/auth/get-current-profile", () => ({
+  getCurrentProfile: () => mockGetCurrentProfile(),
+}));
 
+describe("deleteShipment", () => {
   beforeEach(() => {
-    process.env.DELETE_PIN = "1234";
     mockEq.mockReset();
     mockUpdate.mockClear();
     mockFrom.mockClear();
+    mockGetCurrentProfile.mockReset();
   });
 
-  afterEach(() => {
-    process.env.DELETE_PIN = originalDeletePin;
-  });
-
-  it("rejects a wrong PIN without touching the database", async () => {
+  it("rejects when there is no authenticated user, without touching the database", async () => {
+    mockGetCurrentProfile.mockResolvedValue(null);
     const { deleteShipment } = await import("./delete-shipment");
 
-    const result = await deleteShipment("shipment-id-1", "0000");
+    const result = await deleteShipment("shipment-id-1");
 
-    expect(result).toEqual({ success: false, error: "Invalid PIN." });
+    expect(result).toEqual({ success: false, error: "You are not authorized to perform this action." });
     expect(mockFrom).not.toHaveBeenCalled();
   });
 
-  it("soft-deletes on a correct PIN", async () => {
+  it("rejects a non-admin user without touching the database", async () => {
+    mockGetCurrentProfile.mockResolvedValue({ id: "user-1", role: USER_ROLE_USER });
+    const { deleteShipment } = await import("./delete-shipment");
+
+    const result = await deleteShipment("shipment-id-1");
+
+    expect(result).toEqual({ success: false, error: "You are not authorized to perform this action." });
+    expect(mockFrom).not.toHaveBeenCalled();
+  });
+
+  it("rejects an 'other' role user without touching the database", async () => {
+    mockGetCurrentProfile.mockResolvedValue({ id: "user-1", role: USER_ROLE_OTHER });
+    const { deleteShipment } = await import("./delete-shipment");
+
+    const result = await deleteShipment("shipment-id-1");
+
+    expect(result).toEqual({ success: false, error: "You are not authorized to perform this action." });
+    expect(mockFrom).not.toHaveBeenCalled();
+  });
+
+  it("soft-deletes for an admin user", async () => {
+    mockGetCurrentProfile.mockResolvedValue({ id: "admin-1", role: USER_ROLE_ADMIN });
     mockEq.mockResolvedValue({ error: null });
     const { deleteShipment } = await import("./delete-shipment");
 
-    const result = await deleteShipment("shipment-id-1", "1234");
+    const result = await deleteShipment("shipment-id-1");
 
     expect(result).toEqual({ success: true });
     expect(mockFrom).toHaveBeenCalledWith("shipments");
