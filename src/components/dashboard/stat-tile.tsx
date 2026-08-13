@@ -1,30 +1,43 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type StatTileTone = "default" | "warning";
 
 type StatTileProps = {
+  icon: LucideIcon;
   label: string;
   value: string;
   tone?: StatTileTone;
 };
 
-export function StatTile({ label, value, tone = "default" }: StatTileProps) {
+export function StatTile({ icon: Icon, label, value, tone = "default" }: StatTileProps) {
+  const isWarning = tone === "warning";
+
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-muted-foreground">{label}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <p
-          className={cn(
-            "text-2xl font-semibold",
-            tone === "warning" && "text-destructive",
-          )}
-        >
-          {value}
-        </p>
-      </CardContent>
-    </Card>
+    <div className="relative bg-card px-5 pt-5 pb-4.5">
+      <div
+        className={cn(
+          "absolute inset-x-0 top-0 h-[2.5px]",
+          isWarning ? "bg-destructive" : "bg-primary",
+        )}
+      />
+      <span
+        className={cn(
+          "mb-3.5 flex size-[30px] items-center justify-center rounded-md",
+          isWarning ? "bg-destructive/18 text-destructive" : "bg-primary/18 text-primary",
+        )}
+      >
+        <Icon className="size-4" />
+      </span>
+      <p
+        className={cn(
+          "mb-2 font-mono text-[30px] leading-none font-extrabold tracking-tight",
+          isWarning && "text-destructive",
+        )}
+      >
+        {value}
+      </p>
+      <p className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">{label}</p>
+    </div>
   );
 }
