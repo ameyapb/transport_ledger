@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { Truck, Receipt, CheckCircle2, AlertCircle, AlertTriangle, Landmark } from "lucide-react";
 import { DASHBOARD_STAT_TILES } from "./dashboard";
 
 describe("DASHBOARD_STAT_TILES", () => {
@@ -24,5 +25,20 @@ describe("DASHBOARD_STAT_TILES", () => {
     const tollPending = DASHBOARD_STAT_TILES.find((tile) => tile.key === "tollPending");
 
     expect(tollPending?.tone).toBe("warning");
+  });
+
+  it("assigns a lucide icon to every tile", () => {
+    const expectedIcons = {
+      totalShipments: Truck,
+      totalBilled: Receipt,
+      received: CheckCircle2,
+      balanceDue: AlertCircle,
+      totalShortage: AlertTriangle,
+      tollPending: Landmark,
+    };
+
+    for (const tile of DASHBOARD_STAT_TILES) {
+      expect(tile.icon).toBe(expectedIcons[tile.key]);
+    }
   });
 });
