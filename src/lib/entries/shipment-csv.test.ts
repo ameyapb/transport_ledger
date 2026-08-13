@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { shipmentsToCsv, parseShipmentCsv } from "./shipment-csv";
+import { shipmentsToCsv, parseShipmentCsv, validateCsvHeaders } from "./shipment-csv";
 import type { ExportRow } from "./build-export-rows";
 
 describe("shipmentsToCsv", () => {
@@ -46,5 +46,29 @@ describe("parseShipmentCsv", () => {
     const { rows, errors } = parseShipmentCsv(csv);
     expect(errors).toHaveLength(0);
     expect(rows).toHaveLength(0);
+  });
+
+  it("returns an error naming the unrecognized header, with no rows, when a CSV header doesn't match a known column label", () => {
+    const csv = '"Vehicle No","Bogus Column"\r\n"MH01AB1234","x"\r\n';
+    const { rows, errors } = parseShipmentCsv(csv);
+    expect(rows).toHaveLength(0);
+    expect(errors.some((error) => error.includes("Bogus Column"))).toBe(true);
+  });
+});
+
+describe("validateCsvHeaders", () => {
+  it("returns an empty unrecognized list when every header matches a known importable column label", () => {
+    const { unrecognized } = validateCsvHeaders(["Vehicle No", "Company Name"]);
+    expect(unrecognized).toEqual([]);
+  });
+
+  it("returns the exact unrecognized header names for headers that don't match any known label", () => {
+    const { unrecognized } = validateCsvHeaders(["Vehicle No", "Bogus Column", "Another Bad One"]);
+    expect(unrecognized).toEqual(["Bogus Column", "Another Bad One"]);
+  });
+
+  it("treats a generated-column label (e.g. Bill Amount) as unrecognized since it isn't importable", () => {
+    const { unrecognized } = validateCsvHeaders(["Vehicle No", "Bill Amount"]);
+    expect(unrecognized).toEqual(["Bill Amount"]);
   });
 });

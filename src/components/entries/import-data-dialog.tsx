@@ -9,21 +9,33 @@ import { PanelSectionCard } from "./panel-section-card";
 import { parseShipmentCsv } from "@/lib/entries/shipment-csv";
 import { parseShipmentJson } from "@/lib/entries/shipment-json";
 import { normalizeCsvRow, partitionNewAndDuplicate } from "@/lib/entries/import-dedup";
+import { EXPORT_COLUMNS } from "@/lib/constants/export-columns";
 import { buildImportSummary } from "@/lib/entries/import-summary";
+import { buildImportTemplateCsv, buildImportTemplateJson } from "@/lib/entries/import-template";
 import { importShipments } from "@/lib/actions/import-shipments";
+import { downloadBlob } from "@/lib/utils";
 import {
   IMPORT_DIALOG_BUTTON_LABEL,
   IMPORT_DIALOG_ERROR_NO_FILE,
   IMPORT_DIALOG_ERROR_PARSE_FAILED,
   IMPORT_DIALOG_ERROR_UNSUPPORTED_TYPE,
   IMPORT_DIALOG_FILE_LABEL,
+  IMPORT_DIALOG_TEMPLATE_CSV_LABEL,
+  IMPORT_DIALOG_TEMPLATE_JSON_LABEL,
+  IMPORT_DIALOG_TEMPLATE_PROMPT,
   IMPORT_DIALOG_TITLE,
+  IMPORT_DIALOG_WARNING_INVALID_NUMBERS,
 } from "@/lib/constants/entries-filter";
 import type { ShipmentFormInput, ShipmentRow } from "@/lib/actions/save-shipment";
 
 const CSV_EXTENSION = ".csv";
 const JSON_EXTENSION = ".json";
 const BYTES_PER_KILOBYTE = 1024;
+const TEMPLATE_CSV_FILENAME = "daily-loading-import-template.csv";
+const TEMPLATE_JSON_FILENAME = "daily-loading-import-template.json";
+const FIRST_DATA_ROW_NUMBER = 1;
+
+const COLUMN_LABEL_BY_FIELD = new Map(EXPORT_COLUMNS.map((column) => [column.field, column.label]));
 
 type ImportDataDialogProps = {
   open: boolean;
@@ -32,17 +44,22 @@ type ImportDataDialogProps = {
   onImported: () => void;
 };
 
+type NumericFieldWarning = { row: number; field: string };
+
 type ParsedFile = {
   file: File;
   format: "CSV" | "JSON";
   candidates: Partial<ShipmentFormInput>[];
+  numericFieldWarnings: NumericFieldWarning[];
 };
+
+type ParseOutcome = { parsed: ParsedFile } | { blockingError: string } | null;
 
 function formatFileSize(bytes: number): string {
   return `${Math.max(1, Math.round(bytes / BYTES_PER_KILOBYTE))} KB`;
 }
 
-async function readCandidates(selected: File): Promise<ParsedFile | null> {
+async function readCandidates(selected: File): Promise<ParseOutcome> {
   const text = await selected.text();
   const lowercaseName = selected.name.toLowerCase();
 
@@ -52,20 +69,29 @@ async function readCandidates(selected: File): Promise<ParsedFile | null> {
       toast.error(errors[0] ?? IMPORT_DIALOG_ERROR_PARSE_FAILED);
       return null;
     }
-    return { file: selected, format: "JSON", candidates: rows };
+    return { parsed: { file: selected, format: "JSON", candidates: rows, numericFieldWarnings: [] } };
   }
 
   if (lowercaseName.endsWith(CSV_EXTENSION)) {
     const { rows, errors } = parseShipmentCsv(text);
     if (errors.length > 0) {
-      toast.error(errors[0] ?? IMPORT_DIALOG_ERROR_PARSE_FAILED);
-      return null;
+      const message = errors[0] ?? IMPORT_DIALOG_ERROR_PARSE_FAILED;
+      toast.error(message);
+      return { blockingError: message };
     }
-    const candidates = rows
-      .map((row) => normalizeCsvRow(row))
-      .filter((result) => !result.skipped)
-      .map((result) => result.input);
-    return { file: selected, format: "CSV", candidates };
+
+    const candidates: Partial<ShipmentFormInput>[] = [];
+    const numericFieldWarnings: NumericFieldWarning[] = [];
+    rows.forEach((row, index) => {
+      const { input, skipped, invalidNumericFields } = normalizeCsvRow(row);
+      if (skipped) return;
+      candidates.push(input);
+      for (const { field } of invalidNumericFields) {
+        numericFieldWarnings.push({ row: index + FIRST_DATA_ROW_NUMBER, field: COLUMN_LABEL_BY_FIELD.get(field) ?? field });
+      }
+    });
+
+    return { parsed: { file: selected, format: "CSV", candidates, numericFieldWarnings } };
   }
 
   toast.error(IMPORT_DIALOG_ERROR_UNSUPPORTED_TYPE);
@@ -74,6 +100,7 @@ async function readCandidates(selected: File): Promise<ParsedFile | null> {
 
 export function ImportDataDialog({ open, onOpenChange, existingShipments, onImported }: ImportDataDialogProps) {
   const [parsed, setParsed] = useState<ParsedFile | null>(null);
+  const [blockingError, setBlockingError] = useState<string | null>(null);
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const [importing, setImporting] = useState(false);
 
@@ -84,13 +111,29 @@ export function ImportDataDialog({ open, onOpenChange, existingShipments, onImpo
 
   function resetState() {
     setParsed(null);
+    setBlockingError(null);
     setIsDraggingOver(false);
   }
 
   async function handleFileSelected(selected: File | undefined) {
     if (!selected) return;
-    const result = await readCandidates(selected);
-    if (result) setParsed(result);
+    setParsed(null);
+    setBlockingError(null);
+    const outcome = await readCandidates(selected);
+    if (!outcome) return;
+    if ("blockingError" in outcome) {
+      setBlockingError(outcome.blockingError);
+      return;
+    }
+    setParsed(outcome.parsed);
+  }
+
+  function handleDownloadCsvTemplate() {
+    downloadBlob(new Blob([buildImportTemplateCsv()], { type: "text/csv;charset=utf-8" }), TEMPLATE_CSV_FILENAME);
+  }
+
+  function handleDownloadJsonTemplate() {
+    downloadBlob(new Blob([buildImportTemplateJson()], { type: "application/json" }), TEMPLATE_JSON_FILENAME);
   }
 
   function handleDrop(event: DragEvent<HTMLLabelElement>) {
@@ -198,8 +241,36 @@ export function ImportDataDialog({ open, onOpenChange, existingShipments, onImpo
                   </Button>
                 </div>
               )}
+
+              <p className="text-[11.5px] text-muted-foreground">
+                {IMPORT_DIALOG_TEMPLATE_PROMPT}{" "}
+                <button
+                  type="button"
+                  className="font-semibold text-primary hover:underline"
+                  onClick={handleDownloadCsvTemplate}
+                >
+                  {IMPORT_DIALOG_TEMPLATE_CSV_LABEL}
+                </button>{" "}
+                ·{" "}
+                <button
+                  type="button"
+                  className="font-semibold text-primary hover:underline"
+                  onClick={handleDownloadJsonTemplate}
+                >
+                  {IMPORT_DIALOG_TEMPLATE_JSON_LABEL}
+                </button>
+              </p>
             </div>
           </PanelSectionCard>
+
+          {blockingError && (
+            <PanelSectionCard icon={AlertTriangle} title="Checks">
+              <div className="flex items-start gap-2 p-4 text-xs font-medium text-destructive">
+                <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
+                {blockingError}
+              </div>
+            </PanelSectionCard>
+          )}
 
           {preview && (
             <PanelSectionCard icon={CheckCircle2} title="Checks">
@@ -213,6 +284,12 @@ export function ImportDataDialog({ open, onOpenChange, existingShipments, onImpo
                     <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-primary" />
                     {preview.duplicateCount} row{preview.duplicateCount === 1 ? "" : "s"} match existing shipment
                     numbers — will be skipped
+                  </div>
+                )}
+                {parsed!.numericFieldWarnings.length > 0 && (
+                  <div className="flex items-start gap-2 text-xs text-muted-foreground">
+                    <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-primary" />
+                    {IMPORT_DIALOG_WARNING_INVALID_NUMBERS(parsed!.numericFieldWarnings)}
                   </div>
                 )}
                 <div className="flex items-start gap-2 text-xs text-muted-foreground">

@@ -52,6 +52,7 @@ import {
   EXPORT_DIALOG_VEHICLE_LABEL,
 } from "@/lib/constants/entries-filter";
 import type { ShipmentRow } from "@/lib/actions/save-shipment";
+import { downloadBlob } from "@/lib/utils";
 
 const EXPORT_FILE_BASENAME = "daily-loading";
 const EXPORT_VEHICLE_ALL_VALUE = "__all__";
@@ -75,15 +76,6 @@ type ExportFormatOption = {
   disabled?: boolean;
   recommended?: boolean;
 };
-
-function downloadBlob(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = filename;
-  anchor.click();
-  URL.revokeObjectURL(url);
-}
 
 export function ExportColumnsDialog({ open, onOpenChange, ...contentProps }: ExportColumnsDialogProps) {
   return (

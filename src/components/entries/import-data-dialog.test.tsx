@@ -184,4 +184,95 @@ describe("ImportDataDialog", () => {
     expect(toInsert[0]).not.toHaveProperty("toll_short");
     expect(toInsert[0]).toMatchObject({ vehicle_no: "MH01AB1234", company_name: "SDC" });
   });
+
+  it("shows a blocking unrecognized-header error and keeps Import disabled when a CSV header doesn't match a known column", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <>
+        <ImportDataDialog open onOpenChange={vi.fn()} existingShipments={[]} onImported={vi.fn()} />
+        <Toaster />
+      </>,
+    );
+
+    const file = buildFile(
+      '"Vehicle No","Bogus Column"\r\n"MH01AB1234","x"\r\n',
+      "entries.csv",
+      "text/csv",
+    );
+    const input = screen.getByLabelText(/import file/i);
+    await user.upload(input, file);
+
+    expect((await screen.findAllByText(/Unrecognized column\(s\): Bogus Column/)).length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: /import/i })).toBeDisabled();
+  });
+
+  it("shows a non-blocking row-warning line and still allows import when a numeric column has a non-numeric value", async () => {
+    vi.mocked(importShipmentsModule.importShipments).mockResolvedValue({
+      success: true,
+      insertedCount: 1,
+    });
+    const user = userEvent.setup();
+
+    render(
+      <>
+        <ImportDataDialog open onOpenChange={vi.fn()} existingShipments={[]} onImported={vi.fn()} />
+        <Toaster />
+      </>,
+    );
+
+    const file = buildFile(
+      '"Vehicle No","Rate"\r\n"MH01AB1234","abc"\r\n',
+      "entries.csv",
+      "text/csv",
+    );
+    const input = screen.getByLabelText(/import file/i);
+    await user.upload(input, file);
+
+    expect(await screen.findByText(/non-numeric value, defaulted to 0/)).toBeInTheDocument();
+    expect(screen.getByText(/Row 1: Rate/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /import/i })).not.toBeDisabled();
+  });
+
+  it("triggers a CSV template blob download when 'Download CSV template' is clicked", async () => {
+    URL.createObjectURL ??= vi.fn();
+    URL.revokeObjectURL ??= vi.fn();
+    const createObjectURL = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:mock-url");
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    const user = userEvent.setup();
+
+    render(
+      <>
+        <ImportDataDialog open onOpenChange={vi.fn()} existingShipments={[]} onImported={vi.fn()} />
+        <Toaster />
+      </>,
+    );
+
+    await user.click(screen.getByRole("button", { name: /download csv template/i }));
+
+    expect(createObjectURL).toHaveBeenCalledTimes(1);
+    expect(clickSpy).toHaveBeenCalledTimes(1);
+    vi.restoreAllMocks();
+  });
+
+  it("triggers a JSON template blob download when 'Download JSON template' is clicked", async () => {
+    URL.createObjectURL ??= vi.fn();
+    URL.revokeObjectURL ??= vi.fn();
+    const createObjectURL = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:mock-url");
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    const user = userEvent.setup();
+
+    render(
+      <>
+        <ImportDataDialog open onOpenChange={vi.fn()} existingShipments={[]} onImported={vi.fn()} />
+        <Toaster />
+      </>,
+    );
+
+    await user.click(screen.getByRole("button", { name: /download json template/i }));
+
+    expect(createObjectURL).toHaveBeenCalledTimes(1);
+    expect(clickSpy).toHaveBeenCalledTimes(1);
+    vi.restoreAllMocks();
+  });
 });

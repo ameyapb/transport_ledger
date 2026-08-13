@@ -78,6 +78,22 @@ describe("normalizeCsvRow", () => {
     const { skipped } = normalizeCsvRow({ "Company Name": "SDC" });
     expect(skipped).toBe(true);
   });
+
+  it("reports invalidNumericFields for a non-empty unparseable numeric value", () => {
+    const { input, invalidNumericFields } = normalizeCsvRow({ "Vehicle No": "MH01AB1234", Rate: "abc" });
+    expect(input.rate).toBe(0);
+    expect(invalidNumericFields).toEqual([{ field: "rate", rawValue: "abc" }]);
+  });
+
+  it("does not report invalidNumericFields for a blank value that defaults to 0", () => {
+    const { invalidNumericFields } = normalizeCsvRow({ "Vehicle No": "MH01AB1234", Rate: "" });
+    expect(invalidNumericFields).toEqual([]);
+  });
+
+  it("does not report invalidNumericFields for a valid numeric value", () => {
+    const { invalidNumericFields } = normalizeCsvRow({ "Vehicle No": "MH01AB1234", Rate: "10" });
+    expect(invalidNumericFields).toEqual([]);
+  });
 });
 
 describe("IMPORTABLE_SHIPMENT_FORM_FIELDS", () => {

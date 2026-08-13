@@ -50,15 +50,21 @@ export function buildShipmentSignature(record: {
 export function normalizeCsvRow(labeledRow: Record<string, string>): {
   input: Partial<ShipmentFormInput>;
   skipped: boolean;
+  invalidNumericFields: { field: keyof ShipmentFormInput; rawValue: string }[];
 } {
   const input: Partial<ShipmentFormInput> = {};
+  const invalidNumericFields: { field: keyof ShipmentFormInput; rawValue: string }[] = [];
 
   for (const [label, rawValue] of Object.entries(labeledRow)) {
     const field = LABEL_TO_FORM_FIELD.get(label);
     if (!field) continue;
 
     if (NUMERIC_FORM_FIELDS.has(field)) {
-      (input as Record<string, number>)[field] = Number(rawValue) || 0;
+      const parsed = Number(rawValue);
+      (input as Record<string, number>)[field] = parsed || 0;
+      if (rawValue.trim() !== "" && Number.isNaN(parsed)) {
+        invalidNumericFields.push({ field, rawValue });
+      }
     } else {
       (input as Record<string, string>)[field] = rawValue ?? "";
     }
@@ -66,7 +72,7 @@ export function normalizeCsvRow(labeledRow: Record<string, string>): {
 
   const skipped = !input.vehicle_no?.trim() && !input.shipment_no?.trim() && !input.lr_no?.trim();
 
-  return { input, skipped };
+  return { input, skipped, invalidNumericFields };
 }
 
 export function partitionNewAndDuplicate(

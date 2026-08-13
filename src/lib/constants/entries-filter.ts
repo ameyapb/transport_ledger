@@ -38,3 +38,14 @@ export const IMPORT_DIALOG_BUTTON_LABEL = "Import";
 export const IMPORT_DIALOG_ERROR_NO_FILE = "Choose a .json or .csv file first.";
 export const IMPORT_DIALOG_ERROR_UNSUPPORTED_TYPE = "Unsupported file type, choose .json or .csv.";
 export const IMPORT_DIALOG_ERROR_PARSE_FAILED = "Could not read the file.";
+export const IMPORT_DIALOG_TEMPLATE_CSV_LABEL = "Download CSV template";
+export const IMPORT_DIALOG_TEMPLATE_JSON_LABEL = "Download JSON template";
+export const IMPORT_DIALOG_TEMPLATE_PROMPT = "Not sure of the format?";
+export const IMPORT_DIALOG_ERROR_UNRECOGNIZED_HEADERS = (headers: string[]) =>
+  `Unrecognized column(s): ${headers.join(", ")}. Use the CSV template to see valid columns.`;
+export const IMPORT_DIALOG_WARNING_INVALID_NUMBERS = (
+  entries: { row: number; field: string }[],
+) =>
+  `${entries.length} row${entries.length === 1 ? "" : "s"} had a non-numeric value, defaulted to 0 — ${entries
+    .map(({ row, field }) => `Row ${row}: ${field}`)
+    .join(", ")}`;
