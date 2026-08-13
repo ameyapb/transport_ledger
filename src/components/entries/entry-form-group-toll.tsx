@@ -5,9 +5,8 @@ import type { ShipmentFormInput } from "@/lib/actions/save-shipment";
 import { EntryFormField, EntryFormSectionCard } from "./entry-form-section-card";
 import { CurrencyInputGroup } from "./currency-input-group";
 import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { CHALLAN_STATUS_OPTIONS, TOLL_PAYMENT_STATUS_OPTIONS, TOLL_STATUS_PLACEHOLDER } from "@/lib/constants/entry-form";
+import { CHALLAN_STATUS_OPTIONS, TOLL_PAYMENT_STATUS_OPTIONS, TOLL_STATUS_OPTIONS } from "@/lib/constants/entry-form";
 
 type EntryFormGroupTollProps = {
   values: ShipmentFormInput;
@@ -40,13 +39,22 @@ export function EntryFormGroupToll({ values, onFieldChange, isTollApplicable }: 
 
       <EntryFormField>
         <Label htmlFor="toll_status">Toll Status</Label>
-        <Input
-          id="toll_status"
+        <Select
           value={values.toll_status}
-          placeholder={TOLL_STATUS_PLACEHOLDER}
+          onValueChange={(value) => onFieldChange("toll_status", value)}
           disabled={!isTollApplicable}
-          onChange={(event) => onFieldChange("toll_status", event.target.value)}
-        />
+        >
+          <SelectTrigger id="toll_status" aria-label="Toll Status" disabled={!isTollApplicable}>
+            <SelectValue placeholder="Select status" />
+          </SelectTrigger>
+          <SelectContent>
+            {TOLL_STATUS_OPTIONS.map((option) => (
+              <SelectItem key={option} value={option}>
+                {option}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </EntryFormField>
 
       <EntryFormField>

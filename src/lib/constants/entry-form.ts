@@ -13,6 +13,8 @@ export const TOLL_PAYMENT_STATUS_OPTIONS = [
   "Payment Received",
 ] as const;
 
+export const TOLL_STATUS_OPTIONS = ["Claimed", "Not Claimed", "Not Applicable"] as const;
+
 export const PAYMENT_STATUS_BASE_OPTIONS = [
   "Payment Pending",
   "Partial Paid",
@@ -36,4 +38,3 @@ export const NOT_APPLICABLE_LABEL = "Not Applicable";
 export const OTHER_OPTION_LABEL = "Other — add new…";
 
 export const LR_NO_PLACEHOLDER = "Party loads only…";
-export const TOLL_STATUS_PLACEHOLDER = "e.g. Claimed";
