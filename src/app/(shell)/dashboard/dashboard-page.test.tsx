@@ -55,7 +55,6 @@ const EMPTY_LOOKUPS = {
   driverNameSuggestions: [],
   loadedFromSuggestions: [],
   loadedToSuggestions: [],
-  loadingRefinerySuggestions: [],
   knownVehicles: [],
   knownDrivers: [],
 };
@@ -97,7 +96,6 @@ describe("DashboardPageClient", () => {
             loaded_from: "IOCL Trombay",
             loaded_to: "Pune",
             product: "Diesel",
-            loading_refinery: "",
             loading_party_name: "",
             vehicle_qnt: 0,
             vehicle_qnt_unit: "KL",

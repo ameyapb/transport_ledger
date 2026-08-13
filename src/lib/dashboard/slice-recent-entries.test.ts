@@ -15,7 +15,6 @@ function makeShipment(id: string, dateOfLoading: string): ShipmentRow {
     loaded_from: "",
     loaded_to: "",
     product: "",
-    loading_refinery: "",
     loading_party_name: "",
     vehicle_qnt: 0,
     vehicle_qnt_unit: "",

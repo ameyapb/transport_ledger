@@ -6,7 +6,7 @@ import { buildDefaultEntryFormValues } from "@/lib/constants/entry-form-defaults
 import { OTHER_OPTION_LABEL } from "@/lib/constants/entry-form";
 
 const baseValues = buildDefaultEntryFormValues("2026-08-10", null);
-const baseSuggestions = { loadedFrom: [], loadedTo: [], loadingRefinery: [] };
+const baseSuggestions = { loadedFrom: [], loadedTo: [] };
 
 describe("EntryFormGroupRouteProduct", () => {
   it("reveals an inline text input when 'Other' is chosen for Loading Party", async () => {

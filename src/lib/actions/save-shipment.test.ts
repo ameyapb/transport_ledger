@@ -29,7 +29,6 @@ const baseInput = {
   loaded_from: "Depot A",
   loaded_to: "Depot B",
   product: "Diesel",
-  loading_refinery: "",
   loading_party_name: "",
   vehicle_qnt: 10,
   vehicle_qnt_unit: "KL",

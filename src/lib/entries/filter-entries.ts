@@ -12,7 +12,6 @@ const ENTRIES_SEARCH_FIELDS: (keyof ShipmentRow)[] = [
   "loaded_to",
   "product",
   "loading_party_name",
-  "loading_refinery",
 ];
 
 export const ENTRIES_STATUS_FILTER_ALL = "all" as const;

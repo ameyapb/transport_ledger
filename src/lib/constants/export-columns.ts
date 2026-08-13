@@ -12,7 +12,6 @@ export type ExportColumnKey =
   | "loaded_from"
   | "loaded_to"
   | "product"
-  | "loading_refinery"
   | "loading_party_name"
   | "vehicle_qnt"
   | "rtkm"
@@ -51,7 +50,6 @@ export const EXPORT_COLUMNS: ExportColumnDefinition[] = [
   { key: "loaded_from", label: "Loaded From", field: "loaded_from" },
   { key: "loaded_to", label: "Loaded To", field: "loaded_to" },
   { key: "product", label: "Product", field: "product" },
-  { key: "loading_refinery", label: "Loading Refinery", field: "loading_refinery" },
   { key: "loading_party_name", label: "Loading Tender/Party Name", field: "loading_party_name" },
   { key: "vehicle_qnt", label: "Vehicle Qty", field: "vehicle_qnt" },
   { key: "rtkm", label: "RTKM", field: "rtkm" },

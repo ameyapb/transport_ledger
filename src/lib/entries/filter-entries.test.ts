@@ -15,7 +15,6 @@ function buildShipment(overrides: Partial<ShipmentRow>): ShipmentRow {
     loaded_from: "IOCL Trombay",
     loaded_to: "Pune",
     product: "Diesel",
-    loading_refinery: "Trombay Refinery",
     loading_party_name: "BPCL SP2 SGC",
     vehicle_qnt: 24,
     vehicle_qnt_unit: "KL",
@@ -61,17 +60,14 @@ describe("filterEntries", () => {
     expect(filterEntries(shipments, { ...criteriaAll, search: "zz99" })).toHaveLength(0);
   });
 
-  it("matches search against loading party name and loading refinery", () => {
+  it("matches search against loading party name", () => {
     const shipments = [
-      buildShipment({ id: "1", loading_party_name: "BPCL SP2 SGC", loading_refinery: "" }),
-      buildShipment({ id: "2", loading_party_name: "", loading_refinery: "Trombay Refinery" }),
+      buildShipment({ id: "1", loading_party_name: "BPCL SP2 SGC" }),
+      buildShipment({ id: "2", loading_party_name: "IOCL SP1 Tender" }),
     ];
 
     expect(filterEntries(shipments, { ...criteriaAll, search: "bpcl sp2" })).toEqual([
       expect.objectContaining({ id: "1" }),
-    ]);
-    expect(filterEntries(shipments, { ...criteriaAll, search: "trombay refinery" })).toEqual([
-      expect.objectContaining({ id: "2" }),
     ]);
   });
 

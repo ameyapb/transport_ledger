@@ -13,7 +13,6 @@ import { VEHICLE_QNT_UNIT, VEHICLE_QNT_UNIT_STEP } from "@/lib/constants/entry-f
 type Suggestions = {
   loadedFrom: string[];
   loadedTo: string[];
-  loadingRefinery: string[];
 };
 
 type EntryFormGroupRouteProductProps = {
@@ -74,15 +73,6 @@ export function EntryFormGroupRouteProduct({
           placeholder="Select product"
           onValueSelected={(value) => onFieldChange("product", value)}
           onCustomValueSaved={onCustomProductSaved}
-        />
-      </EntryFormField>
-
-      <EntryFormField>
-        <AutocompleteField
-          label="Loading Refinery"
-          value={values.loading_refinery}
-          onChange={(value) => onFieldChange("loading_refinery", value)}
-          suggestions={suggestions.loadingRefinery}
         />
       </EntryFormField>
 

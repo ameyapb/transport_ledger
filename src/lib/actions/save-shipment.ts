@@ -24,7 +24,6 @@ export type ShipmentFormInput = {
   loaded_from: string;
   loaded_to: string;
   product: string;
-  loading_refinery: string;
   loading_party_name: string;
   vehicle_qnt: number;
   vehicle_qnt_unit: string;

@@ -7,8 +7,7 @@ export type DistinctLookupField =
   | "lr_no"
   | "driver_name"
   | "loaded_from"
-  | "loaded_to"
-  | "loading_refinery";
+  | "loaded_to";
 
 export async function getDistinctFieldValues(field: DistinctLookupField): Promise<string[]> {
   const supabase = await createSupabaseServerClient();

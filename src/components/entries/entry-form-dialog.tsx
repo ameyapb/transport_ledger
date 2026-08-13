@@ -46,7 +46,6 @@ export type EntryFormLookups = {
   driverNameSuggestions: string[];
   loadedFromSuggestions: string[];
   loadedToSuggestions: string[];
-  loadingRefinerySuggestions: string[];
   knownVehicles: string[];
   knownDrivers: string[];
 };
@@ -333,7 +332,6 @@ export function EntryFormDialog({
                   suggestions={{
                     loadedFrom: lookups.loadedFromSuggestions,
                     loadedTo: lookups.loadedToSuggestions,
-                    loadingRefinery: lookups.loadingRefinerySuggestions,
                   }}
                   products={lookups.products}
                   loadingPartyNames={lookups.loadingPartyNames}

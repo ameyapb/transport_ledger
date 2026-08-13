@@ -15,7 +15,6 @@ function buildShipment(overrides: Partial<ShipmentRow> = {}): ShipmentRow {
     loaded_from: "IOCL TROMBAY",
     loaded_to: "PUNE",
     product: "Diesel",
-    loading_refinery: "",
     loading_party_name: "",
     vehicle_qnt: 24,
     vehicle_qnt_unit: "KL",

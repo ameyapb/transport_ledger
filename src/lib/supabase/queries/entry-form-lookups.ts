@@ -24,7 +24,6 @@ export async function getEntryFormLookups(): Promise<EntryFormLookupsResult> {
     driverNameSuggestions,
     loadedFromSuggestions,
     loadedToSuggestions,
-    loadingRefinerySuggestions,
     lastEnteredBy,
   ] = await Promise.all([
     getTollEligibleLocations(),
@@ -37,7 +36,6 @@ export async function getEntryFormLookups(): Promise<EntryFormLookupsResult> {
     getDistinctFieldValues("driver_name"),
     getDistinctFieldValues("loaded_from"),
     getDistinctFieldValues("loaded_to"),
-    getDistinctFieldValues("loading_refinery"),
     getLastEnteredBy(),
   ]);
 
@@ -53,7 +51,6 @@ export async function getEntryFormLookups(): Promise<EntryFormLookupsResult> {
       driverNameSuggestions,
       loadedFromSuggestions,
       loadedToSuggestions,
-      loadingRefinerySuggestions,
       knownVehicles: vehicleNoSuggestions,
       knownDrivers: driverNameSuggestions,
     },

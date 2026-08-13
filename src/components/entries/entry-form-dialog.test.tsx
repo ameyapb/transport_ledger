@@ -39,7 +39,6 @@ const baseLookups = {
   driverNameSuggestions: ["EXISTING DRIVER"],
   loadedFromSuggestions: [],
   loadedToSuggestions: [],
-  loadingRefinerySuggestions: [],
   knownVehicles: ["MH01AB1234"],
   knownDrivers: ["EXISTING DRIVER"],
 };

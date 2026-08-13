@@ -28,7 +28,6 @@ describe("getEntryFormLookups", () => {
       driverNameSuggestions: ["driver_name-value"],
       loadedFromSuggestions: ["loaded_from-value"],
       loadedToSuggestions: ["loaded_to-value"],
-      loadingRefinerySuggestions: ["loading_refinery-value"],
       knownVehicles: ["vehicle_no-value"],
       knownDrivers: ["driver_name-value"],
     });

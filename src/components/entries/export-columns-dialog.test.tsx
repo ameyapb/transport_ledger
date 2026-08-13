@@ -18,7 +18,6 @@ function buildShipment(overrides: Partial<ShipmentRow> = {}): ShipmentRow {
     loaded_from: "",
     loaded_to: "",
     product: "",
-    loading_refinery: "",
     loading_party_name: "",
     vehicle_qnt: 0,
     vehicle_qnt_unit: "KL",
@@ -60,7 +59,7 @@ function renderDialog(overrides: Partial<React.ComponentProps<typeof ExportColum
 }
 
 describe("ExportColumnsDialog", () => {
-  it("renders all 31 column checkboxes, checked by default", () => {
+  it("renders all column checkboxes, checked by default", () => {
     renderDialog();
     expect(screen.getByLabelText("SR No")).toBeChecked();
     expect(screen.getAllByRole("checkbox")).toHaveLength(EXPORT_COLUMN_KEYS.length);
