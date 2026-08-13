@@ -10,8 +10,6 @@ vi.mock("next/navigation", () => ({
 }));
 
 const EMPTY_LOOKUPS = {
-  eligibleLocations: [],
-  eligibleTenders: [],
   products: [],
   loadingPartyNames: [],
   enteredBySuggestions: [],

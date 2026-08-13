@@ -76,9 +76,9 @@ describe("addConfigValue", () => {
     mockInsert.mockResolvedValue({ error: null });
     const { addConfigValue } = await import("./config-list");
 
-    const result = await addConfigValue("toll_eligible_locations", "  Panvel  ");
+    const result = await addConfigValue("loading_party_names", "  Panvel  ");
 
-    expect(mockFrom).toHaveBeenCalledWith("toll_eligible_locations");
+    expect(mockFrom).toHaveBeenCalledWith("loading_party_names");
     expect(mockInsert).toHaveBeenCalledWith({ value: "Panvel" });
     expect(result).toEqual({ success: true });
   });
@@ -107,10 +107,10 @@ describe("deleteConfigValue", () => {
     mockEq.mockResolvedValue({ error: null });
     const { deleteConfigValue } = await import("./config-list");
 
-    const result = await deleteConfigValue("toll_eligible_tenders", "id-1");
+    const result = await deleteConfigValue("drivers", "id-1");
 
     expect(result).toEqual({ success: true });
-    expect(mockFrom).toHaveBeenCalledWith("toll_eligible_tenders");
+    expect(mockFrom).toHaveBeenCalledWith("drivers");
     expect(mockUpdate).toHaveBeenCalledWith(
       expect.objectContaining({ deleted_at: expect.any(String) }),
     );

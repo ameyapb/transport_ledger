@@ -45,8 +45,6 @@ describe("getActiveShipmentsForDashboard", () => {
 });
 
 const EMPTY_LOOKUPS = {
-  eligibleLocations: [],
-  eligibleTenders: [],
   products: [],
   loadingPartyNames: [],
   enteredBySuggestions: [],

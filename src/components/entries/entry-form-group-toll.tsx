@@ -47,12 +47,8 @@ export function EntryFormGroupToll({
 
       <EntryFormField>
         <Label htmlFor="toll_status">Toll Status</Label>
-        <Select
-          value={values.toll_status}
-          onValueChange={(value) => onFieldChange("toll_status", value)}
-          disabled={!isTollApplicable}
-        >
-          <SelectTrigger id="toll_status" aria-label="Toll Status" disabled={!isTollApplicable}>
+        <Select value={values.toll_status} onValueChange={(value) => onFieldChange("toll_status", value)}>
+          <SelectTrigger id="toll_status" aria-label="Toll Status">
             <SelectValue placeholder="Select status" />
           </SelectTrigger>
           <SelectContent>

@@ -4,27 +4,9 @@ import userEvent from "@testing-library/user-event";
 import { SettingsPageClient } from "./settings-page-client";
 
 describe("SettingsPageClient", () => {
-  it("shows the Toll-Eligible Locations tab's values by default", () => {
+  it("shows the Products tab's values by default", () => {
     render(
       <SettingsPageClient
-        tollEligibleLocations={[{ id: "1", value: "IOCL MUMBAI" }]}
-        tollEligibleTenders={[]}
-        products={[]}
-        loadingPartyNames={[]}
-        drivers={[]}
-        canManage
-      />,
-    );
-
-    expect(screen.getByText("IOCL MUMBAI")).toBeInTheDocument();
-  });
-
-  it("switches to the Products tab's values on click", async () => {
-    const user = userEvent.setup();
-    render(
-      <SettingsPageClient
-        tollEligibleLocations={[]}
-        tollEligibleTenders={[]}
         products={[{ id: "1", value: "Diesel" }]}
         loadingPartyNames={[]}
         drivers={[]}
@@ -32,17 +14,29 @@ describe("SettingsPageClient", () => {
       />,
     );
 
-    await user.click(screen.getByRole("tab", { name: "Products" }));
-
     expect(screen.getByText("Diesel")).toBeInTheDocument();
+  });
+
+  it("switches to the Loading Party Names tab's values on click", async () => {
+    const user = userEvent.setup();
+    render(
+      <SettingsPageClient
+        products={[]}
+        loadingPartyNames={[{ id: "1", value: "PARTY A" }]}
+        drivers={[]}
+        canManage
+      />,
+    );
+
+    await user.click(screen.getByRole("tab", { name: "Loading Party Names" }));
+
+    expect(screen.getByText("PARTY A")).toBeInTheDocument();
   });
 
   it("switches to the Drivers tab's values on click", async () => {
     const user = userEvent.setup();
     render(
       <SettingsPageClient
-        tollEligibleLocations={[]}
-        tollEligibleTenders={[]}
         products={[]}
         loadingPartyNames={[]}
         drivers={[{ id: "1", value: "RAM SHARMA" }]}

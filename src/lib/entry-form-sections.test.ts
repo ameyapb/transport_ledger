@@ -44,6 +44,20 @@ describe("getSectionCompletionState", () => {
     expect(complete.toll).toBe(true);
   });
 
+  it("marks toll complete once challan_status is filled when manually set to Claimed or Not Claimed", () => {
+    const claimed = getSectionCompletionState(
+      { ...baseValues, toll_status: "Claimed", challan_status: "Pending" },
+      true,
+    );
+    const notClaimed = getSectionCompletionState(
+      { ...baseValues, toll_status: "Not Claimed", challan_status: "Pending" },
+      true,
+    );
+
+    expect(claimed.toll).toBe(true);
+    expect(notClaimed.toll).toBe(true);
+  });
+
   it("marks payment complete when payment_status is set", () => {
     const incomplete = getSectionCompletionState(baseValues, false);
     const complete = getSectionCompletionState({ ...baseValues, payment_status: "Payment Pending" }, false);

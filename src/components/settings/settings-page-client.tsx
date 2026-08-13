@@ -10,15 +10,11 @@ import {
   DRIVERS_TABLE,
   LOADING_PARTY_NAMES_TABLE,
   PRODUCTS_TABLE,
-  TOLL_ELIGIBLE_LOCATIONS_TABLE,
-  TOLL_ELIGIBLE_TENDERS_TABLE,
   type ConfigListTable,
 } from "@/lib/constants/shipment";
 import { cn } from "@/lib/utils";
 
 type SettingsPageClientProps = {
-  tollEligibleLocations: ConfigListRow[];
-  tollEligibleTenders: ConfigListRow[];
   products: ConfigListRow[];
   loadingPartyNames: ConfigListRow[];
   drivers: ConfigListRow[];
@@ -34,28 +30,12 @@ type SettingsVocabulary = {
 };
 
 export function SettingsPageClient({
-  tollEligibleLocations,
-  tollEligibleTenders,
   products,
   loadingPartyNames,
   drivers,
   canManage,
 }: SettingsPageClientProps) {
   const vocabularies: SettingsVocabulary[] = [
-    {
-      tab: TOLL_ELIGIBLE_LOCATIONS_TABLE,
-      table: TOLL_ELIGIBLE_LOCATIONS_TABLE,
-      label: "Toll-Eligible Locations",
-      description: "Locations that trigger a toll calculation when used as Loaded From or Loaded To on an entry.",
-      values: tollEligibleLocations,
-    },
-    {
-      tab: TOLL_ELIGIBLE_TENDERS_TABLE,
-      table: TOLL_ELIGIBLE_TENDERS_TABLE,
-      label: "Toll-Eligible Tenders",
-      description: "Tender companies that trigger a toll calculation when selected on an entry.",
-      values: tollEligibleTenders,
-    },
     {
       tab: PRODUCTS_TABLE,
       table: PRODUCTS_TABLE,

@@ -37,8 +37,6 @@ import {
 } from "@/lib/constants/shipment";
 
 export type EntryFormLookups = {
-  eligibleLocations: string[];
-  eligibleTenders: string[];
   products: string[];
   loadingPartyNames: string[];
   enteredBySuggestions: string[];
@@ -91,8 +89,6 @@ export function EntryFormDialog({
   } =
     useEntryForm({
       initialValues,
-      eligibleLocations: lookups.eligibleLocations,
-      eligibleTenders: lookups.eligibleTenders,
       fetchRtkm,
       defaults,
       open,

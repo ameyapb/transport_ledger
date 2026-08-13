@@ -110,65 +110,6 @@ create policy shipments_update_admin_user on shipments
   using (current_user_role() in ('admin', 'user'))
   with check (current_user_role() in ('admin', 'user'));
 
-create table toll_eligible_locations (
-  id uuid primary key default gen_random_uuid(),
-  value text not null,
-  deleted_at timestamptz,
-  created_at timestamptz not null default now()
-);
-
-alter table toll_eligible_locations enable row level security;
-
-create policy toll_eligible_locations_select_authenticated on toll_eligible_locations
-  for select
-  using (auth.role() = 'authenticated');
-
-create policy toll_eligible_locations_insert_admin on toll_eligible_locations
-  for insert
-  with check (current_user_role() = 'admin');
-
-create policy toll_eligible_locations_update_admin on toll_eligible_locations
-  for update
-  using (current_user_role() = 'admin')
-  with check (current_user_role() = 'admin');
-
-insert into toll_eligible_locations (value) values
-  ('IOCL TROMBAY'),
-  ('IOCL SILVASSA'),
-  ('IOCL SILVASA'),
-  ('IOCL TALOJA'),
-  ('IOCL MUMBAI');
-
-create table toll_eligible_tenders (
-  id uuid primary key default gen_random_uuid(),
-  value text not null,
-  deleted_at timestamptz,
-  created_at timestamptz not null default now()
-);
-
-alter table toll_eligible_tenders enable row level security;
-
-create policy toll_eligible_tenders_select_authenticated on toll_eligible_tenders
-  for select
-  using (auth.role() = 'authenticated');
-
-create policy toll_eligible_tenders_insert_admin on toll_eligible_tenders
-  for insert
-  with check (current_user_role() = 'admin');
-
-create policy toll_eligible_tenders_update_admin on toll_eligible_tenders
-  for update
-  using (current_user_role() = 'admin')
-  with check (current_user_role() = 'admin');
-
-insert into toll_eligible_tenders (value) values
-  ('BPCL SP2 SGC'),
-  ('BPCL Mumbai ATF SDC'),
-  ('BPCL SDC ATF Bina'),
-  ('BPCL SSL ATF Bina'),
-  ('BPCL SSL FO LDO Black Oil'),
-  ('IOCL Trombay Tender');
-
 create table products (
   id uuid primary key default gen_random_uuid(),
   value text not null,

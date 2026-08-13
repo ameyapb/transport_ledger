@@ -1,11 +1,5 @@
 import type { EntryFormLookups } from "@/components/entries/entry-form-dialog";
-import {
-  getTollEligibleLocations,
-  getTollEligibleTenders,
-  getProducts,
-  getLoadingPartyNames,
-  getDrivers,
-} from "@/lib/supabase/queries/config-lists";
+import { getProducts, getLoadingPartyNames, getDrivers } from "@/lib/supabase/queries/config-lists";
 import { getDistinctFieldValues, getLastEnteredBy } from "@/lib/supabase/queries/shipment-lookups";
 
 export type EntryFormLookupsResult = {
@@ -15,8 +9,6 @@ export type EntryFormLookupsResult = {
 
 export async function getEntryFormLookups(): Promise<EntryFormLookupsResult> {
   const [
-    eligibleLocations,
-    eligibleTenders,
     products,
     loadingPartyNames,
     drivers,
@@ -27,8 +19,6 @@ export async function getEntryFormLookups(): Promise<EntryFormLookupsResult> {
     loadedToSuggestions,
     lastEnteredBy,
   ] = await Promise.all([
-    getTollEligibleLocations(),
-    getTollEligibleTenders(),
     getProducts(),
     getLoadingPartyNames(),
     getDrivers(),
@@ -42,8 +32,6 @@ export async function getEntryFormLookups(): Promise<EntryFormLookupsResult> {
 
   return {
     lookups: {
-      eligibleLocations,
-      eligibleTenders,
       products,
       loadingPartyNames,
       enteredBySuggestions,

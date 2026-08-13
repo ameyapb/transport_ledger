@@ -11,7 +11,7 @@ vi.mock("@/lib/supabase/server", () => ({
   createSupabaseServerClient: vi.fn(async () => ({ from: mockFrom })),
 }));
 
-describe("getTollEligibleLocations", () => {
+describe("getProducts", () => {
   beforeEach(() => {
     mockFrom.mockClear();
     mockSelect.mockClear();
@@ -19,24 +19,24 @@ describe("getTollEligibleLocations", () => {
     mockOrder.mockReset();
   });
 
-  it("selects active values from toll_eligible_locations ordered by value", async () => {
-    mockOrder.mockResolvedValue({ data: [{ value: "IOCL MUMBAI" }, { value: "IOCL TROMBAY" }], error: null });
-    const { getTollEligibleLocations } = await import("./config-lists");
+  it("selects active values from products ordered by value", async () => {
+    mockOrder.mockResolvedValue({ data: [{ value: "Diesel" }, { value: "Petrol" }], error: null });
+    const { getProducts } = await import("./config-lists");
 
-    const result = await getTollEligibleLocations();
+    const result = await getProducts();
 
-    expect(mockFrom).toHaveBeenCalledWith("toll_eligible_locations");
+    expect(mockFrom).toHaveBeenCalledWith("products");
     expect(mockSelect).toHaveBeenCalledWith("value");
     expect(mockIs).toHaveBeenCalledWith("deleted_at", null);
     expect(mockOrder).toHaveBeenCalledWith("value");
-    expect(result).toEqual(["IOCL MUMBAI", "IOCL TROMBAY"]);
+    expect(result).toEqual(["Diesel", "Petrol"]);
   });
 
   it("returns an empty array on query error", async () => {
     mockOrder.mockResolvedValue({ data: null, error: new Error("boom") });
-    const { getTollEligibleLocations } = await import("./config-lists");
+    const { getProducts } = await import("./config-lists");
 
-    const result = await getTollEligibleLocations();
+    const result = await getProducts();
 
     expect(result).toEqual([]);
   });

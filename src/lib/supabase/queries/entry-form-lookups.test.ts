@@ -1,8 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/supabase/queries/config-lists", () => ({
-  getTollEligibleLocations: vi.fn(async () => ["Loc A"]),
-  getTollEligibleTenders: vi.fn(async () => ["Tender A"]),
   getProducts: vi.fn(async () => ["Diesel"]),
   getLoadingPartyNames: vi.fn(async () => ["Party A"]),
   getDrivers: vi.fn(async () => ["Driver A"]),
@@ -19,8 +17,6 @@ describe("getEntryFormLookups", () => {
     const result = await getEntryFormLookups();
 
     expect(result.lookups).toEqual({
-      eligibleLocations: ["Loc A"],
-      eligibleTenders: ["Tender A"],
       products: ["Diesel"],
       loadingPartyNames: ["Party A"],
       enteredBySuggestions: ["entered_by-value"],

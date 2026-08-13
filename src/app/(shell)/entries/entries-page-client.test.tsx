@@ -63,8 +63,6 @@ function buildShipment(overrides: Partial<ShipmentRow>): ShipmentRow {
 }
 
 const lookups = {
-  eligibleLocations: [],
-  eligibleTenders: [],
   products: [],
   loadingPartyNames: [],
   enteredBySuggestions: [],

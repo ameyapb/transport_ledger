@@ -4,15 +4,10 @@ import { useEntryForm } from "./use-entry-form";
 import { buildDefaultEntryFormValues } from "@/lib/constants/entry-form-defaults";
 import { NOT_APPLICABLE_LABEL, PAYMENT_STATUS_TOLL_REIMBURSEMENT_OPTION } from "@/lib/constants/entry-form";
 
-const ELIGIBLE_LOCATIONS = ["IOCL TROMBAY"];
-const ELIGIBLE_TENDERS = ["BPCL SP2 SGC"];
-
 function setup(fetchRtkm = vi.fn().mockResolvedValue(null)) {
   return renderHook(() =>
     useEntryForm({
       initialValues: null,
-      eligibleLocations: ELIGIBLE_LOCATIONS,
-      eligibleTenders: ELIGIBLE_TENDERS,
       fetchRtkm,
       defaults: buildDefaultEntryFormValues("2026-08-10", null),
       open: true,
@@ -21,47 +16,55 @@ function setup(fetchRtkm = vi.fn().mockResolvedValue(null)) {
 }
 
 describe("useEntryForm - toll reactivity", () => {
-  it("flips toll-applicable when loadedFrom matches an eligible location", () => {
+  it("defaults new entries to toll-not-applicable", () => {
     const { result } = setup();
 
-    act(() => result.current.setField("loaded_from", "IOCL Trombay"));
+    expect(result.current.values.toll_status).toBe(NOT_APPLICABLE_LABEL);
+    expect(result.current.isTollApplicableNow).toBe(false);
+  });
+
+  it("flips toll-applicable when toll_status is set to Claimed or Not Claimed", () => {
+    const { result } = setup();
+
+    act(() => result.current.setField("toll_status", "Claimed"));
 
     expect(result.current.isTollApplicableNow).toBe(true);
   });
 
-  it("resets toll fields to Not Applicable/0 when flipping from applicable to not", () => {
+  it("resets toll fields to Not Applicable/0 when toll_status is set to Not Applicable", () => {
     const { result } = setup();
 
-    act(() => result.current.setField("loaded_from", "IOCL Trombay"));
+    act(() => result.current.setField("toll_status", "Claimed"));
     act(() => result.current.setField("toll_amount", 500));
-    act(() => result.current.setField("loaded_from", "Some Other Depot"));
+    act(() => result.current.setField("toll_status", NOT_APPLICABLE_LABEL));
 
     expect(result.current.isTollApplicableNow).toBe(false);
     expect(result.current.values.toll_amount).toBe(0);
-    expect(result.current.values.toll_status).toBe(NOT_APPLICABLE_LABEL);
+    expect(result.current.values.toll_payment_status).toBe(NOT_APPLICABLE_LABEL);
   });
 
-  it("resets cash_toll and cash_toll_received to 0 when flipping from applicable to not", () => {
+  it("resets cash_toll and cash_toll_received to 0 when toll_status is set to Not Applicable", () => {
     const { result } = setup();
 
-    act(() => result.current.setField("loaded_from", "IOCL Trombay"));
+    act(() => result.current.setField("toll_status", "Claimed"));
     act(() => result.current.setField("cash_toll", 500));
     act(() => result.current.setField("cash_toll_received", 300));
-    act(() => result.current.setField("loaded_from", "Some Other Depot"));
+    act(() => result.current.setField("toll_status", NOT_APPLICABLE_LABEL));
 
     expect(result.current.values.cash_toll).toBe(0);
     expect(result.current.values.cash_toll_received).toBe(0);
     expect(result.current.tollShortPreview).toBe(0);
   });
 
-  it("clears a leftover Not Applicable status when flipping back to applicable", () => {
+  it("leaves dependent fields untouched when toll_status is set to Not Claimed", () => {
     const { result } = setup();
 
-    act(() => result.current.setField("loaded_from", "Some Other Depot"));
-    act(() => result.current.setField("loaded_from", ""));
-    act(() => result.current.setField("loaded_from", "IOCL Trombay"));
+    act(() => result.current.setField("toll_status", "Claimed"));
+    act(() => result.current.setField("toll_amount", 500));
+    act(() => result.current.setField("toll_status", "Not Claimed"));
 
-    expect(result.current.values.toll_status).not.toBe(NOT_APPLICABLE_LABEL);
+    expect(result.current.isTollApplicableNow).toBe(true);
+    expect(result.current.values.toll_amount).toBe(500);
   });
 
   it("includes the Toll Reimbursement Pending option only when toll-applicable", () => {
@@ -71,7 +74,7 @@ describe("useEntryForm - toll reactivity", () => {
       PAYMENT_STATUS_TOLL_REIMBURSEMENT_OPTION,
     );
 
-    act(() => result.current.setField("loaded_from", "IOCL Trombay"));
+    act(() => result.current.setField("toll_status", "Claimed"));
 
     expect(result.current.paymentStatusOptions).toContain(
       PAYMENT_STATUS_TOLL_REIMBURSEMENT_OPTION,
@@ -130,8 +133,6 @@ describe("useEntryForm - reopen with new initialValues", () => {
       ({ initialValues, open }) =>
         useEntryForm({
           initialValues,
-          eligibleLocations: ELIGIBLE_LOCATIONS,
-          eligibleTenders: ELIGIBLE_TENDERS,
           fetchRtkm: vi.fn().mockResolvedValue(null),
           defaults,
           open,
@@ -155,8 +156,6 @@ describe("useEntryForm - reopen with new initialValues", () => {
       ({ initialValues, open }) =>
         useEntryForm({
           initialValues,
-          eligibleLocations: ELIGIBLE_LOCATIONS,
-          eligibleTenders: ELIGIBLE_TENDERS,
           fetchRtkm: vi.fn().mockResolvedValue(null),
           defaults,
           open,
@@ -275,8 +274,6 @@ describe("useEntryForm - payment_recd auto-calc", () => {
     const { result } = renderHook(() =>
       useEntryForm({
         initialValues: existingEntry,
-        eligibleLocations: ELIGIBLE_LOCATIONS,
-        eligibleTenders: ELIGIBLE_TENDERS,
         fetchRtkm: vi.fn().mockResolvedValue(null),
         defaults,
         open: true,

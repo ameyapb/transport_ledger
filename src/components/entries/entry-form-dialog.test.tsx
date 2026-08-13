@@ -29,8 +29,6 @@ vi.mock("@/lib/actions/save-custom-config-value", () => ({
 }));
 
 const baseLookups = {
-  eligibleLocations: [],
-  eligibleTenders: [],
   products: [],
   loadingPartyNames: [],
   enteredBySuggestions: [],

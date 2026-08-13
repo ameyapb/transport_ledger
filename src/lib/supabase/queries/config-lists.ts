@@ -3,8 +3,6 @@ import {
   DRIVERS_TABLE,
   LOADING_PARTY_NAMES_TABLE,
   PRODUCTS_TABLE,
-  TOLL_ELIGIBLE_LOCATIONS_TABLE,
-  TOLL_ELIGIBLE_TENDERS_TABLE,
   type ConfigListTable,
 } from "@/lib/constants/shipment";
 
@@ -23,14 +21,6 @@ async function getActiveValues(table: string): Promise<string[]> {
   }
 
   return data.map((row: { value: string }) => row.value);
-}
-
-export function getTollEligibleLocations(): Promise<string[]> {
-  return getActiveValues(TOLL_ELIGIBLE_LOCATIONS_TABLE);
-}
-
-export function getTollEligibleTenders(): Promise<string[]> {
-  return getActiveValues(TOLL_ELIGIBLE_TENDERS_TABLE);
 }
 
 export function getProducts(): Promise<string[]> {

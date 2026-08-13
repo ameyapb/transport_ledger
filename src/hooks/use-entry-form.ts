@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import type { ShipmentFormInput } from "@/lib/actions/save-shipment";
-import { isTollApplicable } from "@/lib/toll-eligibility";
 import { computeBillAmount, computeShortAmount, computeTollShort } from "@/lib/bill-amount";
 import { toShipmentFormInput } from "@/lib/entries/import-dedup";
 import {
@@ -16,8 +15,6 @@ const KL_TO_MT_FACTOR = 0.85;
 
 type UseEntryFormOptions = {
   initialValues: ShipmentFormInput | null;
-  eligibleLocations: string[];
-  eligibleTenders: string[];
   fetchRtkm: (loadedFrom: string, loadedTo: string) => Promise<number | null>;
   defaults: ShipmentFormInput;
   open: boolean;
@@ -25,8 +22,6 @@ type UseEntryFormOptions = {
 
 export function useEntryForm({
   initialValues,
-  eligibleLocations,
-  eligibleTenders,
   fetchRtkm,
   defaults,
   open,
@@ -44,12 +39,7 @@ export function useEntryForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initialValues]);
 
-  const isTollApplicableNow = isTollApplicable(
-    values.loaded_from,
-    values.loading_party_name,
-    eligibleLocations,
-    eligibleTenders,
-  );
+  const isTollApplicableNow = values.toll_status !== NOT_APPLICABLE_LABEL;
 
   const billAmountPreview = computeBillAmount(values.vehicle_qnt, values.rate, values.rtkm);
   const shortAmountPreview = computeShortAmount(values.short_qty, values.shortage_rate);
@@ -74,31 +64,12 @@ export function useEntryForm({
     setValues((previous) => {
       const next = { ...previous, [key]: value } as ShipmentFormInput;
 
-      if (key === "loaded_from" || key === "loading_party_name") {
-        const wasApplicable = isTollApplicable(
-          previous.loaded_from,
-          previous.loading_party_name,
-          eligibleLocations,
-          eligibleTenders,
-        );
-        const nowApplicable = isTollApplicable(
-          next.loaded_from,
-          next.loading_party_name,
-          eligibleLocations,
-          eligibleTenders,
-        );
-
-        if (wasApplicable && !nowApplicable) {
-          next.challan_status = "";
-          next.toll_status = NOT_APPLICABLE_LABEL;
-          next.toll_amount = 0;
-          next.toll_payment_status = NOT_APPLICABLE_LABEL;
-          next.cash_toll = 0;
-          next.cash_toll_received = 0;
-        } else if (!wasApplicable && nowApplicable) {
-          if (next.toll_status === NOT_APPLICABLE_LABEL) next.toll_status = "";
-          if (next.toll_payment_status === NOT_APPLICABLE_LABEL) next.toll_payment_status = "";
-        }
+      if (key === "toll_status" && value === NOT_APPLICABLE_LABEL) {
+        next.challan_status = "";
+        next.toll_amount = 0;
+        next.toll_payment_status = NOT_APPLICABLE_LABEL;
+        next.cash_toll = 0;
+        next.cash_toll_received = 0;
       }
 
       return withPaymentRecdAutoFill(next, touched);

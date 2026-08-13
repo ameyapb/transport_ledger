@@ -1,5 +1,5 @@
 import type { ShipmentFormInput } from "@/lib/actions/save-shipment";
-import { VEHICLE_QNT_UNIT } from "./entry-form";
+import { NOT_APPLICABLE_LABEL, VEHICLE_QNT_UNIT } from "./entry-form";
 
 export function buildDefaultEntryFormValues(
   todayIso: string,
@@ -24,7 +24,7 @@ export function buildDefaultEntryFormValues(
     short_qty: 0,
     shortage_rate: 0,
     challan_status: "",
-    toll_status: "",
+    toll_status: NOT_APPLICABLE_LABEL,
     toll_amount: 0,
     toll_payment_status: "",
     cash_toll: 0,

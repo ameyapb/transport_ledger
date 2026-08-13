@@ -17,7 +17,7 @@ describe("EntryFormGroupToll", () => {
     );
 
     expect(screen.getByLabelText(/challan status/i)).toBeDisabled();
-    expect(screen.getByLabelText(/toll status/i)).toBeDisabled();
+    expect(screen.getByLabelText(/toll status/i)).not.toBeDisabled();
     expect(screen.getByLabelText(/toll amount/i)).toBeDisabled();
     expect(screen.getByLabelText(/toll payment status/i)).toBeDisabled();
     expect(screen.getByLabelText("Cash Toll Applicable")).toBeDisabled();
