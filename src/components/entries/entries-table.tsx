@@ -20,7 +20,16 @@ const ROUTE_SEPARATOR = " → ";
 
 type EntryRow = Pick<
   ShipmentRow,
-  "id" | "vehicle_no" | "date_of_loading" | "loaded_from" | "loaded_to" | "bill_amount" | "payment_status" | "toll_status"
+  | "id"
+  | "vehicle_no"
+  | "date_of_loading"
+  | "loaded_from"
+  | "loaded_to"
+  | "vehicle_qnt"
+  | "vehicle_qnt_unit"
+  | "bill_amount"
+  | "payment_status"
+  | "toll_status"
 >;
 
 type EntriesTableProps = {
@@ -52,11 +61,12 @@ export function EntriesTable({
       <div className="overflow-x-auto">
         <Table className="min-w-225 table-fixed">
           <colgroup>
-            <col className="w-[15%]" />
-            <col className="w-[12%]" />
-            <col className="w-[30%]" />
-            <col className="w-[14%]" />
-            <col className="w-[12%]" />
+            <col className="w-[13%]" />
+            <col className="w-[11%]" />
+            <col className="w-[25%]" />
+            <col className="w-[10%]" />
+            <col className="w-[13%]" />
+            <col className="w-[11%]" />
             <col className="w-[12%]" />
             <col className="w-[5%]" />
           </colgroup>
@@ -70,6 +80,9 @@ export function EntriesTable({
               </TableHead>
               <TableHead className="sticky top-0 z-10 bg-card py-2.75 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
                 Route
+              </TableHead>
+              <TableHead className="sticky top-0 z-10 bg-card py-2.75 text-right text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+                Vehicle Qty
               </TableHead>
               <TableHead className="sticky top-0 z-10 bg-card py-2.75 text-right text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
                 Bill Amount
@@ -102,6 +115,9 @@ export function EntriesTable({
                   <span className="mx-1.5 text-muted-foreground">{ROUTE_SEPARATOR.trim()}</span>
                   {shipment.loaded_to}
                 </TableCell>
+                <TableCellMono className={cn(cellClassName, "text-right")}>
+                  {shipment.vehicle_qnt} {shipment.vehicle_qnt_unit}
+                </TableCellMono>
                 <TableCellMono
                   className={cn(
                     cellClassName,

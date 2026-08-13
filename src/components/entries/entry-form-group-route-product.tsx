@@ -23,8 +23,8 @@ type EntryFormGroupRouteProductProps = {
   suggestions: Suggestions;
   products: string[];
   loadingPartyNames: string[];
-  onCustomProductSaved: (product: string) => void;
-  onCustomPartySaved: (name: string) => void;
+  onCustomProductSaved: (product: string) => Promise<boolean>;
+  onCustomPartySaved: (name: string) => Promise<boolean>;
 };
 
 export function EntryFormGroupRouteProduct({

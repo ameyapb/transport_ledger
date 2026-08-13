@@ -105,3 +105,30 @@ export async function isShipmentNoTaken(
 
   return data !== null;
 }
+
+export async function isLrNoTaken(lrNo: string, excludeId?: string): Promise<boolean> {
+  const normalized = lrNo.trim();
+
+  if (normalized.length === 0) {
+    return false;
+  }
+
+  const supabase = await createSupabaseServerClient();
+  let query = supabase
+    .from(SHIPMENTS_TABLE)
+    .select("id")
+    .ilike("lr_no", normalized.toLowerCase())
+    .is("deleted_at", null);
+
+  if (excludeId) {
+    query = query.neq("id", excludeId);
+  }
+
+  const { data, error } = await query.maybeSingle();
+
+  if (error) {
+    return false;
+  }
+
+  return data !== null;
+}

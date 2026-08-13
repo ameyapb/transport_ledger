@@ -36,9 +36,9 @@ describe("DashboardShipmentActivityChart", () => {
     );
 
     expect(screen.getByText("Total Billed")).toBeInTheDocument();
-    expect(screen.getByText("₹1,00,000")).toBeInTheDocument();
+    expect(screen.getByText("₹1,00,000.00")).toBeInTheDocument();
     expect(screen.getByText("Received")).toBeInTheDocument();
-    expect(screen.getByText("₹60,000")).toBeInTheDocument();
+    expect(screen.getByText("₹60,000.00")).toBeInTheDocument();
   });
 
   it("renders the received-percent-of-billed caption", () => {

@@ -1,11 +1,12 @@
 "use server";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { isShipmentNoTaken } from "@/lib/supabase/queries/shipment-lookups";
+import { isLrNoTaken, isShipmentNoTaken } from "@/lib/supabase/queries/shipment-lookups";
 import { checkMinimumIdentification } from "@/lib/entry-validation";
 import {
   SAVE_SHIPMENT_ACTION_LOG_LABEL_CREATE,
   SAVE_SHIPMENT_ACTION_LOG_LABEL_UPDATE,
+  SAVE_SHIPMENT_ERROR_DUPLICATE_LR_NO,
   SAVE_SHIPMENT_ERROR_DUPLICATE_SHIPMENT_NO,
   SAVE_SHIPMENT_ERROR_MIN_IDENTIFICATION,
   SAVE_SHIPMENT_ERROR_WRITE_FAILED,
@@ -83,6 +84,10 @@ async function validateShipment(
 
   if (await isShipmentNoTaken(input.shipment_no, excludeId)) {
     return { error: SAVE_SHIPMENT_ERROR_DUPLICATE_SHIPMENT_NO };
+  }
+
+  if (await isLrNoTaken(input.lr_no, excludeId)) {
+    return { error: SAVE_SHIPMENT_ERROR_DUPLICATE_LR_NO };
   }
 
   return null;

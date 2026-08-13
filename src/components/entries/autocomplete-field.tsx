@@ -13,6 +13,7 @@ type AutocompleteFieldProps = {
   suggestions: string[];
   placeholder?: string;
   uppercase?: boolean;
+  invalid?: boolean;
 };
 
 export function AutocompleteField({
@@ -22,6 +23,7 @@ export function AutocompleteField({
   suggestions,
   placeholder,
   uppercase = false,
+  invalid = false,
 }: AutocompleteFieldProps) {
   const [open, setOpen] = useState(false);
   const fieldId = `autocomplete-${label.toLowerCase().replace(/\s+/g, "-")}`;
@@ -41,6 +43,7 @@ export function AutocompleteField({
             id={fieldId}
             value={value}
             placeholder={placeholder}
+            aria-invalid={invalid}
             onChange={(event) => {
               handleInputChange(event.target.value);
               setOpen(true);

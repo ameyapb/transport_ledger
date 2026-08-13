@@ -28,11 +28,11 @@ describe("DashboardStatTiles", () => {
     render(<DashboardStatTiles stats={stats} series={series} />);
 
     expect(screen.getByText("Balance Due")).toBeInTheDocument();
-    expect(screen.getByText("₹1,90,000")).toBeInTheDocument();
+    expect(screen.getByText("₹1,90,000.00")).toBeInTheDocument();
     expect(screen.getByText("Total Shortage")).toBeInTheDocument();
-    expect(screen.getByText("₹10,000")).toBeInTheDocument();
+    expect(screen.getByText("₹10,000.00")).toBeInTheDocument();
     expect(screen.getByText("Toll Pending")).toBeInTheDocument();
-    expect(screen.getByText("₹15,000")).toBeInTheDocument();
+    expect(screen.getByText("₹15,000.00")).toBeInTheDocument();
   });
 
   it("renders the chart panel", () => {

@@ -54,3 +54,19 @@ export async function getConfigListWithIds(table: ConfigListTable): Promise<Conf
 
   return data as ConfigListRow[];
 }
+
+export async function isConfigValueTaken(table: ConfigListTable, value: string): Promise<boolean> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from(table)
+    .select("id")
+    .ilike("value", value)
+    .is("deleted_at", null)
+    .maybeSingle();
+
+  if (error) {
+    return false;
+  }
+
+  return data !== null;
+}

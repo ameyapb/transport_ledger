@@ -24,6 +24,7 @@ type EntryFormGroupShipmentVehicleProps = {
   isNewVehicle: boolean;
   isNewDriver: boolean;
   isDuplicateShipmentNo: boolean;
+  isDuplicateLrNo: boolean;
 };
 
 export function EntryFormGroupShipmentVehicle({
@@ -31,6 +32,7 @@ export function EntryFormGroupShipmentVehicle({
   onFieldChange,
   suggestions,
   isDuplicateShipmentNo,
+  isDuplicateLrNo,
   isNewVehicle,
   isNewDriver,
 }: EntryFormGroupShipmentVehicleProps) {
@@ -104,7 +106,9 @@ export function EntryFormGroupShipmentVehicle({
           onChange={(value) => onFieldChange("lr_no", value)}
           suggestions={suggestions.lrNo}
           placeholder="Party loads only…"
+          invalid={isDuplicateLrNo}
         />
+        {isDuplicateLrNo && <p className="text-xs text-destructive">This LR No. is already in use.</p>}
       </EntryFormField>
 
       <EntryFormField>

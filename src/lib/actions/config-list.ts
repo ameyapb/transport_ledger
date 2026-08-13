@@ -3,6 +3,7 @@
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/auth/get-current-profile";
 import { hasRole } from "@/lib/auth/has-role";
+import { isConfigValueTaken } from "@/lib/supabase/queries/config-lists";
 import { USER_ROLE_ADMIN } from "@/lib/constants/auth";
 import {
   CONFIG_LIST_ADD_ACTION_LOG_LABEL,
@@ -10,6 +11,7 @@ import {
   CONFIG_LIST_ERROR_ADD_FAILED,
   CONFIG_LIST_ERROR_BLANK_VALUE,
   CONFIG_LIST_ERROR_DELETE_FAILED,
+  CONFIG_LIST_ERROR_DUPLICATE_VALUE,
   NOT_AUTHORIZED_ERROR,
   type ConfigListTable,
 } from "@/lib/constants/shipment";
@@ -28,6 +30,10 @@ export async function addConfigValue(
   const trimmed = value.trim();
   if (trimmed.length === 0) {
     return { success: false, error: CONFIG_LIST_ERROR_BLANK_VALUE };
+  }
+
+  if (await isConfigValueTaken(table, trimmed)) {
+    return { success: false, error: CONFIG_LIST_ERROR_DUPLICATE_VALUE };
   }
 
   const supabase = await createSupabaseServerClient();

@@ -22,10 +22,27 @@ describe("EntryFormGroupShipmentVehicle", () => {
         isNewVehicle={false}
         isNewDriver={false}
         isDuplicateShipmentNo
+        isDuplicateLrNo={false}
       />,
     );
 
     expect(screen.getByText(/already in use/i)).toBeInTheDocument();
+  });
+
+  it("shows a duplicate-LR-no warning when isDuplicateLrNo is true", () => {
+    render(
+      <EntryFormGroupShipmentVehicle
+        values={{ ...baseValues, lr_no: "LR-001" }}
+        onFieldChange={vi.fn()}
+        suggestions={baseSuggestions}
+        isNewVehicle={false}
+        isNewDriver={false}
+        isDuplicateShipmentNo={false}
+        isDuplicateLrNo
+      />,
+    );
+
+    expect(screen.getByText(/this lr no\. is already in use/i)).toBeInTheDocument();
   });
 
   it("shows the license-pending badge when license_pending is true", () => {
@@ -37,6 +54,7 @@ describe("EntryFormGroupShipmentVehicle", () => {
         isNewVehicle={false}
         isNewDriver={false}
         isDuplicateShipmentNo={false}
+        isDuplicateLrNo={false}
       />,
     );
 
@@ -54,6 +72,7 @@ describe("EntryFormGroupShipmentVehicle", () => {
         isNewVehicle={false}
         isNewDriver={false}
         isDuplicateShipmentNo={false}
+        isDuplicateLrNo={false}
       />,
     );
 

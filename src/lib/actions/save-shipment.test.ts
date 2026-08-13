@@ -12,8 +12,10 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 
 const mockIsShipmentNoTaken = vi.fn();
+const mockIsLrNoTaken = vi.fn();
 vi.mock("@/lib/supabase/queries/shipment-lookups", () => ({
   isShipmentNoTaken: (...args: unknown[]) => mockIsShipmentNoTaken(...args),
+  isLrNoTaken: (...args: unknown[]) => mockIsLrNoTaken(...args),
 }));
 
 const baseInput = {
@@ -52,6 +54,9 @@ const baseInput = {
 describe("createShipment", () => {
   beforeEach(() => {
     mockIsShipmentNoTaken.mockReset();
+    mockIsShipmentNoTaken.mockResolvedValue(false);
+    mockIsLrNoTaken.mockReset();
+    mockIsLrNoTaken.mockResolvedValue(false);
     mockSingle.mockReset();
     mockInsert.mockClear();
     mockFrom.mockClear();
@@ -82,8 +87,20 @@ describe("createShipment", () => {
     expect(mockFrom).not.toHaveBeenCalled();
   });
 
+  it("blocks with an error when the LR number is a duplicate", async () => {
+    mockIsLrNoTaken.mockResolvedValue(true);
+    const { createShipment } = await import("./save-shipment");
+
+    const result = await createShipment({ ...baseInput, lr_no: "LR-001" });
+
+    expect(result).toEqual({
+      success: false,
+      error: "Another active shipment already uses this LR No.",
+    });
+    expect(mockFrom).not.toHaveBeenCalled();
+  });
+
   it("inserts and returns the new id when validation passes", async () => {
-    mockIsShipmentNoTaken.mockResolvedValue(false);
     mockSingle.mockResolvedValue({ data: { id: "new-id" }, error: null });
     const { createShipment } = await import("./save-shipment");
 
@@ -97,13 +114,15 @@ describe("createShipment", () => {
 describe("updateShipment", () => {
   beforeEach(() => {
     mockIsShipmentNoTaken.mockReset();
+    mockIsShipmentNoTaken.mockResolvedValue(false);
+    mockIsLrNoTaken.mockReset();
+    mockIsLrNoTaken.mockResolvedValue(false);
     mockEqForUpdate.mockReset();
     mockUpdate.mockClear();
     mockFrom.mockClear();
   });
 
-  it("passes the excluded id to the duplicate check", async () => {
-    mockIsShipmentNoTaken.mockResolvedValue(false);
+  it("passes the excluded id to the shipment number duplicate check", async () => {
     mockEqForUpdate.mockResolvedValue({ error: null });
     const { updateShipment } = await import("./save-shipment");
 
@@ -112,8 +131,16 @@ describe("updateShipment", () => {
     expect(mockIsShipmentNoTaken).toHaveBeenCalledWith("SHP-001", "existing-id");
   });
 
+  it("passes the excluded id to the LR number duplicate check", async () => {
+    mockEqForUpdate.mockResolvedValue({ error: null });
+    const { updateShipment } = await import("./save-shipment");
+
+    await updateShipment("existing-id", { ...baseInput, lr_no: "LR-001" });
+
+    expect(mockIsLrNoTaken).toHaveBeenCalledWith("LR-001", "existing-id");
+  });
+
   it("returns success on a clean update", async () => {
-    mockIsShipmentNoTaken.mockResolvedValue(false);
     mockEqForUpdate.mockResolvedValue({ error: null });
     const { updateShipment } = await import("./save-shipment");
 

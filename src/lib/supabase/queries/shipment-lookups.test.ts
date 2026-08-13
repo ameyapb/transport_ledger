@@ -96,3 +96,43 @@ describe("isShipmentNoTaken", () => {
     expect(result).toBe(false);
   });
 });
+
+describe("isLrNoTaken", () => {
+  beforeEach(() => {
+    mockFrom.mockReset();
+  });
+
+  it("returns false immediately for a blank LR number", async () => {
+    const { isLrNoTaken } = await import("./shipment-lookups");
+
+    expect(await isLrNoTaken("   ")).toBe(false);
+    expect(mockFrom).not.toHaveBeenCalled();
+  });
+
+  it("returns true when an active row with the same trimmed/lowercased LR number exists", async () => {
+    const maybeSingle = vi.fn().mockResolvedValue({ data: { id: "other-id" }, error: null });
+    const is = vi.fn(() => ({ maybeSingle }));
+    const ilike = vi.fn(() => ({ is }));
+    mockFrom.mockReturnValue({ select: vi.fn(() => ({ ilike })) });
+
+    const { isLrNoTaken } = await import("./shipment-lookups");
+    const result = await isLrNoTaken(" LR-001 ");
+
+    expect(ilike).toHaveBeenCalledWith("lr_no", "lr-001");
+    expect(result).toBe(true);
+  });
+
+  it("excludes the given id (edit mode) via .neq", async () => {
+    const maybeSingle = vi.fn().mockResolvedValue({ data: null, error: null });
+    const neqChain = vi.fn(() => ({ maybeSingle }));
+    const is = vi.fn(() => ({ maybeSingle, neq: neqChain }));
+    const ilike = vi.fn(() => ({ is }));
+    mockFrom.mockReturnValue({ select: vi.fn(() => ({ ilike })) });
+
+    const { isLrNoTaken } = await import("./shipment-lookups");
+    const result = await isLrNoTaken("LR-001", "current-id");
+
+    expect(neqChain).toHaveBeenCalledWith("id", "current-id");
+    expect(result).toBe(false);
+  });
+});

@@ -44,11 +44,12 @@ const ENTRIES_SUB_TABS = {
 
 export function EntriesPageClient({
   initialShipments,
-  lookups,
+  lookups: initialLookups,
   lastEnteredBy,
   currentUserRole,
 }: EntriesPageClientProps) {
   const router = useRouter();
+  const [lookups, setLookups] = useState(initialLookups);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingShipment, setEditingShipment] = useState<(ShipmentFormInput & { id: string }) | null>(
     null,
@@ -96,7 +97,12 @@ export function EntriesPageClient({
   );
 
   const activeShipments = useMemo(
-    () => initialShipments.map((shipment) => ({ id: shipment.id, shipment_no: shipment.shipment_no })),
+    () =>
+      initialShipments.map((shipment) => ({
+        id: shipment.id,
+        shipment_no: shipment.shipment_no,
+        lr_no: shipment.lr_no,
+      })),
     [initialShipments],
   );
 
@@ -121,6 +127,14 @@ export function EntriesPageClient({
     const shipment = initialShipments.find((row) => row.id === id) ?? null;
     setEditingShipment(shipment ? { ...toShipmentFormInput(shipment), id: shipment.id } : null);
     setDialogOpen(true);
+  }
+
+  function addProductToLookups(product: string) {
+    setLookups((current) => ({ ...current, products: [...current.products, product] }));
+  }
+
+  function addLoadingPartyNameToLookups(name: string) {
+    setLookups((current) => ({ ...current, loadingPartyNames: [...current.loadingPartyNames, name] }));
   }
 
   async function handleDelete(id: string) {
@@ -196,6 +210,8 @@ export function EntriesPageClient({
         fetchRtkm={fetchRtkmForRoute}
         activeShipments={activeShipments}
         onSaved={() => router.refresh()}
+        onProductAdded={addProductToLookups}
+        onLoadingPartyNameAdded={addLoadingPartyNameToLookups}
       />
 
       <ExportColumnsDialog

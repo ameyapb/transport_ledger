@@ -19,14 +19,23 @@ type DashboardPageClientProps = {
 
 export function DashboardPageClient({
   recentShipments,
-  lookups,
+  lookups: initialLookups,
   lastEnteredBy,
   currentUserRole,
 }: DashboardPageClientProps) {
   const router = useRouter();
+  const [lookups, setLookups] = useState(initialLookups);
   const [newEntryDialogOpen, setNewEntryDialogOpen] = useState(false);
 
   const canCreateEntry = currentUserRole === USER_ROLE_ADMIN || currentUserRole === USER_ROLE_USER;
+
+  function addProductToLookups(product: string) {
+    setLookups((current) => ({ ...current, products: [...current.products, product] }));
+  }
+
+  function addLoadingPartyNameToLookups(name: string) {
+    setLookups((current) => ({ ...current, loadingPartyNames: [...current.loadingPartyNames, name] }));
+  }
 
   if (recentShipments.length === 0) {
     return (
@@ -40,6 +49,8 @@ export function DashboardPageClient({
           defaults={buildDefaultEntryFormValues(new Date().toISOString().slice(0, 10), lastEnteredBy)}
           fetchRtkm={fetchRtkmForRoute}
           onSaved={() => router.refresh()}
+          onProductAdded={addProductToLookups}
+          onLoadingPartyNameAdded={addLoadingPartyNameToLookups}
         />
       </>
     );
@@ -51,6 +62,8 @@ export function DashboardPageClient({
       lookups={lookups}
       lastEnteredBy={lastEnteredBy}
       currentUserRole={currentUserRole}
+      onProductAdded={addProductToLookups}
+      onLoadingPartyNameAdded={addLoadingPartyNameToLookups}
     />
   );
 }

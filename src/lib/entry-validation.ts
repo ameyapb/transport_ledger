@@ -28,6 +28,18 @@ export function isDuplicateShipmentNo(
   );
 }
 
+export function isDuplicateLrNo(
+  lrNo: string,
+  activeShipments: { id: string; lr_no: string }[],
+  excludeId?: string,
+): boolean {
+  const normalized = lrNo.trim().toUpperCase();
+  if (normalized.length === 0) return false;
+  return activeShipments.some(
+    (shipment) => shipment.id !== excludeId && shipment.lr_no.trim().toUpperCase() === normalized,
+  );
+}
+
 export function isLicenseMissing(licenseNo: string): boolean {
   return licenseNo.trim().length === 0;
 }

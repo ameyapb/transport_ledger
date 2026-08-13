@@ -5,7 +5,9 @@ import userEvent from "@testing-library/user-event";
 import { EntryFormDialog } from "./entry-form-dialog";
 import { buildDefaultEntryFormValues } from "@/lib/constants/entry-form-defaults";
 import { Toaster } from "@/components/ui/sonner";
+import { OTHER_OPTION_LABEL } from "@/lib/constants/entry-form";
 import {
+  SAVE_SHIPMENT_ERROR_DUPLICATE_LR_NO,
   SAVE_SHIPMENT_ERROR_DUPLICATE_SHIPMENT_NO,
   SAVE_SHIPMENT_ERROR_MIN_IDENTIFICATION,
 } from "@/lib/constants/shipment";
@@ -19,6 +21,11 @@ vi.mock("@/lib/actions/save-shipment", async () => {
 const mockFetchRtkm = vi.fn().mockResolvedValue(null);
 vi.mock("@/lib/actions/fetch-rtkm-for-route", () => ({
   fetchRtkmForRoute: (...args: unknown[]) => mockFetchRtkm(...args),
+}));
+
+const mockSaveCustomConfigValue = vi.fn();
+vi.mock("@/lib/actions/save-custom-config-value", () => ({
+  saveCustomConfigValue: (...args: unknown[]) => mockSaveCustomConfigValue(...args),
 }));
 
 const baseLookups = {
@@ -40,6 +47,7 @@ const baseLookups = {
 describe("EntryFormDialog - save chain", () => {
   beforeEach(() => {
     mockCreateShipment.mockReset();
+    mockSaveCustomConfigValue.mockReset();
   });
 
   it("blocks save with a toast and does not call createShipment when minimum identification fails", async () => {
@@ -75,7 +83,7 @@ describe("EntryFormDialog - save chain", () => {
           lookups={baseLookups}
           onSaved={vi.fn()}
           defaults={buildDefaultEntryFormValues("2026-08-10", null)}
-          activeShipments={[{ id: "existing-1", shipment_no: "SHP-1" }]}
+          activeShipments={[{ id: "existing-1", shipment_no: "SHP-1", lr_no: "LR-1" }]}
         />
         <Toaster />
       </>,
@@ -89,6 +97,33 @@ describe("EntryFormDialog - save chain", () => {
 
     expect(mockCreateShipment).not.toHaveBeenCalled();
     expect(await screen.findByText(SAVE_SHIPMENT_ERROR_DUPLICATE_SHIPMENT_NO)).toBeInTheDocument();
+  });
+
+  it("shows a live warning and blocks save when LR No. duplicates an active shipment", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <EntryFormDialog
+          open
+          onOpenChange={() => {}}
+          initialValues={null}
+          lookups={baseLookups}
+          onSaved={vi.fn()}
+          defaults={buildDefaultEntryFormValues("2026-08-10", null)}
+          activeShipments={[{ id: "existing-1", shipment_no: "SHP-1", lr_no: "LR-1" }]}
+        />
+        <Toaster />
+      </>,
+    );
+
+    await user.type(screen.getByLabelText("LR No."), "lr-1");
+
+    expect(await screen.findByText("This LR No. is already in use.")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /save/i }));
+
+    expect(mockCreateShipment).not.toHaveBeenCalled();
+    expect(await screen.findByText(SAVE_SHIPMENT_ERROR_DUPLICATE_LR_NO)).toBeInTheDocument();
   });
 
   it(
@@ -114,6 +149,69 @@ describe("EntryFormDialog - save chain", () => {
     },
     15000,
   );
+});
+
+describe("EntryFormDialog - custom product save", () => {
+  beforeEach(() => {
+    mockSaveCustomConfigValue.mockReset();
+  });
+
+  it("shows a success toast and adds the value to the dropdown via onProductAdded when saving a new product", async () => {
+    mockSaveCustomConfigValue.mockResolvedValue({ success: true });
+    const handleProductAdded = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <>
+        <EntryFormDialog
+          open
+          onOpenChange={() => {}}
+          initialValues={null}
+          lookups={baseLookups}
+          onSaved={vi.fn()}
+          defaults={buildDefaultEntryFormValues("2026-08-10", null)}
+          onProductAdded={handleProductAdded}
+        />
+        <Toaster />
+      </>,
+    );
+
+    await user.click(screen.getByLabelText("Product"));
+    await user.click(await screen.findByText(OTHER_OPTION_LABEL));
+    await user.type(screen.getByPlaceholderText(/new value/i), "Kerosene");
+    await user.click(screen.getAllByRole("button", { name: /save/i })[0]);
+
+    expect(mockSaveCustomConfigValue).toHaveBeenCalledWith("products", "Kerosene");
+    expect(await screen.findByText("Product added")).toBeInTheDocument();
+    expect(handleProductAdded).toHaveBeenCalledWith("Kerosene");
+  });
+
+  it("shows an error toast and does not call onProductAdded when the product save fails", async () => {
+    mockSaveCustomConfigValue.mockResolvedValue({ success: false, error: "This value already exists." });
+    const handleProductAdded = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <>
+        <EntryFormDialog
+          open
+          onOpenChange={() => {}}
+          initialValues={null}
+          lookups={baseLookups}
+          onSaved={vi.fn()}
+          defaults={buildDefaultEntryFormValues("2026-08-10", null)}
+          onProductAdded={handleProductAdded}
+        />
+        <Toaster />
+      </>,
+    );
+
+    await user.click(screen.getByLabelText("Product"));
+    await user.click(await screen.findByText(OTHER_OPTION_LABEL));
+    await user.type(screen.getByPlaceholderText(/new value/i), "Diesel");
+    await user.click(screen.getAllByRole("button", { name: /save/i })[0]);
+
+    expect(await screen.findByText("This value already exists.")).toBeInTheDocument();
+    expect(handleProductAdded).not.toHaveBeenCalled();
+  });
 });
 
 describe("EntryFormDialog - reopening for a different entry", () => {
@@ -243,6 +341,6 @@ describe("EntryFormDialog - section rail and status pills", () => {
       />,
     );
 
-    expect(screen.getAllByText("₹17,400").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("₹17,400.00").length).toBeGreaterThan(0);
   });
 });

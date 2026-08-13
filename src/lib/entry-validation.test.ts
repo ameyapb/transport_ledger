@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   checkMinimumIdentification,
+  isDuplicateLrNo,
   isDuplicateShipmentNo,
   isLicenseMissing,
   isNewDriver,
@@ -61,6 +62,29 @@ describe("isDuplicateShipmentNo", () => {
 
   it("excludes the record's own id, so editing a shipment without changing its number isn't flagged", () => {
     expect(isDuplicateShipmentNo("SHP-1", activeShipments, "1")).toBe(false);
+  });
+});
+
+describe("isDuplicateLrNo", () => {
+  const activeShipments = [
+    { id: "1", lr_no: "LR-1" },
+    { id: "2", lr_no: "LR-2" },
+  ];
+
+  it("is true (case-insensitive, trimmed) when another active shipment already has this LR No.", () => {
+    expect(isDuplicateLrNo(" lr-1 ", activeShipments)).toBe(true);
+  });
+
+  it("is false when no active shipment has this LR No.", () => {
+    expect(isDuplicateLrNo("LR-3", activeShipments)).toBe(false);
+  });
+
+  it("is false for a blank LR No.", () => {
+    expect(isDuplicateLrNo("   ", activeShipments)).toBe(false);
+  });
+
+  it("excludes the record's own id, so editing a shipment without changing its LR No. isn't flagged", () => {
+    expect(isDuplicateLrNo("LR-1", activeShipments, "1")).toBe(false);
   });
 });
 

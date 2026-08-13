@@ -30,7 +30,7 @@ describe("EntryFormGroupRouteProduct", () => {
   });
 
   it("calls onCustomPartySaved with the typed name when Save is clicked", async () => {
-    const handleSaved = vi.fn();
+    const handleSaved = vi.fn().mockResolvedValue(true);
     const user = userEvent.setup();
     render(
       <EntryFormGroupRouteProduct
@@ -73,7 +73,7 @@ describe("EntryFormGroupRouteProduct", () => {
   });
 
   it("calls onCustomProductSaved with the typed name when Save is clicked", async () => {
-    const handleSaved = vi.fn();
+    const handleSaved = vi.fn().mockResolvedValue(true);
     const user = userEvent.setup();
     render(
       <EntryFormGroupRouteProduct

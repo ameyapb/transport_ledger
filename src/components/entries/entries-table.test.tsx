@@ -9,10 +9,21 @@ const shipment = {
   date_of_loading: "2026-08-10",
   loaded_from: "IOCL Trombay",
   loaded_to: "Pune",
+  vehicle_qnt: 12000,
+  vehicle_qnt_unit: "KL",
   bill_amount: 1000,
   payment_status: "Payment Pending",
   toll_status: "Payment Pending",
 };
+
+describe("EntriesTable Vehicle Qty column", () => {
+  it("shows the quantity together with its unit", () => {
+    render(<EntriesTable shipments={[shipment]} onRowClick={vi.fn()} onDelete={vi.fn()} canEdit canDelete />);
+
+    expect(screen.getByText("Vehicle Qty")).toBeInTheDocument();
+    expect(screen.getByText("12000 KL")).toBeInTheDocument();
+  });
+});
 
 describe("EntriesTable role gating", () => {
   it("renders Edit and Delete actions when canEdit and canDelete are both true", () => {

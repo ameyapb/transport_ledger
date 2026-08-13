@@ -21,6 +21,7 @@ import { ENTRY_FORM_SECTIONS, getSectionCompletionState } from "@/lib/entry-form
 import { bucketBillingStatus, BILLING_STATUS_BADGE_VARIANT } from "@/lib/constants/status";
 import {
   checkMinimumIdentification,
+  isDuplicateLrNo,
   isDuplicateShipmentNo,
   isLicenseMissing,
   isNewDriver,
@@ -29,6 +30,7 @@ import {
 import {
   LOADING_PARTY_NAMES_TABLE,
   PRODUCTS_TABLE,
+  SAVE_SHIPMENT_ERROR_DUPLICATE_LR_NO,
   SAVE_SHIPMENT_ERROR_DUPLICATE_SHIPMENT_NO,
   SAVE_SHIPMENT_ERROR_MIN_IDENTIFICATION,
 } from "@/lib/constants/shipment";
@@ -56,8 +58,10 @@ type EntryFormDialogProps = {
   lookups: EntryFormLookups;
   defaults: ShipmentFormInput;
   onSaved: (id: string) => void;
+  onProductAdded?: (product: string) => void;
+  onLoadingPartyNameAdded?: (name: string) => void;
   fetchRtkm?: (loadedFrom: string, loadedTo: string) => Promise<number | null>;
-  activeShipments?: { id: string; shipment_no: string }[];
+  activeShipments?: { id: string; shipment_no: string; lr_no: string }[];
 };
 
 export function EntryFormDialog({
@@ -67,6 +71,8 @@ export function EntryFormDialog({
   lookups,
   defaults,
   onSaved,
+  onProductAdded,
+  onLoadingPartyNameAdded,
   fetchRtkm = async () => null,
   activeShipments = [],
 }: EntryFormDialogProps) {
@@ -92,6 +98,7 @@ export function EntryFormDialog({
     activeShipments,
     initialValues?.id,
   );
+  const isDuplicateLrNoNow = isDuplicateLrNo(values.lr_no, activeShipments, initialValues?.id);
 
   const vehicleAndDriverKnown =
     !isNewVehicle(values.vehicle_no, lookups.knownVehicles) && !isNewDriver(values.driver_name, lookups.knownDrivers);
@@ -129,6 +136,28 @@ export function EntryFormDialog({
       setCurrentSectionIndex(0);
     };
   }, [open]);
+
+  async function handleCustomProductSaved(product: string): Promise<boolean> {
+    const result = await saveCustomConfigValue(PRODUCTS_TABLE, product);
+    if (!result.success) {
+      toast.error(result.error);
+      return false;
+    }
+    toast.success("Product added");
+    onProductAdded?.(product);
+    return true;
+  }
+
+  async function handleCustomPartySaved(name: string): Promise<boolean> {
+    const result = await saveCustomConfigValue(LOADING_PARTY_NAMES_TABLE, name, { isCustom: true });
+    if (!result.success) {
+      toast.error(result.error);
+      return false;
+    }
+    toast.success("Loading party added");
+    onLoadingPartyNameAdded?.(name);
+    return true;
+  }
 
   async function persist() {
     setSaving(true);
@@ -171,6 +200,11 @@ export function EntryFormDialog({
 
     if (isDuplicateShipmentNoNow) {
       toast.error(SAVE_SHIPMENT_ERROR_DUPLICATE_SHIPMENT_NO);
+      return;
+    }
+
+    if (isDuplicateLrNoNow) {
+      toast.error(SAVE_SHIPMENT_ERROR_DUPLICATE_LR_NO);
       return;
     }
 
@@ -288,6 +322,7 @@ export function EntryFormDialog({
                   isNewVehicle={isNewVehicle(values.vehicle_no, lookups.knownVehicles)}
                   isNewDriver={isNewDriver(values.driver_name, lookups.knownDrivers)}
                   isDuplicateShipmentNo={isDuplicateShipmentNoNow}
+                  isDuplicateLrNo={isDuplicateLrNoNow}
                 />
               </div>
               <div ref={(node) => { sectionRefs.current[1] = node; }}>
@@ -302,10 +337,8 @@ export function EntryFormDialog({
                   }}
                   products={lookups.products}
                   loadingPartyNames={lookups.loadingPartyNames}
-                  onCustomProductSaved={(product) => void saveCustomConfigValue(PRODUCTS_TABLE, product)}
-                  onCustomPartySaved={(name) =>
-                    void saveCustomConfigValue(LOADING_PARTY_NAMES_TABLE, name, { isCustom: true })
-                  }
+                  onCustomProductSaved={handleCustomProductSaved}
+                  onCustomPartySaved={handleCustomPartySaved}
                 />
               </div>
               <div ref={(node) => { sectionRefs.current[2] = node; }}>
@@ -378,6 +411,14 @@ export function EntryFormDialog({
                       <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-primary" />
                     )}
                     {isDuplicateShipmentNoNow ? "Shipment No. is already in use" : "Shipment No. is unique"}
+                  </div>
+                  <div className="flex items-start gap-2 text-xs text-muted-foreground">
+                    {isDuplicateLrNoNow ? (
+                      <Info className="mt-0.5 size-3.5 shrink-0 text-destructive" />
+                    ) : (
+                      <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-primary" />
+                    )}
+                    {isDuplicateLrNoNow ? "LR No. is already in use" : "LR No. is unique"}
                   </div>
                   <div className="flex items-start gap-2 text-xs text-muted-foreground">
                     {isLicenseMissing(values.license_no) ? (

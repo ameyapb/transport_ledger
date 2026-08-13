@@ -55,6 +55,15 @@ describe("buildExportRows", () => {
     const rows = buildExportRows([buildShipment()], ["vehicle_no", "bill_amount"], {});
     expect(Object.keys(rows[0])).toEqual(["vehicle_no", "bill_amount"]);
   });
+
+  it("exports Vehicle Qty together with its unit", () => {
+    const rows = buildExportRows(
+      [buildShipment({ vehicle_qnt: 12000, vehicle_qnt_unit: "KL" })],
+      ["vehicle_qnt"],
+      {},
+    );
+    expect(rows[0].vehicle_qnt).toBe("12000 KL");
+  });
 });
 
 describe("filterShipmentsForExport", () => {

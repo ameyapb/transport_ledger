@@ -1,9 +1,11 @@
 "use server";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isConfigValueTaken } from "@/lib/supabase/queries/config-lists";
 import type { ConfigListTable } from "@/lib/constants/shipment";
 
 const SAVE_CUSTOM_CONFIG_VALUE_ERROR_BLANK = "Value cannot be blank.";
+const SAVE_CUSTOM_CONFIG_VALUE_ERROR_DUPLICATE = "This value already exists.";
 const SAVE_CUSTOM_CONFIG_VALUE_ERROR_WRITE_FAILED = "Could not save the new value. Please try again.";
 
 type SaveCustomConfigValueOptions = {
@@ -19,6 +21,10 @@ export async function saveCustomConfigValue(
 
   if (trimmed.length === 0) {
     return { success: false, error: SAVE_CUSTOM_CONFIG_VALUE_ERROR_BLANK };
+  }
+
+  if (await isConfigValueTaken(table, trimmed)) {
+    return { success: false, error: SAVE_CUSTOM_CONFIG_VALUE_ERROR_DUPLICATE };
   }
 
   const supabase = await createSupabaseServerClient();

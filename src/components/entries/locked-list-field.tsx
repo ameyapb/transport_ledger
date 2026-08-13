@@ -14,7 +14,7 @@ type LockedListFieldProps = {
   options: string[];
   placeholder: string;
   onValueSelected: (value: string) => void;
-  onCustomValueSaved: (value: string) => void;
+  onCustomValueSaved: (value: string) => Promise<boolean>;
 };
 
 export function LockedListField({
@@ -28,6 +28,7 @@ export function LockedListField({
 }: LockedListFieldProps) {
   const [showOtherInput, setShowOtherInput] = useState(false);
   const [otherValue, setOtherValue] = useState("");
+  const [saving, setSaving] = useState(false);
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -65,10 +66,14 @@ export function LockedListField({
           />
           <Button
             type="button"
-            onClick={() => {
+            disabled={saving}
+            onClick={async () => {
               const trimmed = otherValue.trim();
               if (!trimmed) return;
-              onCustomValueSaved(trimmed);
+              setSaving(true);
+              const success = await onCustomValueSaved(trimmed);
+              setSaving(false);
+              if (!success) return;
               onValueSelected(trimmed);
               setShowOtherInput(false);
               setOtherValue("");

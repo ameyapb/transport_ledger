@@ -27,7 +27,13 @@ export function buildExportRows(
   return filtered.map((shipment, index) => {
     const row = {} as ExportRow;
     for (const column of selectedColumns) {
-      row[column.key] = column.field === "sr_no" ? index + 1 : (shipment[column.field] as string | number);
+      if (column.field === "sr_no") {
+        row[column.key] = index + 1;
+      } else if (column.field === "vehicle_qnt") {
+        row[column.key] = `${shipment.vehicle_qnt} ${shipment.vehicle_qnt_unit}`.trim();
+      } else {
+        row[column.key] = shipment[column.field] as string | number;
+      }
     }
     return row;
   });

@@ -17,6 +17,8 @@ type DashboardRecentEntriesProps = {
   lookups: EntryFormLookups;
   lastEnteredBy: string | null;
   currentUserRole: UserRole | null;
+  onProductAdded?: (product: string) => void;
+  onLoadingPartyNameAdded?: (name: string) => void;
 };
 
 export function DashboardRecentEntries({
@@ -24,6 +26,8 @@ export function DashboardRecentEntries({
   lookups,
   lastEnteredBy,
   currentUserRole,
+  onProductAdded,
+  onLoadingPartyNameAdded,
 }: DashboardRecentEntriesProps) {
   const router = useRouter();
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -33,7 +37,11 @@ export function DashboardRecentEntries({
 
   const canEditEntries = currentUserRole === USER_ROLE_ADMIN || currentUserRole === USER_ROLE_USER;
 
-  const activeShipments = shipments.map((shipment) => ({ id: shipment.id, shipment_no: shipment.shipment_no }));
+  const activeShipments = shipments.map((shipment) => ({
+    id: shipment.id,
+    shipment_no: shipment.shipment_no,
+    lr_no: shipment.lr_no,
+  }));
 
   function openEditEntry(id: string) {
     if (!canEditEntries) return;
@@ -61,6 +69,8 @@ export function DashboardRecentEntries({
         fetchRtkm={fetchRtkmForRoute}
         activeShipments={activeShipments}
         onSaved={() => router.refresh()}
+        onProductAdded={onProductAdded}
+        onLoadingPartyNameAdded={onLoadingPartyNameAdded}
       />
     </>
   );

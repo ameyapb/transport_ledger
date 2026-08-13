@@ -15,8 +15,8 @@ describe("EntryFormGroupBilling", () => {
     );
 
     expect(screen.queryByLabelText(/bill amount/i)).not.toBeInTheDocument();
-    expect(screen.getByText("₹1,235")).toBeInTheDocument();
-    expect(screen.getByText("₹79")).toBeInTheDocument();
+    expect(screen.getByText("₹1,234.56")).toBeInTheDocument();
+    expect(screen.getByText("₹78.90")).toBeInTheDocument();
   });
 
   it("Rate, Short Qty, and Shortage Rate remain editable inputs", () => {

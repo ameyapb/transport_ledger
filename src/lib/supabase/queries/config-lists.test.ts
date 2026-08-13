@@ -1,8 +1,10 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 
 const mockOrder = vi.fn();
-const mockIs = vi.fn(() => ({ order: mockOrder }));
-const mockSelect = vi.fn(() => ({ is: mockIs }));
+const mockMaybeSingle = vi.fn();
+const mockIs = vi.fn(() => ({ order: mockOrder, maybeSingle: mockMaybeSingle }));
+const mockIlike = vi.fn(() => ({ is: mockIs }));
+const mockSelect = vi.fn(() => ({ is: mockIs, ilike: mockIlike }));
 const mockFrom = vi.fn(() => ({ select: mockSelect }));
 
 vi.mock("@/lib/supabase/server", () => ({
@@ -77,5 +79,45 @@ describe("getConfigListWithIds", () => {
     const result = await getConfigListWithIds("products");
 
     expect(result).toEqual([]);
+  });
+});
+
+describe("isConfigValueTaken", () => {
+  beforeEach(() => {
+    mockFrom.mockClear();
+    mockSelect.mockClear();
+    mockIlike.mockClear();
+    mockIs.mockClear();
+    mockMaybeSingle.mockReset();
+  });
+
+  it("returns true when an active row with the same case-insensitive value exists", async () => {
+    mockMaybeSingle.mockResolvedValue({ data: { id: "existing-id" }, error: null });
+    const { isConfigValueTaken } = await import("./config-lists");
+
+    const result = await isConfigValueTaken("products", "mto");
+
+    expect(mockFrom).toHaveBeenCalledWith("products");
+    expect(mockIlike).toHaveBeenCalledWith("value", "mto");
+    expect(mockIs).toHaveBeenCalledWith("deleted_at", null);
+    expect(result).toBe(true);
+  });
+
+  it("returns false when no active row matches", async () => {
+    mockMaybeSingle.mockResolvedValue({ data: null, error: null });
+    const { isConfigValueTaken } = await import("./config-lists");
+
+    const result = await isConfigValueTaken("products", "Kerosene");
+
+    expect(result).toBe(false);
+  });
+
+  it("returns false on query error", async () => {
+    mockMaybeSingle.mockResolvedValue({ data: null, error: new Error("boom") });
+    const { isConfigValueTaken } = await import("./config-lists");
+
+    const result = await isConfigValueTaken("products", "Kerosene");
+
+    expect(result).toBe(false);
   });
 });
