@@ -12,7 +12,7 @@ vi.mock("@/app/login/sign-out-action", () => ({
 
 describe("Sidebar", () => {
   it("renders every nav item from NAV_ITEMS", () => {
-    render(<Sidebar />);
+    render(<Sidebar currentUserRole="admin" />);
 
     expect(screen.getByRole("link", { name: /dashboard/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /entries/i })).toBeInTheDocument();
@@ -22,20 +22,32 @@ describe("Sidebar", () => {
   });
 
   it("marks the nav item matching the current pathname as active", () => {
-    render(<Sidebar />);
+    render(<Sidebar currentUserRole="admin" />);
 
     expect(screen.getByRole("link", { name: /entries/i })).toHaveAttribute("data-active", "true");
     expect(screen.getByRole("link", { name: /dashboard/i })).toHaveAttribute("data-active", "false");
   });
 
-  it("renders a Settings link at the bottom pointing to /settings", () => {
-    render(<Sidebar />);
+  it("renders a Settings link at the bottom pointing to /settings for an admin", () => {
+    render(<Sidebar currentUserRole="admin" />);
 
     expect(screen.getByRole("link", { name: /settings/i })).toHaveAttribute("href", "/settings");
   });
 
+  it("hides the Settings link for a non-admin role", () => {
+    render(<Sidebar currentUserRole="user" />);
+
+    expect(screen.queryByRole("link", { name: /settings/i })).not.toBeInTheDocument();
+  });
+
+  it("hides the Settings link when there is no current user role", () => {
+    render(<Sidebar currentUserRole={null} />);
+
+    expect(screen.queryByRole("link", { name: /settings/i })).not.toBeInTheDocument();
+  });
+
   it("renders a Log out control", () => {
-    render(<Sidebar />);
+    render(<Sidebar currentUserRole="admin" />);
 
     expect(screen.getByRole("button", { name: /log out/i })).toBeInTheDocument();
   });

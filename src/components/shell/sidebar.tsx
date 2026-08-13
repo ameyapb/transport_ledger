@@ -14,6 +14,7 @@ import {
 import { NAV_ITEMS, SETTINGS_NAV_ITEM } from "@/lib/constants/nav";
 import { cn } from "@/lib/utils";
 import { signOut } from "@/app/login/sign-out-action";
+import { USER_ROLE_ADMIN, type CurrentProfile } from "@/lib/constants/auth";
 
 const NAV_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   "/dashboard": LayoutDashboard,
@@ -23,8 +24,13 @@ const NAV_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   "/documents": FileText,
 };
 
-export function Sidebar() {
+type SidebarProps = {
+  currentUserRole: CurrentProfile["role"] | null;
+};
+
+export function Sidebar({ currentUserRole }: SidebarProps) {
   const pathname = usePathname();
+  const canManageSettings = currentUserRole === USER_ROLE_ADMIN;
 
   return (
     <aside className="sticky top-0 flex h-screen w-54 shrink-0 flex-col border-r border-border bg-background max-[900px]:w-16 max-[720px]:h-auto max-[720px]:w-full max-[720px]:flex-row max-[720px]:items-center">
@@ -57,13 +63,15 @@ export function Sidebar() {
       </nav>
 
       <div className="border-t border-border p-3 max-[720px]:border-t-0 max-[720px]:border-l">
-        <Link
-          href={SETTINGS_NAV_ITEM.href}
-          className="flex items-center gap-2.5 px-2.5 py-2 text-[13.5px] font-medium text-muted-foreground hover:text-primary max-[900px]:justify-center"
-        >
-          <SettingsIcon className="size-4 shrink-0" />
-          <span className="max-[900px]:hidden">{SETTINGS_NAV_ITEM.label}</span>
-        </Link>
+        {canManageSettings && (
+          <Link
+            href={SETTINGS_NAV_ITEM.href}
+            className="flex items-center gap-2.5 px-2.5 py-2 text-[13.5px] font-medium text-muted-foreground hover:text-primary max-[900px]:justify-center"
+          >
+            <SettingsIcon className="size-4 shrink-0" />
+            <span className="max-[900px]:hidden">{SETTINGS_NAV_ITEM.label}</span>
+          </Link>
+        )}
         <form action={signOut}>
           <button
             type="submit"
