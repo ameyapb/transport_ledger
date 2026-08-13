@@ -11,6 +11,7 @@ describe("SettingsPageClient", () => {
         tollEligibleTenders={[]}
         products={[]}
         loadingPartyNames={[]}
+        canManage
       />,
     );
 
@@ -25,6 +26,7 @@ describe("SettingsPageClient", () => {
         tollEligibleTenders={[]}
         products={[{ id: "1", value: "Diesel" }]}
         loadingPartyNames={[]}
+        canManage
       />,
     );
 

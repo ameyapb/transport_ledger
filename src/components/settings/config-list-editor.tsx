@@ -10,15 +10,14 @@ import { addConfigValue, deleteConfigValue } from "@/lib/actions/config-list";
 import type { ConfigListRow } from "@/lib/supabase/queries/config-lists";
 import type { ConfigListTable } from "@/lib/constants/shipment";
 
-const CONFIG_LIST_DELETE_PIN_PROMPT = "Enter delete PIN";
-
 type ConfigListEditorProps = {
   label: string;
   table: ConfigListTable;
   initialValues: ConfigListRow[];
+  canManage: boolean;
 };
 
-export function ConfigListEditor({ label, table, initialValues }: ConfigListEditorProps) {
+export function ConfigListEditor({ label, table, initialValues, canManage }: ConfigListEditorProps) {
   const [values, setValues] = useState(initialValues);
   const [newValue, setNewValue] = useState("");
   const [search, setSearch] = useState("");
@@ -34,10 +33,7 @@ export function ConfigListEditor({ label, table, initialValues }: ConfigListEdit
     const trimmed = newValue.trim();
     if (!trimmed) return;
 
-    const pin = window.prompt(CONFIG_LIST_DELETE_PIN_PROMPT);
-    if (pin === null) return;
-
-    const result = await addConfigValue(table, trimmed, pin);
+    const result = await addConfigValue(table, trimmed);
     if (!result.success) {
       toast.error(result.error);
       return;
@@ -50,10 +46,7 @@ export function ConfigListEditor({ label, table, initialValues }: ConfigListEdit
   }
 
   async function handleDelete(id: string) {
-    const pin = window.prompt(CONFIG_LIST_DELETE_PIN_PROMPT);
-    if (pin === null) return;
-
-    const result = await deleteConfigValue(table, id, pin);
+    const result = await deleteConfigValue(table, id);
     if (!result.success) {
       toast.error(result.error);
       return;
@@ -79,28 +72,30 @@ export function ConfigListEditor({ label, table, initialValues }: ConfigListEdit
           </div>
         )}
 
-        <Popover open={addPopoverOpen} onOpenChange={setAddPopoverOpen}>
-          <PopoverTrigger asChild>
-            <Button type="button" variant={values.length > 0 ? "outline" : "default"} className="shrink-0 gap-1.5">
-              <Plus className="size-3.5" />
-              Add value
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent align="end" className="w-72">
-            <Input
-              autoFocus
-              placeholder={`New ${label.toLowerCase()} value`}
-              value={newValue}
-              onChange={(event) => setNewValue(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") handleAdd();
-              }}
-            />
-            <Button type="button" onClick={handleAdd}>
-              Add
-            </Button>
-          </PopoverContent>
-        </Popover>
+        {canManage && (
+          <Popover open={addPopoverOpen} onOpenChange={setAddPopoverOpen}>
+            <PopoverTrigger asChild>
+              <Button type="button" variant={values.length > 0 ? "outline" : "default"} className="shrink-0 gap-1.5">
+                <Plus className="size-3.5" />
+                Add value
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent align="end" className="w-72">
+              <Input
+                autoFocus
+                placeholder={`New ${label.toLowerCase()} value`}
+                value={newValue}
+                onChange={(event) => setNewValue(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") handleAdd();
+                }}
+              />
+              <Button type="button" onClick={handleAdd}>
+                Add
+              </Button>
+            </PopoverContent>
+          </Popover>
+        )}
       </div>
 
       {values.length === 0 ? (
@@ -117,14 +112,16 @@ export function ConfigListEditor({ label, table, initialValues }: ConfigListEdit
                   className="flex items-center gap-2 border border-border bg-muted py-1.5 pr-1.5 pl-3 text-[12.5px]"
                 >
                   <span>{row.value}</span>
-                  <button
-                    type="button"
-                    aria-label={`Delete ${row.value}`}
-                    onClick={() => handleDelete(row.id)}
-                    className="flex size-4.5 items-center justify-center text-muted-foreground hover:text-destructive"
-                  >
-                    <X className="size-3" />
-                  </button>
+                  {canManage && (
+                    <button
+                      type="button"
+                      aria-label={`Delete ${row.value}`}
+                      onClick={() => handleDelete(row.id)}
+                      className="flex size-4.5 items-center justify-center text-muted-foreground hover:text-destructive"
+                    >
+                      <X className="size-3" />
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>

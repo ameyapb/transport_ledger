@@ -20,6 +20,7 @@ type SettingsPageClientProps = {
   tollEligibleTenders: ConfigListRow[];
   products: ConfigListRow[];
   loadingPartyNames: ConfigListRow[];
+  canManage: boolean;
 };
 
 type SettingsVocabulary = {
@@ -35,6 +36,7 @@ export function SettingsPageClient({
   tollEligibleTenders,
   products,
   loadingPartyNames,
+  canManage,
 }: SettingsPageClientProps) {
   const vocabularies: SettingsVocabulary[] = [
     {
@@ -109,7 +111,12 @@ export function SettingsPageClient({
             <div className="p-4">
               <p className="mb-4.5 text-[12.5px] leading-relaxed text-muted-foreground">{vocabulary.description}</p>
 
-              <ConfigListEditor label={vocabulary.label} table={vocabulary.table} initialValues={vocabulary.values} />
+              <ConfigListEditor
+                label={vocabulary.label}
+                table={vocabulary.table}
+                initialValues={vocabulary.values}
+                canManage={canManage}
+              />
             </div>
           </PanelSectionCard>
         </TabsContent>

@@ -34,53 +34,39 @@ describe("ConfigListEditor", () => {
   });
 
   it("renders the existing values", () => {
-    render(<ConfigListEditor label="Product" table="products" initialValues={initialValues} />);
+    render(<ConfigListEditor label="Product" table="products" initialValues={initialValues} canManage />);
 
     expect(screen.getByText("Diesel")).toBeInTheDocument();
     expect(screen.getByText("Petrol")).toBeInTheDocument();
   });
 
-  it("prompts for a PIN and adds a value on confirm", async () => {
-    vi.spyOn(window, "prompt").mockReturnValue("1234");
+  it("adds a value without prompting for a PIN", async () => {
     mockAddConfigValue.mockResolvedValue({ success: true });
     const user = userEvent.setup();
-    render(<ConfigListEditor label="Product" table="products" initialValues={initialValues} />);
+    render(<ConfigListEditor label="Product" table="products" initialValues={initialValues} canManage />);
 
     await user.click(screen.getByRole("button", { name: /add value/i }));
     await user.type(screen.getByPlaceholderText(/new product value/i), "Kerosene");
     await user.click(screen.getByRole("button", { name: /^add$/i }));
 
-    expect(mockAddConfigValue).toHaveBeenCalledWith("products", "Kerosene", "1234");
+    expect(mockAddConfigValue).toHaveBeenCalledWith("products", "Kerosene");
   });
 
-  it("does not add a value when the PIN prompt is cancelled", async () => {
-    vi.spyOn(window, "prompt").mockReturnValue(null);
-    const user = userEvent.setup();
-    render(<ConfigListEditor label="Product" table="products" initialValues={initialValues} />);
-
-    await user.click(screen.getByRole("button", { name: /add value/i }));
-    await user.type(screen.getByPlaceholderText(/new product value/i), "Kerosene");
-    await user.click(screen.getByRole("button", { name: /^add$/i }));
-
-    expect(mockAddConfigValue).not.toHaveBeenCalled();
-  });
-
-  it("prompts for a PIN and removes the row from the list on a successful delete", async () => {
-    vi.spyOn(window, "prompt").mockReturnValue("1234");
+  it("removes the row from the list on a successful delete, without prompting for a PIN", async () => {
     mockDeleteConfigValue.mockResolvedValue({ success: true });
     const user = userEvent.setup();
-    render(<ConfigListEditor label="Product" table="products" initialValues={initialValues} />);
+    render(<ConfigListEditor label="Product" table="products" initialValues={initialValues} canManage />);
 
     await user.click(screen.getAllByRole("button", { name: /delete/i })[0]);
 
-    expect(mockDeleteConfigValue).toHaveBeenCalledWith("products", "1", "1234");
+    expect(mockDeleteConfigValue).toHaveBeenCalledWith("products", "1");
     expect(await screen.findByText("Petrol")).toBeInTheDocument();
     expect(screen.queryByText("Diesel")).not.toBeInTheDocument();
   });
 
   it("filters the visible values as the user types in the search box", async () => {
     const user = userEvent.setup();
-    render(<ConfigListEditor label="Product" table="products" initialValues={initialValues} />);
+    render(<ConfigListEditor label="Product" table="products" initialValues={initialValues} canManage />);
 
     await user.type(screen.getByPlaceholderText(/search product values/i), "die");
 
@@ -90,7 +76,7 @@ describe("ConfigListEditor", () => {
 
   it("shows a no-matches message when the search query matches nothing", async () => {
     const user = userEvent.setup();
-    render(<ConfigListEditor label="Product" table="products" initialValues={initialValues} />);
+    render(<ConfigListEditor label="Product" table="products" initialValues={initialValues} canManage />);
 
     await user.type(screen.getByPlaceholderText(/search product values/i), "kerosene");
 
@@ -100,8 +86,17 @@ describe("ConfigListEditor", () => {
   });
 
   it("does not show the search box when there are no values yet", () => {
-    render(<ConfigListEditor label="Product" table="products" initialValues={[]} />);
+    render(<ConfigListEditor label="Product" table="products" initialValues={[]} canManage />);
 
     expect(screen.queryByPlaceholderText(/search product values/i)).not.toBeInTheDocument();
+  });
+
+  it("hides the Add value control and per-row Delete buttons when canManage is false", () => {
+    render(
+      <ConfigListEditor label="Product" table="products" initialValues={initialValues} canManage={false} />,
+    );
+
+    expect(screen.queryByRole("button", { name: /add value/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /delete/i })).not.toBeInTheDocument();
   });
 });
