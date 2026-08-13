@@ -1,13 +1,16 @@
 "use server";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getCurrentProfile } from "@/lib/auth/get-current-profile";
+import { hasRole } from "@/lib/auth/has-role";
+import { USER_ROLE_ADMIN } from "@/lib/constants/auth";
 import {
   CONFIG_LIST_ADD_ACTION_LOG_LABEL,
   CONFIG_LIST_DELETE_ACTION_LOG_LABEL,
   CONFIG_LIST_ERROR_ADD_FAILED,
   CONFIG_LIST_ERROR_BLANK_VALUE,
   CONFIG_LIST_ERROR_DELETE_FAILED,
-  CONFIG_LIST_ERROR_INVALID_PIN,
+  NOT_AUTHORIZED_ERROR,
   type ConfigListTable,
 } from "@/lib/constants/shipment";
 
@@ -16,10 +19,10 @@ type ConfigListActionResult = { success: true } | { success: false; error: strin
 export async function addConfigValue(
   table: ConfigListTable,
   value: string,
-  pin: string,
 ): Promise<ConfigListActionResult> {
-  if (pin !== process.env.DELETE_PIN) {
-    return { success: false, error: CONFIG_LIST_ERROR_INVALID_PIN };
+  const profile = await getCurrentProfile();
+  if (!hasRole(profile, [USER_ROLE_ADMIN])) {
+    return { success: false, error: NOT_AUTHORIZED_ERROR };
   }
 
   const trimmed = value.trim();
@@ -38,6 +41,7 @@ export async function addConfigValue(
     JSON.stringify({
       table,
       value: trimmed,
+      actorId: profile.id,
       action: CONFIG_LIST_ADD_ACTION_LOG_LABEL,
       timestamp: new Date().toISOString(),
     }),
@@ -49,10 +53,10 @@ export async function addConfigValue(
 export async function deleteConfigValue(
   table: ConfigListTable,
   id: string,
-  pin: string,
 ): Promise<ConfigListActionResult> {
-  if (pin !== process.env.DELETE_PIN) {
-    return { success: false, error: CONFIG_LIST_ERROR_INVALID_PIN };
+  const profile = await getCurrentProfile();
+  if (!hasRole(profile, [USER_ROLE_ADMIN])) {
+    return { success: false, error: NOT_AUTHORIZED_ERROR };
   }
 
   const supabase = await createSupabaseServerClient();
@@ -68,6 +72,7 @@ export async function deleteConfigValue(
     JSON.stringify({
       table,
       id,
+      actorId: profile.id,
       action: CONFIG_LIST_DELETE_ACTION_LOG_LABEL,
       timestamp: deletedAt,
     }),
