@@ -189,6 +189,64 @@ body {
   }
 }
 
+@keyframes dot-matrix-type {
+  0%,
+  10% {
+    width: 0%;
+    border-right-color: transparent;
+  }
+  55% {
+    width: var(--dot-matrix-cell-width, 70%);
+    border-right-color: var(--primary);
+  }
+  85%,
+  100% {
+    width: var(--dot-matrix-cell-width, 70%);
+    border-right-color: transparent;
+  }
+}
+
+@keyframes dot-matrix-scan {
+  0% {
+    top: 0;
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  94% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+.dot-matrix-cell {
+  width: 0%;
+  border-right: 1.5px solid transparent;
+  animation: dot-matrix-type 2.4s ease-in-out infinite;
+}
+
+.dot-matrix-scan {
+  animation: dot-matrix-scan 2.4s linear infinite;
+  background: linear-gradient(90deg, transparent, var(--primary), transparent);
+  box-shadow: 0 0 8px var(--primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot-matrix-cell {
+    width: var(--dot-matrix-cell-width, 70%);
+    animation: none;
+    border-right-color: transparent;
+  }
+  .dot-matrix-scan {
+    animation: none;
+    opacity: 0;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
