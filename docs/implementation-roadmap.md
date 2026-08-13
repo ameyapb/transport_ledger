@@ -103,9 +103,10 @@
 
 **Goal:** At-a-glance KPIs + recent activity, built on real Phase 1 data.
 
-- 6 stat tiles (§3.1) computed live from Supabase.
-- Resolve the dead "Payment Pending" 7th computed value (§3.1 known bug) — default to dropping it as a rendered tile unless you decide otherwise when we get here.
-- Recent Entries table — 8 most recent by `dateOfLoading`, reusing the Phase 1 table component (not a separate implementation).
+**Status:** split into sub-plans, executed one at a time rather than as a single pass (same approach as Phases 1-2).
+
+- **Sub-plan 1 — Data layer + 6 stat tiles (with visual pass)** — server-side aggregation over active (non-trashed) shipments for the 6 §3.1 formulas (Total Shipments, Total Billed, Received, Balance Due, Total Shortage, Toll Pending), reusing the already-fixed `bucketBillingStatus` tone logic for Toll Pending rather than the POC's buggy "paid before partial" check. Drops the dead 7th "Payment Pending" computed value outright — not computed, not rendered (confirmed, resolves §3.1 known bug). Dashboard page wired to real Supabase data, replacing the stub. `computeDashboardStats` aggregation helper, `StatTile` presentational component, `DASHBOARD_STAT_TILES` label/order config, and a responsive tile grid, each with colocated tests. **Complete**, full test suite passing (249 tests), `tsc` clean. `npm run lint` has the same pre-existing `use-entry-form.ts` error noted in Phase 2, unrelated to this change; no new lint errors. Manually verified live: all 6 tiles render with correct numbers, no 7th tile, and the Toll Pending "Partial Paid" bug fix confirmed excluding that shipment's toll amount from the sum.
+- **Sub-plan 2 — Recent Entries table** — query for the 8 most recent active shipments by `dateOfLoading` descending, reusing `EntriesTable` (row click opens the existing Edit Entry modal per §3.2, no delete affordance on Dashboard). Empty state (zero shipments) follows the established Phase 1 pattern. Tests for the recent-entries query (ordering, 8-row cap, active-only filter) and row-click-to-edit integration.
 
 **Exit criteria:** Dashboard reflects real data, no dead/unused computed values carried forward silently.
 
