@@ -76,6 +76,30 @@ describe("LockedListField", () => {
     expect(screen.getByPlaceholderText(/new value/i)).toHaveValue("Diesel");
   });
 
+  it("pressing Enter in the Other input saves the value, same as clicking Save", async () => {
+    const handleSaved = vi.fn().mockResolvedValue(true);
+    const handleSelected = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <LockedListField
+        id="product"
+        label="Product"
+        value=""
+        options={[]}
+        placeholder="Select product"
+        onValueSelected={handleSelected}
+        onCustomValueSaved={handleSaved}
+      />,
+    );
+
+    await user.click(screen.getByLabelText("Product"));
+    await user.click(await screen.findByText(OTHER_OPTION_LABEL));
+    await user.type(screen.getByPlaceholderText(/new value/i), "Kerosene{Enter}");
+
+    expect(handleSaved).toHaveBeenCalledWith("Kerosene");
+    expect(handleSelected).toHaveBeenCalledWith("Kerosene");
+  });
+
   it("calls onValueSelected directly when an existing option is chosen", async () => {
     const handleSelected = vi.fn();
     const user = userEvent.setup();

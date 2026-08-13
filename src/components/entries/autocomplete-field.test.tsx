@@ -73,6 +73,59 @@ describe("AutocompleteField", () => {
     expect(screen.queryByText("MH01AB1234")).not.toBeInTheDocument();
   });
 
+  it("pressing Enter selects the highlighted suggestion", async () => {
+    const handleChange = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <ControlledAutocompleteField
+        label="Vehicle No."
+        onChange={handleChange}
+        suggestions={["MH01AB1234", "MH02CD5678"]}
+      />,
+    );
+
+    const input = screen.getByLabelText("Vehicle No.");
+    await user.type(input, "MH");
+    await screen.findByText("MH01AB1234");
+    await user.keyboard("{Enter}");
+
+    expect(handleChange).toHaveBeenLastCalledWith("MH01AB1234");
+  });
+
+  it("ArrowDown moves the highlighted suggestion before Enter confirms it", async () => {
+    const handleChange = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <ControlledAutocompleteField
+        label="Vehicle No."
+        onChange={handleChange}
+        suggestions={["MH01AB1234", "MH02CD5678"]}
+      />,
+    );
+
+    const input = screen.getByLabelText("Vehicle No.");
+    await user.type(input, "MH");
+    await screen.findByText("MH02CD5678");
+    await user.keyboard("{ArrowDown}{Enter}");
+
+    expect(handleChange).toHaveBeenLastCalledWith("MH02CD5678");
+  });
+
+  it("pressing Enter with no suggestions showing does not throw or change the value", async () => {
+    const handleChange = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <ControlledAutocompleteField label="Vehicle No." onChange={handleChange} suggestions={[]} />,
+    );
+
+    const input = screen.getByLabelText("Vehicle No.");
+    await user.type(input, "MH03");
+    handleChange.mockClear();
+    await user.keyboard("{Enter}");
+
+    expect(handleChange).not.toHaveBeenCalled();
+  });
+
   it("uppercases input when uppercase is set", async () => {
     const handleChange = vi.fn();
     const user = userEvent.setup();

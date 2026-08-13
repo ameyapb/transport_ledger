@@ -26,17 +26,44 @@ export function AutocompleteField({
   invalid = false,
 }: AutocompleteFieldProps) {
   const [open, setOpen] = useState(false);
+  const [highlightedValue, setHighlightedValue] = useState("");
   const fieldId = `autocomplete-${label.toLowerCase().replace(/\s+/g, "-")}`;
   const anchorRef = useRef<HTMLInputElement | null>(null);
+  const isShowingSuggestions = open && value.trim().length > 0 && suggestions.length > 0;
+  const activeHighlight = suggestions.includes(highlightedValue) ? highlightedValue : suggestions[0];
 
   function handleInputChange(next: string) {
     onChange(uppercase ? next.toUpperCase() : next);
   }
 
+  function moveHighlight(offset: number) {
+    const currentIndex = suggestions.indexOf(activeHighlight);
+    const nextIndex = Math.min(Math.max(currentIndex + offset, 0), suggestions.length - 1);
+    setHighlightedValue(suggestions[nextIndex]);
+  }
+
+  function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (!isShowingSuggestions) return;
+
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      moveHighlight(1);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      moveHighlight(-1);
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      onChange(activeHighlight ?? value);
+      setOpen(false);
+    } else if (event.key === "Escape") {
+      setOpen(false);
+    }
+  }
+
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={fieldId}>{label}</Label>
-      <Popover open={open && value.trim().length > 0 && suggestions.length > 0} onOpenChange={setOpen}>
+      <Popover open={isShowingSuggestions} onOpenChange={setOpen}>
         <PopoverAnchor asChild>
           <Input
             ref={anchorRef}
@@ -49,6 +76,7 @@ export function AutocompleteField({
               setOpen(true);
             }}
             onFocus={() => setOpen(true)}
+            onKeyDown={handleKeyDown}
             autoComplete="off"
           />
         </PopoverAnchor>
@@ -60,7 +88,7 @@ export function AutocompleteField({
             if (event.target === anchorRef.current) event.preventDefault();
           }}
         >
-          <Command>
+          <Command value={activeHighlight} onValueChange={setHighlightedValue}>
             <CommandList>
               <CommandEmpty>No matches</CommandEmpty>
               <CommandGroup>

@@ -30,6 +30,18 @@ export function LockedListField({
   const [otherValue, setOtherValue] = useState("");
   const [saving, setSaving] = useState(false);
 
+  async function handleSaveOtherValue() {
+    const trimmed = otherValue.trim();
+    if (!trimmed) return;
+    setSaving(true);
+    const success = await onCustomValueSaved(trimmed);
+    setSaving(false);
+    if (!success) return;
+    onValueSelected(trimmed);
+    setShowOtherInput(false);
+    setOtherValue("");
+  }
+
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={id}>{label}</Label>
@@ -63,22 +75,11 @@ export function LockedListField({
             placeholder="New value"
             value={otherValue}
             onChange={(event) => setOtherValue(event.target.value)}
-          />
-          <Button
-            type="button"
-            disabled={saving}
-            onClick={async () => {
-              const trimmed = otherValue.trim();
-              if (!trimmed) return;
-              setSaving(true);
-              const success = await onCustomValueSaved(trimmed);
-              setSaving(false);
-              if (!success) return;
-              onValueSelected(trimmed);
-              setShowOtherInput(false);
-              setOtherValue("");
+            onKeyDown={(event) => {
+              if (event.key === "Enter") handleSaveOtherValue();
             }}
-          >
+          />
+          <Button type="button" disabled={saving} onClick={handleSaveOtherValue}>
             Save
           </Button>
         </div>

@@ -52,10 +52,11 @@
 
 **Session goal:** ship four self-contained UX additions that don't require new schema fields or client clarification, reusing patterns already present elsewhere in the form.
 
-- [ ] **2.1 — Enter key confirms the active field** *(client note #2)*
+- [x] **2.1 — Enter key confirms the active field** *(client note #2)*
   - Add Enter-key handling across the entry form's text/autocomplete inputs, reusing the pattern already in `config-list-editor.tsx` (`if (event.key === "Enter") ...`).
   - Behavior: Enter should confirm/select the current field's value (e.g. accept the highlighted autocomplete suggestion) without submitting or closing the dialog.
   - Test: pressing Enter in a text field with a highlighted suggestion selects that suggestion; pressing Enter in a plain text field does not error or unexpectedly close the dialog.
+  - **Done.** `AutocompleteField` (`autocomplete-field.tsx`) gained ArrowUp/ArrowDown/Enter/Escape handling on its input: arrow keys move a highlighted suggestion (driven via cmdk's `Command` controlled `value`/`onValueChange` so cmdk's own `data-selected` styling stays authoritative), Enter confirms the highlighted suggestion (or the typed text if none is highlighted) and closes the popover, Escape closes it without changing the value. `LockedListField`'s "Other value" input got the same Enter-to-save pattern already used in `config-list-editor.tsx`, extracted into a shared `handleSaveOtherValue` to avoid duplicating the save logic between the input's `onKeyDown` and the Save button's `onClick`. Plain fields with no confirm affordance (date, Shipment No., License No., Short Quantity) and `Select`-based fields (which already get Enter from Radix) were left untouched — confirmed the dialog has no `<form>` wrapper, so Enter never risked submitting/closing it. Verified live: typing into Driver Name, pressing ArrowDown visibly highlights the second suggestion, and Enter fills the field with that suggestion, closes the popover, and leaves the entry dialog open.
 
 - [ ] **2.2 — Remove the Loading Refinery field** *(client note #4)*
   - Remove the "Loading Refinery" field from `entry-form-group-route-product.tsx`, its entry in `ShipmentFormInput` (`save-shipment.ts`), its export column (`export-columns.ts`), its search field wiring (`filter-entries.ts`), and its lookup (`entry-form-lookups.ts`).
