@@ -36,4 +36,11 @@ describe("DashboardStatTiles", () => {
     expect(screen.getByText("₹5,00,000")).toBeInTheDocument();
     expect(screen.getByText("₹3,00,000")).toBeInTheDocument();
   });
+
+  it("does not render any trend or delta text across all tiles", () => {
+    render(<DashboardStatTiles stats={stats} />);
+
+    expect(screen.queryByText(/vs last/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/% of/i)).not.toBeInTheDocument();
+  });
 });

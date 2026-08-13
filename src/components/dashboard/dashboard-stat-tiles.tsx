@@ -15,10 +15,11 @@ type DashboardStatTilesProps = {
 
 export function DashboardStatTiles({ stats }: DashboardStatTilesProps) {
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="grid grid-cols-1 divide-y divide-border-strong border border-border-strong sm:grid-cols-2 sm:divide-x xl:grid-cols-3">
       {DASHBOARD_STAT_TILES.map((tile) => (
         <StatTile
           key={tile.key}
+          icon={tile.icon}
           label={tile.label}
           value={formatTileValue(tile.key, stats[tile.key])}
           tone={tile.tone}
