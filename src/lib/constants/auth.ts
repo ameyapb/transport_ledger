@@ -14,3 +14,6 @@ export const PROFILES_TABLE = "profiles";
 
 export const LOGIN_PATH = "/login";
 export const DEFAULT_AUTHENTICATED_PATH = "/entries";
+
+export const LOGIN_ERROR_INVALID_CREDENTIALS = "Invalid email or password.";
+export const LOGIN_ERROR_MISSING_FIELDS = "Enter both email and password.";
