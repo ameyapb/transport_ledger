@@ -101,9 +101,19 @@ export default function LoginPage() {
             <Button
               type="submit"
               disabled={isPending}
-              className="mt-1 h-auto rounded-sm py-3 text-[14px] font-bold"
+              className="relative mt-1 h-auto overflow-hidden rounded-sm py-3 text-[14px] font-bold"
             >
-              {isPending ? "Signing in..." : "Sign in"}
+              Sign in
+              {isPending && (
+                <span className="absolute inset-0" aria-live="polite">
+                  <span className="carbon-copy-under absolute inset-0 flex items-center justify-center bg-primary text-primary-foreground">
+                    Authorized
+                  </span>
+                  <span className="carbon-copy-top absolute inset-0 flex items-center justify-center bg-muted text-muted-foreground shadow-[2px_3px_6px_rgba(0,0,0,0.25)]">
+                    Signing in&hellip;
+                  </span>
+                </span>
+              )}
             </Button>
           </form>
 

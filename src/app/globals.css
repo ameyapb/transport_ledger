@@ -141,6 +141,54 @@ body {
   }
 }
 
+@keyframes carbon-copy-peel {
+  0%,
+  15% {
+    transform: rotate(0deg) translate(0, 0);
+    opacity: 1;
+  }
+  75% {
+    transform: rotate(-20deg) translate(-60%, 8%);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(-26deg) translate(-100%, 12%);
+    opacity: 0;
+  }
+}
+
+@keyframes carbon-copy-reveal {
+  0%,
+  55% {
+    opacity: 0;
+  }
+  60%,
+  100% {
+    opacity: 1;
+  }
+}
+
+.carbon-copy-top {
+  transform-origin: top left;
+  animation: carbon-copy-peel 1.1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.carbon-copy-under {
+  opacity: 0;
+  animation: carbon-copy-reveal 1.1s steps(1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carbon-copy-top {
+    animation: none;
+    opacity: 0;
+  }
+  .carbon-copy-under {
+    animation: none;
+    opacity: 1;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
