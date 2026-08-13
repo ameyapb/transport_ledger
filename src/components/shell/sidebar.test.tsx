@@ -6,6 +6,10 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/entries",
 }));
 
+vi.mock("@/app/login/sign-out-action", () => ({
+  signOut: vi.fn(),
+}));
+
 describe("Sidebar", () => {
   it("renders every nav item from NAV_ITEMS", () => {
     render(<Sidebar />);
@@ -28,5 +32,11 @@ describe("Sidebar", () => {
     render(<Sidebar />);
 
     expect(screen.getByRole("link", { name: /settings/i })).toHaveAttribute("href", "/settings");
+  });
+
+  it("renders a Log out control", () => {
+    render(<Sidebar />);
+
+    expect(screen.getByRole("button", { name: /log out/i })).toBeInTheDocument();
   });
 });

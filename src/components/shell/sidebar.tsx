@@ -8,10 +8,12 @@ import {
   Receipt,
   Trash2,
   FileText,
+  LogOut,
   Settings as SettingsIcon,
 } from "lucide-react";
 import { NAV_ITEMS, SETTINGS_NAV_ITEM } from "@/lib/constants/nav";
 import { cn } from "@/lib/utils";
+import { signOut } from "@/app/login/sign-out-action";
 
 const NAV_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   "/dashboard": LayoutDashboard,
@@ -62,6 +64,15 @@ export function Sidebar() {
           <SettingsIcon className="size-4 shrink-0" />
           <span className="max-[900px]:hidden">{SETTINGS_NAV_ITEM.label}</span>
         </Link>
+        <form action={signOut}>
+          <button
+            type="submit"
+            className="flex w-full items-center gap-2.5 px-2.5 py-2 text-[13.5px] font-medium text-muted-foreground hover:text-primary max-[900px]:justify-center"
+          >
+            <LogOut className="size-4 shrink-0" />
+            <span className="max-[900px]:hidden">Log out</span>
+          </button>
+        </form>
       </div>
     </aside>
   );
