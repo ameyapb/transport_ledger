@@ -28,6 +28,8 @@ type EntriesTableProps = {
   onRowClick: (id: string) => void;
   onDelete: (id: string) => void;
   rowDensity?: TableRowDensity;
+  canEdit: boolean;
+  canDelete: boolean;
 };
 
 function StatusBadge({ status }: { status: string }) {
@@ -40,6 +42,8 @@ export function EntriesTable({
   onRowClick,
   onDelete,
   rowDensity = TABLE_ROW_DENSITY.COMFORTABLE,
+  canEdit,
+  canDelete,
 }: EntriesTableProps) {
   const cellClassName = TABLE_ROW_DENSITY_CELL_CLASSNAME[rowDensity];
 
@@ -85,8 +89,11 @@ export function EntriesTable({
             {shipments.map((shipment) => (
               <TableRow
                 key={shipment.id}
-                className="group cursor-pointer border-b-border hover:bg-white/3"
-                onClick={() => onRowClick(shipment.id)}
+                className={cn(
+                  "group border-b-border",
+                  canEdit ? "cursor-pointer hover:bg-white/3" : "cursor-default",
+                )}
+                onClick={() => canEdit && onRowClick(shipment.id)}
               >
                 <TableCell className={cn(cellClassName, "font-semibold")}>{shipment.vehicle_no}</TableCell>
                 <TableCellMono className={cellClassName}>{shipment.date_of_loading}</TableCellMono>
@@ -111,30 +118,36 @@ export function EntriesTable({
                   <StatusBadge status={shipment.toll_status} />
                 </TableCell>
                 <TableCell className={cn(cellClassName, "text-right")}>
-                  <div className="flex justify-end gap-1 opacity-0 transition-opacity group-hover:opacity-100">
-                    <button
-                      type="button"
-                      aria-label="Edit"
-                      className="flex size-7 items-center justify-center border border-transparent text-muted-foreground hover:border-border-strong hover:bg-accent hover:text-foreground"
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        onRowClick(shipment.id);
-                      }}
-                    >
-                      <Pencil className="size-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Delete"
-                      className="flex size-7 items-center justify-center border border-transparent text-muted-foreground hover:border-destructive/30 hover:bg-destructive/10 hover:text-destructive"
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        onDelete(shipment.id);
-                      }}
-                    >
-                      <Trash2 className="size-3.5" />
-                    </button>
-                  </div>
+                  {(canEdit || canDelete) && (
+                    <div className="flex justify-end gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+                      {canEdit && (
+                        <button
+                          type="button"
+                          aria-label="Edit"
+                          className="flex size-7 items-center justify-center border border-transparent text-muted-foreground hover:border-border-strong hover:bg-accent hover:text-foreground"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            onRowClick(shipment.id);
+                          }}
+                        >
+                          <Pencil className="size-3.5" />
+                        </button>
+                      )}
+                      {canDelete && (
+                        <button
+                          type="button"
+                          aria-label="Delete"
+                          className="flex size-7 items-center justify-center border border-transparent text-muted-foreground hover:border-destructive/30 hover:bg-destructive/10 hover:text-destructive"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            onDelete(shipment.id);
+                          }}
+                        >
+                          <Trash2 className="size-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </TableCell>
               </TableRow>
             ))}
