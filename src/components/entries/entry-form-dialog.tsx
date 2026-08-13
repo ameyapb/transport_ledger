@@ -28,6 +28,7 @@ import {
   isNewVehicle,
 } from "@/lib/entry-validation";
 import {
+  DRIVERS_TABLE,
   LOADING_PARTY_NAMES_TABLE,
   PRODUCTS_TABLE,
   SAVE_SHIPMENT_ERROR_DUPLICATE_LR_NO,
@@ -59,6 +60,7 @@ type EntryFormDialogProps = {
   onSaved: (id: string) => void;
   onProductAdded?: (product: string) => void;
   onLoadingPartyNameAdded?: (name: string) => void;
+  onDriverAdded?: (name: string) => void;
   fetchRtkm?: (loadedFrom: string, loadedTo: string) => Promise<number | null>;
   activeShipments?: { id: string; shipment_no: string; lr_no: string }[];
 };
@@ -72,6 +74,7 @@ export function EntryFormDialog({
   onSaved,
   onProductAdded,
   onLoadingPartyNameAdded,
+  onDriverAdded,
   fetchRtkm = async () => null,
   activeShipments = [],
 }: EntryFormDialogProps) {
@@ -158,6 +161,15 @@ export function EntryFormDialog({
     return true;
   }
 
+  async function registerNewDriver() {
+    const driverName = values.driver_name.trim();
+    if (!driverName) return;
+    const result = await saveCustomConfigValue(DRIVERS_TABLE, driverName);
+    if (result.success) {
+      onDriverAdded?.(driverName);
+    }
+  }
+
   async function persist() {
     setSaving(true);
     const result = isEditMode
@@ -226,6 +238,7 @@ export function EntryFormDialog({
         return;
       }
     } else if (confirmationStep === "new-driver") {
+      void registerNewDriver();
       if (isLicenseMissing(values.license_no)) {
         setConfirmationStep("missing-license");
         return;

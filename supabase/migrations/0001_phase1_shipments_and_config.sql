@@ -199,6 +199,28 @@ insert into products (value) values
   ('Naphtha'),
   ('Furnace Oil');
 
+create table drivers (
+  id uuid primary key default gen_random_uuid(),
+  value text not null,
+  deleted_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+alter table drivers enable row level security;
+
+create policy drivers_select_authenticated on drivers
+  for select
+  using (auth.role() = 'authenticated');
+
+create policy drivers_insert_admin on drivers
+  for insert
+  with check (current_user_role() = 'admin');
+
+create policy drivers_update_admin on drivers
+  for update
+  using (current_user_role() = 'admin')
+  with check (current_user_role() = 'admin');
+
 create table loading_party_names (
   id uuid primary key default gen_random_uuid(),
   value text not null,

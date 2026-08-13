@@ -4,6 +4,7 @@ import { hasRole } from "@/lib/auth/has-role";
 import { DEFAULT_AUTHENTICATED_PATH, USER_ROLE_ADMIN } from "@/lib/constants/auth";
 import { getConfigListWithIds } from "@/lib/supabase/queries/config-lists";
 import {
+  DRIVERS_TABLE,
   LOADING_PARTY_NAMES_TABLE,
   PRODUCTS_TABLE,
   TOLL_ELIGIBLE_LOCATIONS_TABLE,
@@ -17,11 +18,12 @@ export default async function SettingsPage() {
     redirect(DEFAULT_AUTHENTICATED_PATH);
   }
 
-  const [tollEligibleLocations, tollEligibleTenders, products, loadingPartyNames] = await Promise.all([
+  const [tollEligibleLocations, tollEligibleTenders, products, loadingPartyNames, drivers] = await Promise.all([
     getConfigListWithIds(TOLL_ELIGIBLE_LOCATIONS_TABLE),
     getConfigListWithIds(TOLL_ELIGIBLE_TENDERS_TABLE),
     getConfigListWithIds(PRODUCTS_TABLE),
     getConfigListWithIds(LOADING_PARTY_NAMES_TABLE),
+    getConfigListWithIds(DRIVERS_TABLE),
   ]);
 
   return (
@@ -37,6 +39,7 @@ export default async function SettingsPage() {
         tollEligibleTenders={tollEligibleTenders}
         products={products}
         loadingPartyNames={loadingPartyNames}
+        drivers={drivers}
         canManage
       />
     </div>

@@ -9,12 +9,14 @@ export const TOLL_ELIGIBLE_LOCATIONS_TABLE = "toll_eligible_locations";
 export const TOLL_ELIGIBLE_TENDERS_TABLE = "toll_eligible_tenders";
 export const PRODUCTS_TABLE = "products";
 export const LOADING_PARTY_NAMES_TABLE = "loading_party_names";
+export const DRIVERS_TABLE = "drivers";
 
 export const CONFIG_LIST_TABLES = [
   TOLL_ELIGIBLE_LOCATIONS_TABLE,
   TOLL_ELIGIBLE_TENDERS_TABLE,
   PRODUCTS_TABLE,
   LOADING_PARTY_NAMES_TABLE,
+  DRIVERS_TABLE,
 ] as const;
 export type ConfigListTable = (typeof CONFIG_LIST_TABLES)[number];
 

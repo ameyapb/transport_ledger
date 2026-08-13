@@ -7,6 +7,7 @@ import { PanelSectionCard } from "@/components/entries/panel-section-card";
 import { ConfigListEditor } from "./config-list-editor";
 import type { ConfigListRow } from "@/lib/supabase/queries/config-lists";
 import {
+  DRIVERS_TABLE,
   LOADING_PARTY_NAMES_TABLE,
   PRODUCTS_TABLE,
   TOLL_ELIGIBLE_LOCATIONS_TABLE,
@@ -20,6 +21,7 @@ type SettingsPageClientProps = {
   tollEligibleTenders: ConfigListRow[];
   products: ConfigListRow[];
   loadingPartyNames: ConfigListRow[];
+  drivers: ConfigListRow[];
   canManage: boolean;
 };
 
@@ -36,6 +38,7 @@ export function SettingsPageClient({
   tollEligibleTenders,
   products,
   loadingPartyNames,
+  drivers,
   canManage,
 }: SettingsPageClientProps) {
   const vocabularies: SettingsVocabulary[] = [
@@ -66,6 +69,13 @@ export function SettingsPageClient({
       label: "Loading Party Names",
       description: "Refineries and depots offered as suggestions for the loading party on an entry.",
       values: loadingPartyNames,
+    },
+    {
+      tab: DRIVERS_TABLE,
+      table: DRIVERS_TABLE,
+      label: "Drivers",
+      description: "Driver names offered as suggestions on the entry form.",
+      values: drivers,
     },
   ];
 

@@ -42,6 +42,37 @@ describe("getTollEligibleLocations", () => {
   });
 });
 
+describe("getDrivers", () => {
+  beforeEach(() => {
+    mockFrom.mockClear();
+    mockSelect.mockClear();
+    mockIs.mockClear();
+    mockOrder.mockReset();
+  });
+
+  it("selects active values from drivers ordered by value", async () => {
+    mockOrder.mockResolvedValue({ data: [{ value: "RAM SHARMA" }, { value: "SURESH KUMAR" }], error: null });
+    const { getDrivers } = await import("./config-lists");
+
+    const result = await getDrivers();
+
+    expect(mockFrom).toHaveBeenCalledWith("drivers");
+    expect(mockSelect).toHaveBeenCalledWith("value");
+    expect(mockIs).toHaveBeenCalledWith("deleted_at", null);
+    expect(mockOrder).toHaveBeenCalledWith("value");
+    expect(result).toEqual(["RAM SHARMA", "SURESH KUMAR"]);
+  });
+
+  it("returns an empty array on query error", async () => {
+    mockOrder.mockResolvedValue({ data: null, error: new Error("boom") });
+    const { getDrivers } = await import("./config-lists");
+
+    const result = await getDrivers();
+
+    expect(result).toEqual([]);
+  });
+});
+
 describe("getConfigListWithIds", () => {
   beforeEach(() => {
     mockFrom.mockClear();

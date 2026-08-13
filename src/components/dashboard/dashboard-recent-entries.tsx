@@ -19,6 +19,7 @@ type DashboardRecentEntriesProps = {
   currentUserRole: UserRole | null;
   onProductAdded?: (product: string) => void;
   onLoadingPartyNameAdded?: (name: string) => void;
+  onDriverAdded?: (name: string) => void;
 };
 
 export function DashboardRecentEntries({
@@ -28,6 +29,7 @@ export function DashboardRecentEntries({
   currentUserRole,
   onProductAdded,
   onLoadingPartyNameAdded,
+  onDriverAdded,
 }: DashboardRecentEntriesProps) {
   const router = useRouter();
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -71,6 +73,7 @@ export function DashboardRecentEntries({
         onSaved={() => router.refresh()}
         onProductAdded={onProductAdded}
         onLoadingPartyNameAdded={onLoadingPartyNameAdded}
+        onDriverAdded={onDriverAdded}
       />
     </>
   );

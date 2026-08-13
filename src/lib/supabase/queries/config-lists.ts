@@ -1,5 +1,6 @@
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
+  DRIVERS_TABLE,
   LOADING_PARTY_NAMES_TABLE,
   PRODUCTS_TABLE,
   TOLL_ELIGIBLE_LOCATIONS_TABLE,
@@ -38,6 +39,10 @@ export function getProducts(): Promise<string[]> {
 
 export function getLoadingPartyNames(): Promise<string[]> {
   return getActiveValues(LOADING_PARTY_NAMES_TABLE);
+}
+
+export function getDrivers(): Promise<string[]> {
+  return getActiveValues(DRIVERS_TABLE);
 }
 
 export async function getConfigListWithIds(table: ConfigListTable): Promise<ConfigListRow[]> {

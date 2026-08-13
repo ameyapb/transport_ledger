@@ -148,6 +148,38 @@ describe("EntryFormDialog - save chain", () => {
     },
     15000,
   );
+
+  it(
+    "registers a new driver in the drivers table and notifies onDriverAdded when the new-driver step is confirmed",
+    async () => {
+      mockSaveCustomConfigValue.mockResolvedValue({ success: true });
+      mockCreateShipment.mockResolvedValue({ success: true, id: "new-id" });
+      const handleDriverAdded = vi.fn();
+      const user = userEvent.setup();
+      render(
+        <EntryFormDialog
+          open
+          onOpenChange={() => {}}
+          initialValues={null}
+          lookups={baseLookups}
+          onSaved={vi.fn()}
+          defaults={buildDefaultEntryFormValues("2026-08-10", null)}
+          onDriverAdded={handleDriverAdded}
+        />,
+      );
+
+      await user.type(screen.getByLabelText("Vehicle No."), "MH01AB1234");
+      await user.type(screen.getByLabelText("Driver Name"), "BRAND NEW DRIVER");
+      await user.click(screen.getByRole("button", { name: /save/i }));
+
+      expect(await screen.findByText(/confirm this is a new driver/i)).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Confirm" }));
+
+      expect(mockSaveCustomConfigValue).toHaveBeenCalledWith("drivers", "BRAND NEW DRIVER");
+      expect(handleDriverAdded).toHaveBeenCalledWith("BRAND NEW DRIVER");
+    },
+    15000,
+  );
 });
 
 describe("EntryFormDialog - custom product save", () => {

@@ -137,6 +137,14 @@ export function EntriesPageClient({
     setLookups((current) => ({ ...current, loadingPartyNames: [...current.loadingPartyNames, name] }));
   }
 
+  function addDriverToLookups(name: string) {
+    setLookups((current) => ({
+      ...current,
+      driverNameSuggestions: [...current.driverNameSuggestions, name],
+      knownDrivers: [...current.knownDrivers, name],
+    }));
+  }
+
   async function handleDelete(id: string) {
     const result = await deleteShipment(id);
     if (!result.success) {
@@ -212,6 +220,7 @@ export function EntriesPageClient({
         onSaved={() => router.refresh()}
         onProductAdded={addProductToLookups}
         onLoadingPartyNameAdded={addLoadingPartyNameToLookups}
+        onDriverAdded={addDriverToLookups}
       />
 
       <ExportColumnsDialog

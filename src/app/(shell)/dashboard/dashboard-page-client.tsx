@@ -37,6 +37,14 @@ export function DashboardPageClient({
     setLookups((current) => ({ ...current, loadingPartyNames: [...current.loadingPartyNames, name] }));
   }
 
+  function addDriverToLookups(name: string) {
+    setLookups((current) => ({
+      ...current,
+      driverNameSuggestions: [...current.driverNameSuggestions, name],
+      knownDrivers: [...current.knownDrivers, name],
+    }));
+  }
+
   if (recentShipments.length === 0) {
     return (
       <>
@@ -51,6 +59,7 @@ export function DashboardPageClient({
           onSaved={() => router.refresh()}
           onProductAdded={addProductToLookups}
           onLoadingPartyNameAdded={addLoadingPartyNameToLookups}
+          onDriverAdded={addDriverToLookups}
         />
       </>
     );
@@ -64,6 +73,7 @@ export function DashboardPageClient({
       currentUserRole={currentUserRole}
       onProductAdded={addProductToLookups}
       onLoadingPartyNameAdded={addLoadingPartyNameToLookups}
+      onDriverAdded={addDriverToLookups}
     />
   );
 }

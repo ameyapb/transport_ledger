@@ -5,6 +5,7 @@ vi.mock("@/lib/supabase/queries/config-lists", () => ({
   getTollEligibleTenders: vi.fn(async () => ["Tender A"]),
   getProducts: vi.fn(async () => ["Diesel"]),
   getLoadingPartyNames: vi.fn(async () => ["Party A"]),
+  getDrivers: vi.fn(async () => ["Driver A"]),
 }));
 
 vi.mock("@/lib/supabase/queries/shipment-lookups", () => ({
@@ -25,11 +26,11 @@ describe("getEntryFormLookups", () => {
       enteredBySuggestions: ["entered_by-value"],
       vehicleNoSuggestions: ["vehicle_no-value"],
       lrNoSuggestions: ["lr_no-value"],
-      driverNameSuggestions: ["driver_name-value"],
+      driverNameSuggestions: ["Driver A"],
       loadedFromSuggestions: ["loaded_from-value"],
       loadedToSuggestions: ["loaded_to-value"],
       knownVehicles: ["vehicle_no-value"],
-      knownDrivers: ["driver_name-value"],
+      knownDrivers: ["Driver A"],
     });
     expect(result.lastEnteredBy).toBe("Ravi");
   });

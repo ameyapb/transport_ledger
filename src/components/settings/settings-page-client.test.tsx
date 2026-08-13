@@ -11,6 +11,7 @@ describe("SettingsPageClient", () => {
         tollEligibleTenders={[]}
         products={[]}
         loadingPartyNames={[]}
+        drivers={[]}
         canManage
       />,
     );
@@ -26,6 +27,7 @@ describe("SettingsPageClient", () => {
         tollEligibleTenders={[]}
         products={[{ id: "1", value: "Diesel" }]}
         loadingPartyNames={[]}
+        drivers={[]}
         canManage
       />,
     );
@@ -33,5 +35,23 @@ describe("SettingsPageClient", () => {
     await user.click(screen.getByRole("tab", { name: "Products" }));
 
     expect(screen.getByText("Diesel")).toBeInTheDocument();
+  });
+
+  it("switches to the Drivers tab's values on click", async () => {
+    const user = userEvent.setup();
+    render(
+      <SettingsPageClient
+        tollEligibleLocations={[]}
+        tollEligibleTenders={[]}
+        products={[]}
+        loadingPartyNames={[]}
+        drivers={[{ id: "1", value: "RAM SHARMA" }]}
+        canManage
+      />,
+    );
+
+    await user.click(screen.getByRole("tab", { name: "Drivers" }));
+
+    expect(screen.getByText("RAM SHARMA")).toBeInTheDocument();
   });
 });

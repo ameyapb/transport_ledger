@@ -91,28 +91,30 @@
 
 **Session goal:** resolve open questions with the client, then implement. Do not start building until answers are in hand — each item below has a concrete question attached.
 
-- [ ] **3.0 — Send the client these four questions before starting this phase:**
+- [x] **3.0 — Send the client these four questions before starting this phase:**
   1. Driver Name (#1): should we build a managed driver list with add/remove (like Product), or is a lighter "hide this suggestion" option enough?
   2. Quantity "029" (#5): which exact field (Vehicle Qty or RTKM?) and which browser/device — a fresh screenshot would help, since we couldn't reproduce it from the current code.
   3. Shortage Rate (#12): confirm — auto-fill Shortage Rate from Short Amount ÷ Short Quantity when both are known, but leave it manually editable?
   4. Flexible billing (#13): a real example of a trip where the current Billing fields weren't enough, so this can be scoped concretely.
+  - **Resolved without the client, by the app owner's explicit direction to use best judgment rather than wait.** 3.1 had a real decision to make and got made (see below). 3.2, 3.3, and 3.4 have no reproducible detail anywhere in the code, spec, or triage doc — the owner confirmed skipping them rather than guessing is correct; they remain open until real client input (screenshot/example) arrives.
 
-- [ ] **3.1 — Driver name management** *(client note #1)*
-  - Implementation depends on 3.0 answer. If a managed list: add a `drivers` config table following the exact `products`/`loading_party_names` pattern (table, Settings CRUD via `config-list-editor.tsx`, `LockedListField` or kept as autocomplete with a managed backing list).
-  - Test: a driver name can be added and removed from the managed list without needing to edit past shipments.
+- [x] **3.1 — Driver name management** *(client note #1)*
+  - Two existing patterns could satisfy "managed like Product": a closed dropdown + "Other" (`LockedListField`, what Product actually uses) or free-text autocomplete backed by a managed list (what Driver Name already behaves like today, minus the admin CRUD). Given Driver Name's current UX is fast free-text entry with a "new driver confirmed on save" step, the owner chose to preserve that UX and only add the managed backing list, rather than switch to a closed dropdown.
+  - **Done.** Added a `drivers` config table (migration, RLS: authenticated select / admin insert+update — mirrors `products`, starts empty, no seed rows since there's no canonical starter driver list). Added `DRIVERS_TABLE` to `CONFIG_LIST_TABLES`, `getDrivers()` in `config-lists.ts`, and a "Drivers" tab in Settings via the existing `ConfigListEditor` (full add/remove CRUD, admin-only). `entry-form-lookups.ts` now sources `driverNameSuggestions`/`knownDrivers` from `getDrivers()` instead of raw shipment history (`getDistinctFieldValues("driver_name")`). The entry form's free-text `AutocompleteField` + new-driver confirmation flow is unchanged; confirming the "new driver" step now also inserts the name into `drivers` via `saveCustomConfigValue`, so it becomes a known/suggested value going forward and shows up in Settings — wired through `onDriverAdded` in `entry-form-dialog.tsx`, `entries-page-client.tsx`, `dashboard-page-client.tsx`, `dashboard-recent-entries.tsx`, mirroring the existing `onProductAdded` pattern. Note: driver names already used in historical shipments do not automatically appear in the new managed list (the source changed from shipment history to the admin-managed table) — they'll re-appear as "new driver" once used again and get added at that point, or an admin can pre-populate them in Settings.
+  - Test: `config-lists.test.ts` (`getDrivers`), `entry-form-lookups.test.ts` updated, `settings-page-client.test.tsx` (Drivers tab), `entry-form-dialog.test.tsx` (confirming new-driver step calls `saveCustomConfigValue("drivers", name)` and fires `onDriverAdded`).
 
 - [ ] **3.2 — Quantity leading-zero display** *(client note #5)*
-  - Implementation depends on 3.0 answer (which field/browser). Reproduce first with the client's detail, then fix at the identified point.
+  - Skipped — no reproducible detail anywhere in the code, spec, or triage doc. Needs the client's screenshot/field/browser detail before this can be reproduced and fixed.
   - Test: a regression test reproducing the exact reported input/output once the field is identified.
 
 - [ ] **3.3 — Shortage Rate auto-fill** *(client note #12)*
-  - Implementation depends on 3.0 confirmation. If confirmed: auto-populate `shortage_rate` as `short_amount / short_qty` when both are present and the user hasn't already typed a value, while keeping the field editable (not read-only, unlike Bill Amount/Short Amount).
+  - Skipped — the note's proposed formula (Short Amount ÷ Short Quantity) is circular against the current form: Short Amount is a computed *output* (`short_qty × shortage_rate` in `bill-amount.ts`), not a manual input, so there's nothing independent to auto-fill Shortage Rate from. Needs the client to clarify actual intent.
   - Test: entering Short Amount and Short Quantity auto-fills Shortage Rate with the correct division; manually overriding it afterward is not clobbered by the auto-fill.
 
 - [ ] **3.4 — Flexible billing blocks** *(client note #13)*
-  - Implementation depends on 3.0 answer (concrete example). Scope and design once the example is in hand — do not guess at a data model here.
+  - Skipped — no concrete example anywhere. Scope and design once a real example trip is in hand — do not guess at a data model here.
 
-**Definition of done:** all four questions answered by the client, corresponding items implemented and tested, full suite passing.
+**Definition of done:** 3.1 implemented and tested per the owner's explicit judgment call; 3.2/3.3/3.4 remain open pending real client answers, full suite passing on what shipped.
 
 ---
 
