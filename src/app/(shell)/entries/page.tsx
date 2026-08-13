@@ -1,4 +1,5 @@
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getCurrentProfile } from "@/lib/auth/get-current-profile";
 import { SHIPMENTS_TABLE } from "@/lib/constants/shipment";
 import {
   getTollEligibleLocations,
@@ -33,6 +34,7 @@ export default async function EntriesPage() {
     loadedToSuggestions,
     loadingRefinerySuggestions,
     lastEnteredBy,
+    currentProfile,
   ] = await Promise.all([
     getTollEligibleLocations(),
     getTollEligibleTenders(),
@@ -46,6 +48,7 @@ export default async function EntriesPage() {
     getDistinctFieldValues("loaded_to"),
     getDistinctFieldValues("loading_refinery"),
     getLastEnteredBy(),
+    getCurrentProfile(),
   ]);
 
   return (
@@ -67,6 +70,7 @@ export default async function EntriesPage() {
         knownDrivers: driverNameSuggestions,
       }}
       lastEnteredBy={lastEnteredBy}
+      currentUserRole={currentProfile?.role ?? null}
     />
   );
 }

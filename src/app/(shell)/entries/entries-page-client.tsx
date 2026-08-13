@@ -27,12 +27,14 @@ import {
 } from "@/lib/entries/filter-entries";
 import { toShipmentFormInput } from "@/lib/entries/import-dedup";
 import { TABLE_ROW_DENSITY, type TableRowDensity } from "@/lib/constants/table-density";
+import { USER_ROLE_ADMIN, USER_ROLE_USER, type UserRole } from "@/lib/constants/auth";
 import type { ShipmentFormInput, ShipmentRow } from "@/lib/actions/save-shipment";
 
 type EntriesPageClientProps = {
   initialShipments: ShipmentRow[];
   lookups: EntryFormLookups;
   lastEnteredBy: string | null;
+  currentUserRole: UserRole | null;
 };
 
 const ENTRIES_SUB_TABS = {
@@ -40,7 +42,12 @@ const ENTRIES_SUB_TABS = {
   STATEMENT_OF_BILLS: "statement-of-bills",
 } as const satisfies Record<string, EntryTypeValue>;
 
-export function EntriesPageClient({ initialShipments, lookups, lastEnteredBy }: EntriesPageClientProps) {
+export function EntriesPageClient({
+  initialShipments,
+  lookups,
+  lastEnteredBy,
+  currentUserRole,
+}: EntriesPageClientProps) {
   const router = useRouter();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingShipment, setEditingShipment] = useState<(ShipmentFormInput & { id: string }) | null>(
@@ -97,6 +104,9 @@ export function EntriesPageClient({ initialShipments, lookups, lastEnteredBy }: 
     exportFilters.dateFrom || exportFilters.dateTo || exportFilters.vehicleNo,
   );
 
+  const canEditEntries = currentUserRole === USER_ROLE_ADMIN || currentUserRole === USER_ROLE_USER;
+  const canDeleteEntries = currentUserRole === USER_ROLE_ADMIN;
+
   function clearExportFilter() {
     setExportFilters({});
   }
@@ -107,16 +117,14 @@ export function EntriesPageClient({ initialShipments, lookups, lastEnteredBy }: 
   }
 
   function openEditEntry(id: string) {
+    if (!canEditEntries) return;
     const shipment = initialShipments.find((row) => row.id === id) ?? null;
     setEditingShipment(shipment ? { ...toShipmentFormInput(shipment), id: shipment.id } : null);
     setDialogOpen(true);
   }
 
   async function handleDelete(id: string) {
-    const pin = window.prompt("Enter delete PIN");
-    if (pin === null) return;
-
-    const result = await deleteShipment(id, pin);
+    const result = await deleteShipment(id);
     if (!result.success) {
       toast.error(result.error);
       return;
@@ -140,7 +148,7 @@ export function EntriesPageClient({ initialShipments, lookups, lastEnteredBy }: 
           <Button variant="outline" onClick={() => setExportDialogOpen(true)}>
             Export
           </Button>
-          <Button onClick={openNewEntry}>+ New Entry</Button>
+          {canEditEntries && <Button onClick={openNewEntry}>+ New Entry</Button>}
         </div>
       </div>
 
@@ -169,6 +177,8 @@ export function EntriesPageClient({ initialShipments, lookups, lastEnteredBy }: 
             onRowClick={openEditEntry}
             onDelete={handleDelete}
             rowDensity={rowDensity}
+            canEdit={canEditEntries}
+            canDelete={canDeleteEntries}
           />
         </div>
       ) : (
