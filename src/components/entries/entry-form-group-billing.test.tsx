@@ -19,7 +19,7 @@ describe("EntryFormGroupBilling", () => {
     expect(screen.getByText("₹78.90")).toBeInTheDocument();
   });
 
-  it("Rate, Short Qty, and Shortage Rate remain editable inputs", () => {
+  it("Rate, Short Qty, and Shortage Product Rate remain editable inputs", () => {
     render(
       <EntryFormGroupBilling
         values={buildDefaultEntryFormValues("2026-08-10", null)}
@@ -29,7 +29,7 @@ describe("EntryFormGroupBilling", () => {
       />,
     );
 
-    expect(screen.getByLabelText(/trip rate/i)).not.toBeDisabled();
+    expect(screen.getByLabelText(/tender rate/i)).not.toBeDisabled();
     expect(screen.getByLabelText(/short quantity/i)).not.toBeDisabled();
   });
 });

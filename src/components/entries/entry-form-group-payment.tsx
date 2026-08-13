@@ -43,7 +43,7 @@ export function EntryFormGroupPayment({ values, onFieldChange, paymentStatusOpti
       </EntryFormField>
 
       <EntryFormField wide>
-        <Label htmlFor="payment_details">Payment Details</Label>
+        <Label htmlFor="payment_details">Payment Details (Bank & Date)</Label>
         <Textarea
           id="payment_details"
           value={values.payment_details}
@@ -52,7 +52,7 @@ export function EntryFormGroupPayment({ values, onFieldChange, paymentStatusOpti
       </EntryFormField>
 
       <EntryFormField wide>
-        <Label htmlFor="runsheet_payment_details">Runsheet & Payment Details</Label>
+        <Label htmlFor="runsheet_payment_details">Runsheet/ Bill No/ AP210</Label>
         <Textarea
           id="runsheet_payment_details"
           value={values.runsheet_payment_details}

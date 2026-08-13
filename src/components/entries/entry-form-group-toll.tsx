@@ -58,7 +58,7 @@ export function EntryFormGroupToll({ values, onFieldChange, isTollApplicable }: 
       </EntryFormField>
 
       <EntryFormField>
-        <Label htmlFor="toll_amount">Toll Amount</Label>
+        <Label htmlFor="toll_amount">Fastag Toll Amount</Label>
         <CurrencyInputGroup
           id="toll_amount"
           value={values.toll_amount}
@@ -88,7 +88,7 @@ export function EntryFormGroupToll({ values, onFieldChange, isTollApplicable }: 
       </EntryFormField>
 
       <EntryFormField>
-        <Label htmlFor="cash_toll">Cash Toll</Label>
+        <Label htmlFor="cash_toll">Cash Toll Applicable</Label>
         <CurrencyInputGroup
           id="cash_toll"
           value={values.cash_toll}

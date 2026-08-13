@@ -35,7 +35,7 @@ export function EntryFormGroupBilling({
   return (
     <EntryFormSectionCard icon={Banknote} title="Billing">
       <EntryFormField>
-        <Label htmlFor="rate">Trip Rate{values.vehicle_qnt_unit ? ` (per ${values.vehicle_qnt_unit})` : ""}</Label>
+        <Label htmlFor="rate">Tender Rate{values.vehicle_qnt_unit ? ` (per ${values.vehicle_qnt_unit})` : ""}</Label>
         <CurrencyInputGroup
           id="rate"
           value={values.rate}
@@ -54,7 +54,7 @@ export function EntryFormGroupBilling({
       </EntryFormField>
 
       <EntryFormField>
-        <Label htmlFor="shortage_rate">Shortage Rate</Label>
+        <Label htmlFor="shortage_rate">Shortage Product Rate/ per litre or unit</Label>
         <CurrencyInputGroup
           id="shortage_rate"
           value={values.shortage_rate}

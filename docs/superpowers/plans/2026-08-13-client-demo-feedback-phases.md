@@ -69,7 +69,7 @@
   - Test: Toll Status renders as a dropdown with those three options; existing saved free-text values that don't match one of the three are handled without crashing the form (e.g. shown as unselected, or migrated — confirm which before implementing).
   - **Done.** Added `TOLL_STATUS_OPTIONS` (`entry-form.ts`) and swapped the `Input` for a `Select`, mirroring the exact `challan_status`/`toll_payment_status` pattern in the same file. Removed the now-unused `TOLL_STATUS_PLACEHOLDER` constant. No client confirmation needed on the legacy-value question: `toll_status` is a plain nullable `text` column with no CHECK constraint (same as `challan_status`/`toll_payment_status`, which already use this exact Select pattern), so an unmatched saved value simply renders as unselected (Radix shows the placeholder) rather than crashing — verified with a dedicated test. Also confirmed `use-entry-form.ts` already auto-sets `toll_status` to `"Not Applicable"` when toll is gated off, which now lines up as one of the three fixed options with no extra handling needed. Two tests added to `entry-form-group-toll.test.tsx`: dropdown shows exactly the three options and calls `onFieldChange` on selection; a non-matching legacy value doesn't crash and doesn't render as selected. Full suite passes (302/302), typecheck and production build both clean. Verified live: Toll Status renders as a dropdown with the three fixed options alongside Challan Status/Toll Payment Status; the whole Toll section (including the new dropdown) is greyed out for non-toll-eligible routes as before, and enables correctly once a toll-eligible Loaded From/Loading Party Name is selected.
 
-- [ ] **2.4 — Six pure label renames** *(client note #6, non-calculated half)*
+- [x] **2.4 — Six pure label renames** *(client note #6, non-calculated half)*
   - Update label text only, no behavior change, for:
     | File | Current | New |
     |---|---|---|
@@ -81,6 +81,7 @@
     | `entry-form-group-toll.tsx` | Cash Toll | Cash Toll Applicable |
   - Do **not** touch "Toll Short" or "Payment Amount Received" here — those two carry new auto-calc requirements and are handled in Phase 4.
   - Test: update any existing tests asserting on old label text; no logic changes expected.
+  - **Done.** All six labels renamed in the two form-group files as specified. Scope extended (confirmed with client-facing user first) to also rename the matching CSV export column headers in `export-columns.ts`, so the same six field names read consistently on-screen and in exports — `export-columns.test.ts`'s full label-list assertion updated to match. `entry-form-group-billing.test.tsx`'s `/trip rate/i` matcher updated to `/tender rate/i`; the existing `/toll amount/i` and `/cash toll/i` substring matchers in `entry-form-group-toll.test.tsx` still match their renamed labels unchanged. Full suite passes (302/302), typecheck and production build both clean. Verified live: logged in as the admin test user and opened the New Entry dialog — all six new label strings render exactly as specified (e.g. "Tender Rate (per KL)", "Shortage Product Rate/ per litre or unit", "Cash Toll Applicable").
 
 **Definition of done:** all four items merged, full test suite passing, verified live.
 
