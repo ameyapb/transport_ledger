@@ -32,6 +32,7 @@ function buildShipment(overrides: Partial<ShipmentRow> = {}): ShipmentRow {
     toll_amount: 0,
     toll_payment_status: "",
     cash_toll: 0,
+    cash_toll_received: 0,
     toll_short: 0,
     payment_status: "",
     payment_recd: 0,

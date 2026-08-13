@@ -25,6 +25,7 @@ export type ExportColumnKey =
   | "toll_amount"
   | "toll_payment_status"
   | "cash_toll"
+  | "cash_toll_received"
   | "toll_short"
   | "payment_status"
   | "payment_recd"
@@ -63,6 +64,7 @@ export const EXPORT_COLUMNS: ExportColumnDefinition[] = [
   { key: "toll_amount", label: "Fastag Toll Amount", field: "toll_amount" },
   { key: "toll_payment_status", label: "Toll Payment Status", field: "toll_payment_status" },
   { key: "cash_toll", label: "Cash Toll Applicable", field: "cash_toll" },
+  { key: "cash_toll_received", label: "Cash Toll Received", field: "cash_toll_received" },
   { key: "toll_short", label: "Toll Short", field: "toll_short" },
   { key: "payment_status", label: "Payment Status", field: "payment_status" },
   { key: "payment_recd", label: "Payment Recd", field: "payment_recd" },

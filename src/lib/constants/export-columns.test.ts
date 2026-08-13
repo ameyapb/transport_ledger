@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { EXPORT_COLUMNS, EXPORT_COLUMN_KEYS, DEFAULT_SELECTED_EXPORT_COLUMN_KEYS } from "./export-columns";
 
 describe("EXPORT_COLUMNS", () => {
-  it("has exactly 30 columns, reflecting the removal of Loading Refinery (client note #4)", () => {
-    expect(EXPORT_COLUMNS).toHaveLength(30);
+  it("has exactly 31 columns, reflecting the removal of Loading Refinery (client note #4) and addition of Cash Toll Received (client note #6)", () => {
+    expect(EXPORT_COLUMNS).toHaveLength(31);
     expect(EXPORT_COLUMNS.map((c) => c.label)).toEqual([
       "SR No",
       "Company Name",
@@ -29,6 +29,7 @@ describe("EXPORT_COLUMNS", () => {
       "Fastag Toll Amount",
       "Toll Payment Status",
       "Cash Toll Applicable",
+      "Cash Toll Received",
       "Toll Short",
       "Payment Status",
       "Payment Recd",
@@ -40,7 +41,7 @@ describe("EXPORT_COLUMNS", () => {
 
   it("has unique keys and marks SR No as the only non-ShipmentRow field", () => {
     const keys = EXPORT_COLUMNS.map((c) => c.key);
-    expect(new Set(keys).size).toBe(30);
+    expect(new Set(keys).size).toBe(31);
     expect(EXPORT_COLUMNS.find((c) => c.label === "SR No")?.field).toBe("sr_no");
   });
 

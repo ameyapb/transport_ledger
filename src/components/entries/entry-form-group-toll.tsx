@@ -4,17 +4,25 @@ import { TrafficCone } from "lucide-react";
 import type { ShipmentFormInput } from "@/lib/actions/save-shipment";
 import { EntryFormField, EntryFormSectionCard } from "./entry-form-section-card";
 import { CurrencyInputGroup } from "./currency-input-group";
+import { ComputedValueCard } from "./computed-value-card";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CHALLAN_STATUS_OPTIONS, TOLL_PAYMENT_STATUS_OPTIONS, TOLL_STATUS_OPTIONS } from "@/lib/constants/entry-form";
+import { formatCurrency } from "@/lib/format-currency";
 
 type EntryFormGroupTollProps = {
   values: ShipmentFormInput;
   onFieldChange: (key: keyof ShipmentFormInput, value: unknown) => void;
   isTollApplicable: boolean;
+  tollShortPreview: number;
 };
 
-export function EntryFormGroupToll({ values, onFieldChange, isTollApplicable }: EntryFormGroupTollProps) {
+export function EntryFormGroupToll({
+  values,
+  onFieldChange,
+  isTollApplicable,
+  tollShortPreview,
+}: EntryFormGroupTollProps) {
   return (
     <EntryFormSectionCard icon={TrafficCone} title="Toll">
       <EntryFormField>
@@ -98,12 +106,20 @@ export function EntryFormGroupToll({ values, onFieldChange, isTollApplicable }: 
       </EntryFormField>
 
       <EntryFormField>
-        <Label htmlFor="toll_short">Toll Short</Label>
+        <Label htmlFor="cash_toll_received">Cash Toll Received</Label>
         <CurrencyInputGroup
-          id="toll_short"
-          value={values.toll_short}
+          id="cash_toll_received"
+          value={values.cash_toll_received}
           disabled={!isTollApplicable}
-          onChange={(value) => onFieldChange("toll_short", value)}
+          onChange={(value) => onFieldChange("cash_toll_received", value)}
+        />
+      </EntryFormField>
+
+      <EntryFormField>
+        <ComputedValueCard
+          icon={TrafficCone}
+          label="Toll Short (auto)"
+          value={formatCurrency(tollShortPreview)}
         />
       </EntryFormField>
     </EntryFormSectionCard>

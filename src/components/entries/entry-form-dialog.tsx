@@ -79,7 +79,16 @@ export function EntryFormDialog({
   activeShipments = [],
 }: EntryFormDialogProps) {
   const isEditMode = initialValues !== null;
-  const { values, setField, setUnit, isTollApplicableNow, billAmountPreview, shortAmountPreview, paymentStatusOptions } =
+  const {
+    values,
+    setField,
+    setUnit,
+    isTollApplicableNow,
+    billAmountPreview,
+    shortAmountPreview,
+    tollShortPreview,
+    paymentStatusOptions,
+  } =
     useEntryForm({
       initialValues,
       eligibleLocations: lookups.eligibleLocations,
@@ -361,7 +370,12 @@ export function EntryFormDialog({
                 />
               </div>
               <div ref={(node) => { sectionRefs.current[3] = node; }}>
-                <EntryFormGroupToll values={values} onFieldChange={setField} isTollApplicable={isTollApplicableNow} />
+                <EntryFormGroupToll
+                  values={values}
+                  onFieldChange={setField}
+                  isTollApplicable={isTollApplicableNow}
+                  tollShortPreview={tollShortPreview}
+                />
               </div>
               <div ref={(node) => { sectionRefs.current[4] = node; }}>
                 <EntryFormGroupPayment values={values} onFieldChange={setField} paymentStatusOptions={paymentStatusOptions} />

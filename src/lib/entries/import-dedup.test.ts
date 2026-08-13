@@ -4,6 +4,7 @@ import {
   IMPORTABLE_SHIPMENT_FORM_FIELDS,
   normalizeCsvRow,
   partitionNewAndDuplicate,
+  toShipmentFormInput,
 } from "./import-dedup";
 import type { ShipmentRow } from "@/lib/actions/save-shipment";
 
@@ -34,6 +35,7 @@ function buildShipment(overrides: Partial<ShipmentRow> = {}): ShipmentRow {
     toll_amount: 0,
     toll_payment_status: "",
     cash_toll: 0,
+    cash_toll_received: 0,
     toll_short: 0,
     payment_status: "",
     payment_recd: 0,
@@ -79,10 +81,33 @@ describe("normalizeCsvRow", () => {
 });
 
 describe("IMPORTABLE_SHIPMENT_FORM_FIELDS", () => {
-  it("excludes the Postgres-generated sr_no, bill_amount, and short_amount fields", () => {
+  it("excludes the Postgres-generated sr_no, bill_amount, short_amount, and toll_short fields", () => {
     expect(IMPORTABLE_SHIPMENT_FORM_FIELDS).not.toContain("sr_no");
     expect(IMPORTABLE_SHIPMENT_FORM_FIELDS).not.toContain("bill_amount");
     expect(IMPORTABLE_SHIPMENT_FORM_FIELDS).not.toContain("short_amount");
+    expect(IMPORTABLE_SHIPMENT_FORM_FIELDS).not.toContain("toll_short");
+  });
+
+  it("includes cash_toll_received as a form-editable, importable field", () => {
+    expect(IMPORTABLE_SHIPMENT_FORM_FIELDS).toContain("cash_toll_received");
+  });
+});
+
+describe("toShipmentFormInput", () => {
+  it("coerces a null numeric field (e.g. cash_toll_received on a pre-existing row) to 0", () => {
+    const row = buildShipment({ cash_toll_received: null as unknown as number });
+
+    const input = toShipmentFormInput(row);
+
+    expect(input.cash_toll_received).toBe(0);
+  });
+
+  it("leaves a populated numeric field untouched", () => {
+    const row = buildShipment({ cash_toll_received: 60 });
+
+    const input = toShipmentFormInput(row);
+
+    expect(input.cash_toll_received).toBe(60);
   });
 });
 

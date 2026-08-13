@@ -41,6 +41,19 @@ describe("useEntryForm - toll reactivity", () => {
     expect(result.current.values.toll_status).toBe(NOT_APPLICABLE_LABEL);
   });
 
+  it("resets cash_toll and cash_toll_received to 0 when flipping from applicable to not", () => {
+    const { result } = setup();
+
+    act(() => result.current.setField("loaded_from", "IOCL Trombay"));
+    act(() => result.current.setField("cash_toll", 500));
+    act(() => result.current.setField("cash_toll_received", 300));
+    act(() => result.current.setField("loaded_from", "Some Other Depot"));
+
+    expect(result.current.values.cash_toll).toBe(0);
+    expect(result.current.values.cash_toll_received).toBe(0);
+    expect(result.current.tollShortPreview).toBe(0);
+  });
+
   it("clears a leftover Not Applicable status when flipping back to applicable", () => {
     const { result } = setup();
 
@@ -173,5 +186,15 @@ describe("useEntryForm - computed amounts", () => {
 
     expect(result.current.billAmountPreview).toBe(100);
     expect(result.current.shortAmountPreview).toBe(12);
+  });
+
+  it("recomputes tollShortPreview when cash_toll or cash_toll_received changes", () => {
+    const { result } = setup();
+
+    act(() => result.current.setField("cash_toll", 100));
+    expect(result.current.tollShortPreview).toBe(100);
+
+    act(() => result.current.setField("cash_toll_received", 60));
+    expect(result.current.tollShortPreview).toBe(40);
   });
 });

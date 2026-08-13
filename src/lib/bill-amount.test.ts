@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeBillAmount, computeShortAmount } from "./bill-amount";
+import { computeBillAmount, computeShortAmount, computeTollShort } from "./bill-amount";
 
 describe("computeBillAmount", () => {
   it("multiplies qty x rate x rtkm when rtkm is positive", () => {
@@ -28,5 +28,21 @@ describe("computeShortAmount", () => {
   it("treats null inputs as zero", () => {
     expect(computeShortAmount(null, 4)).toBe(0);
     expect(computeShortAmount(3, null)).toBe(0);
+  });
+});
+
+describe("computeTollShort", () => {
+  it("subtracts cash toll received from cash toll applicable", () => {
+    expect(computeTollShort(100, 60)).toBe(40);
+  });
+
+  it("treats null inputs as zero", () => {
+    expect(computeTollShort(null, 60)).toBe(-60);
+    expect(computeTollShort(100, null)).toBe(100);
+    expect(computeTollShort(null, null)).toBe(0);
+  });
+
+  it("returns a negative result when received exceeds applicable", () => {
+    expect(computeTollShort(50, 80)).toBe(-30);
   });
 });

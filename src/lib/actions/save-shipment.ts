@@ -36,7 +36,7 @@ export type ShipmentFormInput = {
   toll_amount: number;
   toll_payment_status: string;
   cash_toll: number;
-  toll_short: number;
+  cash_toll_received: number;
   payment_status: string;
   payment_recd: number;
   payment_details: string;
@@ -49,6 +49,7 @@ export type ShipmentRow = ShipmentFormInput & {
   id: string;
   bill_amount: number;
   short_amount: number;
+  toll_short: number;
 };
 
 export type SaveShipmentResult = { success: true; id: string } | { success: false; error: string };

@@ -14,3 +14,7 @@ export function computeBillAmount(
 export function computeShortAmount(shortQty: number | null, shortageRate: number | null): number {
   return (shortQty ?? 0) * (shortageRate ?? 0);
 }
+
+export function computeTollShort(cashToll: number | null, cashTollReceived: number | null): number {
+  return (cashToll ?? 0) - (cashTollReceived ?? 0);
+}

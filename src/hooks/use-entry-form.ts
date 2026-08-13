@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import type { ShipmentFormInput } from "@/lib/actions/save-shipment";
 import { isTollApplicable } from "@/lib/toll-eligibility";
-import { computeBillAmount, computeShortAmount } from "@/lib/bill-amount";
+import { computeBillAmount, computeShortAmount, computeTollShort } from "@/lib/bill-amount";
 import { toShipmentFormInput } from "@/lib/entries/import-dedup";
 import {
   NOT_APPLICABLE_LABEL,
@@ -51,6 +51,7 @@ export function useEntryForm({
 
   const billAmountPreview = computeBillAmount(values.vehicle_qnt, values.rate, values.rtkm);
   const shortAmountPreview = computeShortAmount(values.short_qty, values.shortage_rate);
+  const tollShortPreview = computeTollShort(values.cash_toll, values.cash_toll_received);
 
   const paymentStatusOptions = isTollApplicableNow
     ? [...PAYMENT_STATUS_BASE_OPTIONS, PAYMENT_STATUS_TOLL_REIMBURSEMENT_OPTION]
@@ -80,7 +81,7 @@ export function useEntryForm({
           next.toll_amount = 0;
           next.toll_payment_status = NOT_APPLICABLE_LABEL;
           next.cash_toll = 0;
-          next.toll_short = 0;
+          next.cash_toll_received = 0;
         } else if (!wasApplicable && nowApplicable) {
           if (next.toll_status === NOT_APPLICABLE_LABEL) next.toll_status = "";
           if (next.toll_payment_status === NOT_APPLICABLE_LABEL) next.toll_payment_status = "";
@@ -129,6 +130,7 @@ export function useEntryForm({
     isTollApplicableNow,
     billAmountPreview,
     shortAmountPreview,
+    tollShortPreview,
     paymentStatusOptions,
   };
 }

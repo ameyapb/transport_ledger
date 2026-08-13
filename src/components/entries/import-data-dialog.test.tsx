@@ -80,6 +80,7 @@ describe("ImportDataDialog", () => {
         toll_amount: 0,
         toll_payment_status: "",
         cash_toll: 0,
+        cash_toll_received: 0,
         toll_short: 0,
         payment_status: "",
         payment_recd: 0,
@@ -112,7 +113,7 @@ describe("ImportDataDialog", () => {
     expect(await screen.findByText("Imported 1 entry, skipped 1 duplicate")).toBeInTheDocument();
   });
 
-  it("never forwards id, bill_amount, or short_amount to importShipments when importing this app's own Download .json output", async () => {
+  it("never forwards id, bill_amount, short_amount, or toll_short to importShipments when importing this app's own Download .json output", async () => {
     vi.mocked(importShipmentsModule.importShipments).mockResolvedValue({
       success: true,
       insertedCount: 1,
@@ -127,8 +128,8 @@ describe("ImportDataDialog", () => {
     );
 
     // Simulates this app's own "Download .json" export, which serializes the
-    // full ShipmentRow - including id, bill_amount, and short_amount, which
-    // are Postgres generated columns and must never reach an INSERT.
+    // full ShipmentRow - including id, bill_amount, short_amount, and toll_short,
+    // which are Postgres generated columns and must never reach an INSERT.
     const file = buildFile(
       JSON.stringify([
         {
@@ -180,6 +181,7 @@ describe("ImportDataDialog", () => {
     expect(toInsert[0]).not.toHaveProperty("id");
     expect(toInsert[0]).not.toHaveProperty("bill_amount");
     expect(toInsert[0]).not.toHaveProperty("short_amount");
+    expect(toInsert[0]).not.toHaveProperty("toll_short");
     expect(toInsert[0]).toMatchObject({ vehicle_no: "MH01AB1234", company_name: "SDC" });
   });
 });

@@ -12,6 +12,7 @@ describe("EntryFormGroupToll", () => {
         values={buildDefaultEntryFormValues("2026-08-10", null)}
         onFieldChange={() => {}}
         isTollApplicable={false}
+        tollShortPreview={0}
       />,
     );
 
@@ -19,7 +20,8 @@ describe("EntryFormGroupToll", () => {
     expect(screen.getByLabelText(/toll status/i)).toBeDisabled();
     expect(screen.getByLabelText(/toll amount/i)).toBeDisabled();
     expect(screen.getByLabelText(/toll payment status/i)).toBeDisabled();
-    expect(screen.getByLabelText(/cash toll/i)).toBeDisabled();
+    expect(screen.getByLabelText("Cash Toll Applicable")).toBeDisabled();
+    expect(screen.getByLabelText("Cash Toll Received")).toBeDisabled();
   });
 
   it("enables toll fields when toll-applicable", () => {
@@ -28,10 +30,27 @@ describe("EntryFormGroupToll", () => {
         values={buildDefaultEntryFormValues("2026-08-10", null)}
         onFieldChange={() => {}}
         isTollApplicable
+        tollShortPreview={0}
       />,
     );
 
     expect(screen.getByLabelText(/challan status/i)).not.toBeDisabled();
+    expect(screen.getByLabelText("Cash Toll Received")).not.toBeDisabled();
+  });
+
+  it("renders Toll Short as a read-only computed card, not an input", () => {
+    render(
+      <EntryFormGroupToll
+        values={{ ...buildDefaultEntryFormValues("2026-08-10", null), cash_toll: 100, cash_toll_received: 60 }}
+        onFieldChange={() => {}}
+        isTollApplicable
+        tollShortPreview={40}
+      />,
+    );
+
+    expect(screen.queryByLabelText(/toll short/i)).not.toBeInTheDocument();
+    expect(screen.getByText("Toll Short (auto)")).toBeInTheDocument();
+    expect(screen.getByText(/40/)).toBeInTheDocument();
   });
 
   it("renders Toll Status as a dropdown with exactly Claimed / Not Claimed / Not Applicable", async () => {
@@ -43,6 +62,7 @@ describe("EntryFormGroupToll", () => {
         values={buildDefaultEntryFormValues("2026-08-10", null)}
         onFieldChange={onFieldChange}
         isTollApplicable
+        tollShortPreview={0}
       />,
     );
 
@@ -62,7 +82,9 @@ describe("EntryFormGroupToll", () => {
   it("does not crash when an existing saved value doesn't match one of the three options", () => {
     const values = { ...buildDefaultEntryFormValues("2026-08-10", null), toll_status: "Legacy free text value" };
 
-    render(<EntryFormGroupToll values={values} onFieldChange={() => {}} isTollApplicable />);
+    render(
+      <EntryFormGroupToll values={values} onFieldChange={() => {}} isTollApplicable tollShortPreview={0} />,
+    );
 
     const trigger = screen.getByRole("combobox", { name: /toll status/i });
     expect(trigger).not.toHaveTextContent("Legacy free text value");

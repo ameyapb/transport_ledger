@@ -9,11 +9,11 @@ const NUMERIC_FORM_FIELDS = new Set<keyof ShipmentFormInput>([
   "shortage_rate",
   "toll_amount",
   "cash_toll",
-  "toll_short",
+  "cash_toll_received",
   "payment_recd",
 ]);
 
-const GENERATED_OR_NON_FORM_COLUMN_FIELDS = new Set(["sr_no", "bill_amount", "short_amount"]);
+const GENERATED_OR_NON_FORM_COLUMN_FIELDS = new Set(["sr_no", "bill_amount", "short_amount", "toll_short"]);
 
 export const IMPORTABLE_SHIPMENT_FORM_FIELDS: (keyof ShipmentFormInput)[] = EXPORT_COLUMNS.filter(
   (column) => !GENERATED_OR_NON_FORM_COLUMN_FIELDS.has(column.field),
@@ -29,7 +29,9 @@ const LABEL_TO_FORM_FIELD = new Map(
 export function toShipmentFormInput(row: ShipmentFormInput): ShipmentFormInput {
   const input = {} as ShipmentFormInput;
   for (const field of IMPORTABLE_SHIPMENT_FORM_FIELDS) {
-    (input as Record<string, unknown>)[field] = row[field];
+    const value = row[field];
+    (input as Record<string, unknown>)[field] =
+      NUMERIC_FORM_FIELDS.has(field) && (value === null || value === undefined) ? 0 : value;
   }
   return input;
 }
