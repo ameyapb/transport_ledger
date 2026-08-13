@@ -198,3 +198,93 @@ describe("useEntryForm - computed amounts", () => {
     expect(result.current.tollShortPreview).toBe(40);
   });
 });
+
+describe("useEntryForm - payment_recd auto-calc", () => {
+  it("auto-fills payment_recd as Bill Amount minus Short Amount on a new entry", () => {
+    const { result } = setup();
+
+    act(() => {
+      result.current.setField("vehicle_qnt", 10);
+      result.current.setField("rate", 5);
+      result.current.setField("short_qty", 3);
+      result.current.setField("shortage_rate", 4);
+    });
+
+    expect(result.current.values.payment_recd).toBe(
+      result.current.billAmountPreview - result.current.shortAmountPreview,
+    );
+  });
+
+  it("keeps auto-filling payment_recd as Bill Amount / Short Amount continue to change", () => {
+    const { result } = setup();
+
+    act(() => result.current.setField("vehicle_qnt", 10));
+    act(() => result.current.setField("rate", 5));
+    expect(result.current.values.payment_recd).toBe(result.current.billAmountPreview);
+
+    act(() => result.current.setField("short_qty", 2));
+    act(() => result.current.setField("shortage_rate", 3));
+    expect(result.current.values.payment_recd).toBe(
+      result.current.billAmountPreview - result.current.shortAmountPreview,
+    );
+  });
+
+  it("freezes payment_recd against further recalculation once the user edits it directly", () => {
+    const { result } = setup();
+
+    act(() => result.current.setField("vehicle_qnt", 10));
+    act(() => result.current.setField("rate", 5));
+    act(() => result.current.setField("payment_recd", 999));
+
+    act(() => result.current.setField("short_qty", 2));
+    act(() => result.current.setField("shortage_rate", 3));
+
+    expect(result.current.values.payment_recd).toBe(999);
+  });
+
+  it("freezes payment_recd even when the user sets it to 0", () => {
+    const { result } = setup();
+
+    act(() => result.current.setField("vehicle_qnt", 10));
+    act(() => result.current.setField("rate", 5));
+    act(() => result.current.setField("payment_recd", 0));
+
+    act(() => result.current.setField("short_qty", 2));
+
+    expect(result.current.values.payment_recd).toBe(0);
+  });
+
+  it("freezes payment_recd even when the user sets it to the same value the formula already produced", () => {
+    const { result } = setup();
+
+    act(() => result.current.setField("vehicle_qnt", 10));
+    act(() => result.current.setField("rate", 5));
+    const autoFilled = result.current.values.payment_recd;
+    act(() => result.current.setField("payment_recd", autoFilled));
+
+    act(() => result.current.setField("short_qty", 2));
+    act(() => result.current.setField("shortage_rate", 3));
+
+    expect(result.current.values.payment_recd).toBe(autoFilled);
+  });
+
+  it("never auto-recalculates payment_recd when opening an existing entry, even before any interaction", () => {
+    const defaults = buildDefaultEntryFormValues("2026-08-10", null);
+    const existingEntry = { ...defaults, vehicle_qnt: 10, rate: 5, rtkm: 0, short_qty: 0, shortage_rate: 0, payment_recd: 0 };
+
+    const { result } = renderHook(() =>
+      useEntryForm({
+        initialValues: existingEntry,
+        eligibleLocations: ELIGIBLE_LOCATIONS,
+        eligibleTenders: ELIGIBLE_TENDERS,
+        fetchRtkm: vi.fn().mockResolvedValue(null),
+        defaults,
+        open: true,
+      }),
+    );
+
+    act(() => result.current.setField("short_qty", 2));
+
+    expect(result.current.values.payment_recd).toBe(0);
+  });
+});

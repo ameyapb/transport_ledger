@@ -378,7 +378,12 @@ export function EntryFormDialog({
                 />
               </div>
               <div ref={(node) => { sectionRefs.current[4] = node; }}>
-                <EntryFormGroupPayment values={values} onFieldChange={setField} paymentStatusOptions={paymentStatusOptions} />
+                <EntryFormGroupPayment
+                  values={values}
+                  onFieldChange={setField}
+                  paymentStatusOptions={paymentStatusOptions}
+                  suggestedPaymentRecd={billAmountPreview - shortAmountPreview}
+                />
               </div>
             </div>
 

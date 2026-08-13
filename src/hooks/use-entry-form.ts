@@ -34,11 +34,13 @@ export function useEntryForm({
   const [values, setValues] = useState<ShipmentFormInput>(
     initialValues ? toShipmentFormInput(initialValues) : defaults,
   );
+  const [paymentRecdTouched, setPaymentRecdTouched] = useState(initialValues !== null);
   const isNewEntry = initialValues === null;
 
   useEffect(() => {
     if (!open) return;
     setValues(initialValues ? toShipmentFormInput(initialValues) : defaults);
+    setPaymentRecdTouched(initialValues !== null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initialValues]);
 
@@ -57,7 +59,18 @@ export function useEntryForm({
     ? [...PAYMENT_STATUS_BASE_OPTIONS, PAYMENT_STATUS_TOLL_REIMBURSEMENT_OPTION]
     : [...PAYMENT_STATUS_BASE_OPTIONS];
 
+  function withPaymentRecdAutoFill(next: ShipmentFormInput, touched: boolean): ShipmentFormInput {
+    if (touched) return next;
+    const suggestedPaymentRecd =
+      computeBillAmount(next.vehicle_qnt, next.rate, next.rtkm) -
+      computeShortAmount(next.short_qty, next.shortage_rate);
+    return next.payment_recd === suggestedPaymentRecd ? next : { ...next, payment_recd: suggestedPaymentRecd };
+  }
+
   function setField(key: keyof ShipmentFormInput, value: unknown) {
+    const touched = key === "payment_recd" ? true : paymentRecdTouched;
+    if (key === "payment_recd") setPaymentRecdTouched(true);
+
     setValues((previous) => {
       const next = { ...previous, [key]: value } as ShipmentFormInput;
 
@@ -88,7 +101,7 @@ export function useEntryForm({
         }
       }
 
-      return next;
+      return withPaymentRecdAutoFill(next, touched);
     });
   }
 
@@ -101,7 +114,10 @@ export function useEntryForm({
           ? Math.round(previous.vehicle_qnt * KL_TO_MT_FACTOR * 100) / 100
           : Math.round((previous.vehicle_qnt / KL_TO_MT_FACTOR) * 100) / 100;
 
-      return { ...previous, vehicle_qnt_unit: unit, vehicle_qnt: convertedQty };
+      return withPaymentRecdAutoFill(
+        { ...previous, vehicle_qnt_unit: unit, vehicle_qnt: convertedQty },
+        paymentRecdTouched,
+      );
     });
   }
 
@@ -114,7 +130,9 @@ export function useEntryForm({
 
     fetchRtkm(values.loaded_from, values.loaded_to).then((rtkm) => {
       if (cancelled || rtkm === null) return;
-      setValues((previous) => (previous.rtkm ? previous : { ...previous, rtkm }));
+      setValues((previous) =>
+        previous.rtkm ? previous : withPaymentRecdAutoFill({ ...previous, rtkm }, paymentRecdTouched),
+      );
     });
 
     return () => {

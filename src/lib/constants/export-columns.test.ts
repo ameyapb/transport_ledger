@@ -32,7 +32,7 @@ describe("EXPORT_COLUMNS", () => {
       "Cash Toll Received",
       "Toll Short",
       "Payment Status",
-      "Payment Recd",
+      "Trip Amount Received",
       "Payment Details (Bank & Date)",
       "Runsheet/ Bill No/ AP210",
       "Entry By",

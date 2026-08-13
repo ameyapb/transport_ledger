@@ -7,14 +7,21 @@ import { CurrencyInputGroup } from "./currency-input-group";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { formatCurrency } from "@/lib/format-currency";
 
 type EntryFormGroupPaymentProps = {
   values: ShipmentFormInput;
   onFieldChange: (key: keyof ShipmentFormInput, value: unknown) => void;
   paymentStatusOptions: string[];
+  suggestedPaymentRecd: number;
 };
 
-export function EntryFormGroupPayment({ values, onFieldChange, paymentStatusOptions }: EntryFormGroupPaymentProps) {
+export function EntryFormGroupPayment({
+  values,
+  onFieldChange,
+  paymentStatusOptions,
+  suggestedPaymentRecd,
+}: EntryFormGroupPaymentProps) {
   return (
     <EntryFormSectionCard icon={CreditCard} title="Payment">
       <EntryFormField>
@@ -34,12 +41,15 @@ export function EntryFormGroupPayment({ values, onFieldChange, paymentStatusOpti
       </EntryFormField>
 
       <EntryFormField>
-        <Label htmlFor="payment_recd">Payment Amount Received</Label>
+        <Label htmlFor="payment_recd">Trip Amount Received</Label>
         <CurrencyInputGroup
           id="payment_recd"
           value={values.payment_recd}
           onChange={(value) => onFieldChange("payment_recd", value)}
         />
+        <div className="font-mono text-[11px] text-muted-foreground">
+          Suggested: {formatCurrency(suggestedPaymentRecd)} (Bill Amount − Short Amount)
+        </div>
       </EntryFormField>
 
       <EntryFormField wide>

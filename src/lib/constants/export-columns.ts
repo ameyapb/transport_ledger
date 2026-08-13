@@ -67,7 +67,7 @@ export const EXPORT_COLUMNS: ExportColumnDefinition[] = [
   { key: "cash_toll_received", label: "Cash Toll Received", field: "cash_toll_received" },
   { key: "toll_short", label: "Toll Short", field: "toll_short" },
   { key: "payment_status", label: "Payment Status", field: "payment_status" },
-  { key: "payment_recd", label: "Payment Recd", field: "payment_recd" },
+  { key: "payment_recd", label: "Trip Amount Received", field: "payment_recd" },
   { key: "payment_details", label: "Payment Details (Bank & Date)", field: "payment_details" },
   { key: "runsheet_payment_details", label: "Runsheet/ Bill No/ AP210", field: "runsheet_payment_details" },
   { key: "entered_by", label: "Entry By", field: "entered_by" },
