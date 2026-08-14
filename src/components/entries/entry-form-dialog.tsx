@@ -88,6 +88,7 @@ export function EntryFormDialog({
     billAmountPreview,
     shortAmountPreview,
     tollShortPreview,
+    tollAmountTotalPreview,
     paymentStatusOptions,
   } =
     useEntryForm({
@@ -426,7 +427,7 @@ export function EntryFormDialog({
                       Route distance
                     </span>
                     <span className="text-[13px] font-medium tabular-nums">
-                      {values.rtkm > 0 ? `${values.rtkm} km` : "Not set"}
+                      {values.rtkm && values.rtkm > 0 ? `${values.rtkm} km` : "Not set"}
                     </span>
                   </div>
                   <div className="flex flex-col gap-0.5">
@@ -434,7 +435,7 @@ export function EntryFormDialog({
                       Load size
                     </span>
                     <span className="text-[13px] font-medium tabular-nums">
-                      {values.vehicle_qnt} {values.vehicle_qnt_unit}
+                      {values.vehicle_qnt === null ? "Not set" : `${values.vehicle_qnt} ${values.vehicle_qnt_unit}`}
                     </span>
                   </div>
                   <div className="h-px bg-border" />
@@ -442,7 +443,9 @@ export function EntryFormDialog({
                     <span className="text-[10.5px] font-semibold tracking-wide text-muted-foreground uppercase">
                       Toll amount
                     </span>
-                    <span className="text-[13px] font-medium tabular-nums">{formatCurrency(values.toll_amount)}</span>
+                    <span className="text-[13px] font-medium tabular-nums">
+                      {formatCurrency(tollAmountTotalPreview)}
+                    </span>
                   </div>
                   <div className="flex flex-col gap-0.5">
                     <span className="text-[10.5px] font-semibold tracking-wide text-muted-foreground uppercase">

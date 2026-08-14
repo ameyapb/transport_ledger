@@ -372,6 +372,30 @@ describe("EntryFormDialog - section rail and status pills", () => {
 
     expect(screen.getAllByText("₹17,400.00").length).toBeGreaterThan(0);
   });
+
+  it("shows Fastag Toll Amount plus Cash Toll Received as the Trip Summary Toll amount", async () => {
+    const entry: ShipmentFormInput & { id: string } = {
+      ...buildDefaultEntryFormValues("2026-08-10", null),
+      id: "entry-1",
+      shipment_no: "SHP-1",
+      toll_status: "Claimed",
+      toll_amount: 1000,
+      cash_toll_received: 250,
+    };
+
+    render(
+      <EntryFormDialog
+        open
+        onOpenChange={() => {}}
+        initialValues={entry}
+        lookups={baseLookups}
+        onSaved={vi.fn()}
+        defaults={buildDefaultEntryFormValues("2026-08-10", null)}
+      />,
+    );
+
+    expect(await screen.findByText("₹1,250.00")).toBeInTheDocument();
+  });
 });
 
 describe("EntryFormDialog - read-only mode", () => {

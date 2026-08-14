@@ -42,6 +42,7 @@ const baseInput = {
   toll_payment_status: "",
   cash_toll: 0,
   cash_toll_received: 0,
+  toll_amount_received_from_company: 0,
   payment_status: "Payment Pending",
   payment_recd: 0,
   payment_details: "",
@@ -107,6 +108,15 @@ describe("createShipment", () => {
 
     expect(mockFrom).toHaveBeenCalledWith("shipments");
     expect(result).toEqual({ success: true, id: "new-id" });
+  });
+
+  it("passes null-valued nullable fields through to the insert payload unchanged", async () => {
+    mockSingle.mockResolvedValue({ data: { id: "new-id" }, error: null });
+    const { createShipment } = await import("./save-shipment");
+
+    await createShipment({ ...baseInput, rate: null, toll_amount: null });
+
+    expect(mockInsert).toHaveBeenCalledWith(expect.objectContaining({ rate: null, toll_amount: null }));
   });
 });
 
