@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { EXPORT_COLUMNS, EXPORT_COLUMN_KEYS, DEFAULT_SELECTED_EXPORT_COLUMN_KEYS } from "./export-columns";
 
 describe("EXPORT_COLUMNS", () => {
-  it("has exactly 31 columns, reflecting the removal of Loading Refinery (client note #4) and addition of Cash Toll Received (client note #6)", () => {
-    expect(EXPORT_COLUMNS).toHaveLength(31);
+  it("has exactly 32 columns, reflecting the removal of Loading Refinery (client note #4) and addition of Cash Toll Received (client note #6) and Toll Amount Received from Company", () => {
+    expect(EXPORT_COLUMNS).toHaveLength(32);
     expect(EXPORT_COLUMNS.map((c) => c.label)).toEqual([
       "SR No",
       "Company Name",
@@ -30,6 +30,7 @@ describe("EXPORT_COLUMNS", () => {
       "Toll Payment Status",
       "Cash Toll Applicable",
       "Cash Toll Received",
+      "Toll Amount Received from Company",
       "Toll Short",
       "Payment Status",
       "Trip Amount Received",
@@ -41,7 +42,7 @@ describe("EXPORT_COLUMNS", () => {
 
   it("has unique keys and marks SR No as the only non-ShipmentRow field", () => {
     const keys = EXPORT_COLUMNS.map((c) => c.key);
-    expect(new Set(keys).size).toBe(31);
+    expect(new Set(keys).size).toBe(32);
     expect(EXPORT_COLUMNS.find((c) => c.label === "SR No")?.field).toBe("sr_no");
   });
 
@@ -65,6 +66,6 @@ describe("EXPORT_COLUMNS filterType", () => {
 
   it("marks every other column as a text filter", () => {
     const textKeys = EXPORT_COLUMNS.filter((c) => c.filterType === "text").map((c) => c.key);
-    expect(textKeys).toHaveLength(31 - 4 - 1);
+    expect(textKeys).toHaveLength(32 - 4 - 1);
   });
 });

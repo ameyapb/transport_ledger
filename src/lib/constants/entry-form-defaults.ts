@@ -29,6 +29,7 @@ export function buildDefaultEntryFormValues(
     toll_payment_status: "",
     cash_toll: null,
     cash_toll_received: null,
+    toll_amount_received_from_company: null,
     payment_status: "",
     payment_recd: null,
     payment_details: "",

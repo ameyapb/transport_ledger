@@ -37,6 +37,7 @@ export type ShipmentFormInput = {
   toll_payment_status: string;
   cash_toll: number | null;
   cash_toll_received: number | null;
+  toll_amount_received_from_company: number | null;
   payment_status: string;
   payment_recd: number | null;
   payment_details: string;

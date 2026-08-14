@@ -26,6 +26,7 @@ export type ExportColumnKey =
   | "toll_payment_status"
   | "cash_toll"
   | "cash_toll_received"
+  | "toll_amount_received_from_company"
   | "toll_short"
   | "payment_status"
   | "payment_recd"
@@ -68,6 +69,7 @@ export const EXPORT_COLUMNS: ExportColumnDefinition[] = [
   { key: "toll_payment_status", label: "Toll Payment Status", field: "toll_payment_status", filterType: "enum" },
   { key: "cash_toll", label: "Cash Toll Applicable", field: "cash_toll", filterType: "text" },
   { key: "cash_toll_received", label: "Cash Toll Received", field: "cash_toll_received", filterType: "text" },
+  { key: "toll_amount_received_from_company", label: "Toll Amount Received from Company", field: "toll_amount_received_from_company", filterType: "text" },
   { key: "toll_short", label: "Toll Short", field: "toll_short", filterType: "text" },
   { key: "payment_status", label: "Payment Status", field: "payment_status", filterType: "enum" },
   { key: "payment_recd", label: "Trip Amount Received", field: "payment_recd", filterType: "text" },

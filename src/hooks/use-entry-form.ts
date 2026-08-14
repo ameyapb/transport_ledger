@@ -71,6 +71,7 @@ export function useEntryForm({
         next.toll_payment_status = NOT_APPLICABLE_LABEL;
         next.cash_toll = null;
         next.cash_toll_received = null;
+        next.toll_amount_received_from_company = null;
       }
 
       return withPaymentRecdAutoFill(next, touched);

@@ -6,7 +6,7 @@ import { buildDefaultEntryFormValues } from "@/lib/constants/entry-form-defaults
 import { TOLL_STATUS_OPTIONS } from "@/lib/constants/entry-form";
 
 describe("EntryFormGroupToll", () => {
-  it("disables all 5 toll fields when not toll-applicable", () => {
+  it("disables all 6 toll fields when not toll-applicable", () => {
     render(
       <EntryFormGroupToll
         values={buildDefaultEntryFormValues("2026-08-10", null)}
@@ -17,10 +17,11 @@ describe("EntryFormGroupToll", () => {
     );
 
     expect(screen.getByLabelText(/toll status/i)).not.toBeDisabled();
-    expect(screen.getByLabelText(/toll amount/i)).toBeDisabled();
+    expect(screen.getByLabelText("Fastag Toll Amount")).toBeDisabled();
     expect(screen.getByLabelText(/toll payment status/i)).toBeDisabled();
     expect(screen.getByLabelText("Cash Toll Applicable")).toBeDisabled();
     expect(screen.getByLabelText("Cash Toll Received")).toBeDisabled();
+    expect(screen.getByLabelText("Toll Amount Received from Company")).toBeDisabled();
   });
 
   it("enables toll fields when toll-applicable", () => {
@@ -86,6 +87,41 @@ describe("EntryFormGroupToll", () => {
 
     const trigger = screen.getByRole("combobox", { name: /toll status/i });
     expect(trigger).not.toHaveTextContent("Legacy free text value");
+  });
+});
+
+describe("EntryFormGroupToll - Toll Amount Received from Company", () => {
+  it("renders Toll Amount Received from Company between Cash Toll Received and Toll Short", () => {
+    render(
+      <EntryFormGroupToll
+        values={{ ...buildDefaultEntryFormValues("2026-08-10", null), toll_amount_received_from_company: 300 }}
+        onFieldChange={vi.fn()}
+        isTollApplicable
+        tollShortPreview={0}
+      />,
+    );
+
+    const input = screen.getByLabelText(/toll amount received from company/i) as HTMLInputElement;
+    expect(input.value).toBe("300");
+  });
+
+  it("updates toll_amount_received_from_company on change", async () => {
+    const user = userEvent.setup();
+    const onFieldChange = vi.fn();
+
+    render(
+      <EntryFormGroupToll
+        values={buildDefaultEntryFormValues("2026-08-10", null)}
+        onFieldChange={onFieldChange}
+        isTollApplicable
+        tollShortPreview={0}
+      />,
+    );
+
+    const input = screen.getByLabelText(/toll amount received from company/i);
+    await user.type(input, "7");
+
+    expect(onFieldChange).toHaveBeenCalledWith("toll_amount_received_from_company", 7);
   });
 });
 

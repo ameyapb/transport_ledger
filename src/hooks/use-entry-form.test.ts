@@ -67,6 +67,16 @@ describe("useEntryForm - toll reactivity", () => {
     expect(result.current.values.toll_amount).toBe(500);
   });
 
+  it("resets toll_amount_received_from_company to null when toll_status is set to Not Applicable", () => {
+    const { result } = setup();
+
+    act(() => result.current.setField("toll_status", "Claimed"));
+    act(() => result.current.setField("toll_amount_received_from_company", 200));
+    act(() => result.current.setField("toll_status", NOT_APPLICABLE_LABEL));
+
+    expect(result.current.values.toll_amount_received_from_company).toBeNull();
+  });
+
   it("includes the Toll Reimbursement Pending option only when toll-applicable", () => {
     const { result } = setup();
 

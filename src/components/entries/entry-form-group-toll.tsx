@@ -102,6 +102,16 @@ export function EntryFormGroupToll({
       </EntryFormField>
 
       <EntryFormField>
+        <Label htmlFor="toll_amount_received_from_company">Toll Amount Received from Company</Label>
+        <CurrencyInputGroup
+          id="toll_amount_received_from_company"
+          value={values.toll_amount_received_from_company}
+          disabled={disabled || !isTollApplicable}
+          onChange={(value) => onFieldChange("toll_amount_received_from_company", value)}
+        />
+      </EntryFormField>
+
+      <EntryFormField>
         <ComputedValueCard
           icon={TrafficCone}
           label="Toll Short (auto)"
