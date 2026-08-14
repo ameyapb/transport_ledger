@@ -49,7 +49,7 @@ describe("EntriesTable Vehicle Qty column", () => {
         visibleColumnKeys={DEFAULT_VISIBLE_ENTRY_COLUMN_KEYS}
         onRowClick={vi.fn()}
         onDelete={vi.fn()}
-        onViewRow={vi.fn()}
+        onEditRow={vi.fn()}
         canEdit
         canDelete
       />,
@@ -68,7 +68,7 @@ describe("EntriesTable role gating", () => {
         visibleColumnKeys={DEFAULT_VISIBLE_ENTRY_COLUMN_KEYS}
         onRowClick={vi.fn()}
         onDelete={vi.fn()}
-        onViewRow={vi.fn()}
+        onEditRow={vi.fn()}
         canEdit
         canDelete
       />,
@@ -85,7 +85,7 @@ describe("EntriesTable role gating", () => {
         visibleColumnKeys={DEFAULT_VISIBLE_ENTRY_COLUMN_KEYS}
         onRowClick={vi.fn()}
         onDelete={vi.fn()}
-        onViewRow={vi.fn()}
+        onEditRow={vi.fn()}
         canEdit
         canDelete={false}
       />,
@@ -95,7 +95,7 @@ describe("EntriesTable role gating", () => {
     expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
   });
 
-  it("hides both Edit and Delete and disables row click when canEdit is false", async () => {
+  it("hides both Edit and Delete but still allows row click to view when canEdit is false", async () => {
     const onRowClick = vi.fn();
     const user = userEvent.setup();
     render(
@@ -104,7 +104,7 @@ describe("EntriesTable role gating", () => {
         visibleColumnKeys={DEFAULT_VISIBLE_ENTRY_COLUMN_KEYS}
         onRowClick={onRowClick}
         onDelete={vi.fn()}
-        onViewRow={vi.fn()}
+        onEditRow={vi.fn()}
         canEdit={false}
         canDelete={false}
       />,
@@ -114,14 +114,14 @@ describe("EntriesTable role gating", () => {
     expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
 
     await user.click(screen.getByText("MH01AB1234"));
-    expect(onRowClick).not.toHaveBeenCalled();
+    expect(onRowClick).toHaveBeenCalledWith("1");
   });
 });
 
-describe("EntriesTable view action", () => {
-  it("renders a View action that calls onViewRow without triggering row click", async () => {
-    const onViewRow = vi.fn();
+describe("EntriesTable row click", () => {
+  it("calls onRowClick (view) and not onEditRow when a row is clicked", async () => {
     const onRowClick = vi.fn();
+    const onEditRow = vi.fn();
     const user = userEvent.setup();
     render(
       <EntriesTable
@@ -129,49 +129,38 @@ describe("EntriesTable view action", () => {
         visibleColumnKeys={DEFAULT_VISIBLE_ENTRY_COLUMN_KEYS}
         onRowClick={onRowClick}
         onDelete={vi.fn()}
-        onViewRow={onViewRow}
+        onEditRow={onEditRow}
         canEdit
         canDelete
       />,
     );
 
-    await user.click(screen.getByRole("button", { name: "View" }));
+    await user.click(screen.getByText("MH01AB1234"));
 
-    expect(onViewRow).toHaveBeenCalledWith("1");
+    expect(onRowClick).toHaveBeenCalledWith("1");
+    expect(onEditRow).not.toHaveBeenCalled();
+  });
+
+  it("calls onEditRow and not onRowClick when the Edit action is clicked", async () => {
+    const onRowClick = vi.fn();
+    const onEditRow = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <EntriesTable
+        shipments={[shipment]}
+        visibleColumnKeys={DEFAULT_VISIBLE_ENTRY_COLUMN_KEYS}
+        onRowClick={onRowClick}
+        onDelete={vi.fn()}
+        onEditRow={onEditRow}
+        canEdit
+        canDelete
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Edit" }));
+
+    expect(onEditRow).toHaveBeenCalledWith("1");
     expect(onRowClick).not.toHaveBeenCalled();
-  });
-
-  it("still shows View when canEdit and canDelete are both false", () => {
-    render(
-      <EntriesTable
-        shipments={[shipment]}
-        visibleColumnKeys={DEFAULT_VISIBLE_ENTRY_COLUMN_KEYS}
-        onRowClick={vi.fn()}
-        onDelete={vi.fn()}
-        onViewRow={vi.fn()}
-        canEdit={false}
-        canDelete={false}
-      />,
-    );
-
-    expect(screen.getByRole("button", { name: "View" })).toBeInTheDocument();
-  });
-
-  it("hides View when canView is explicitly false", () => {
-    render(
-      <EntriesTable
-        shipments={[shipment]}
-        visibleColumnKeys={DEFAULT_VISIBLE_ENTRY_COLUMN_KEYS}
-        onRowClick={vi.fn()}
-        onDelete={vi.fn()}
-        onViewRow={vi.fn()}
-        canEdit
-        canDelete
-        canView={false}
-      />,
-    );
-
-    expect(screen.queryByRole("button", { name: "View" })).not.toBeInTheDocument();
   });
 });
 
@@ -183,7 +172,7 @@ describe("EntriesTable column visibility", () => {
         visibleColumnKeys={DEFAULT_VISIBLE_ENTRY_COLUMN_KEYS}
         onRowClick={vi.fn()}
         onDelete={vi.fn()}
-        onViewRow={vi.fn()}
+        onEditRow={vi.fn()}
         canEdit
         canDelete
       />,
@@ -202,7 +191,7 @@ describe("EntriesTable column visibility", () => {
         visibleColumnKeys={["vehicle_no", "driver_name", "rtkm", "loaded_from"]}
         onRowClick={vi.fn()}
         onDelete={vi.fn()}
-        onViewRow={vi.fn()}
+        onEditRow={vi.fn()}
         canEdit
         canDelete
       />,
@@ -221,7 +210,7 @@ describe("EntriesTable column visibility", () => {
         visibleColumnKeys={EXPORT_COLUMN_KEYS}
         onRowClick={vi.fn()}
         onDelete={vi.fn()}
-        onViewRow={vi.fn()}
+        onEditRow={vi.fn()}
         canEdit
         canDelete
       />,

@@ -241,9 +241,9 @@ export function EntriesPageClient({
           <EntriesTable
             shipments={filteredShipments}
             visibleColumnKeys={visibleColumnKeys}
-            onRowClick={openEditEntry}
+            onRowClick={openViewEntry}
             onDelete={setPendingDeleteId}
-            onViewRow={openViewEntry}
+            onEditRow={openEditEntry}
             rowDensity={rowDensity}
             canEdit={canEditEntries}
             canDelete={canDeleteEntries}

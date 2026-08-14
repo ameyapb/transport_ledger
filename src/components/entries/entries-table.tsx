@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -47,11 +47,10 @@ type EntriesTableProps = {
   visibleColumnKeys: ExportColumnKey[];
   onRowClick: (id: string) => void;
   onDelete: (id: string) => void;
-  onViewRow: (id: string) => void;
+  onEditRow: (id: string) => void;
   rowDensity?: TableRowDensity;
   canEdit: boolean;
   canDelete: boolean;
-  canView?: boolean;
 };
 
 type RenderColumn =
@@ -103,11 +102,10 @@ export function EntriesTable({
   visibleColumnKeys,
   onRowClick,
   onDelete,
-  onViewRow,
+  onEditRow,
   rowDensity = TABLE_ROW_DENSITY.COMFORTABLE,
   canEdit,
   canDelete,
-  canView = true,
 }: EntriesTableProps) {
   const cellClassName = TABLE_ROW_DENSITY_CELL_CLASSNAME[rowDensity];
   const renderColumns = buildRenderColumns(visibleColumnKeys);
@@ -144,11 +142,8 @@ export function EntriesTable({
             {shipments.map((shipment, rowIndex) => (
               <TableRow
                 key={shipment.id}
-                className={cn(
-                  "group border-b-border",
-                  canEdit ? "cursor-pointer hover:bg-white/3" : "cursor-default",
-                )}
-                onClick={() => canEdit && onRowClick(shipment.id)}
+                className="group cursor-pointer border-b-border hover:bg-white/3"
+                onClick={() => onRowClick(shipment.id)}
               >
                 {renderColumns.map((column) => {
                   if (column.kind === "route") {
@@ -176,21 +171,8 @@ export function EntriesTable({
                   );
                 })}
                 <TableCell className={cn(cellClassName, "text-right")}>
-                  {(canView || canEdit || canDelete) && (
+                  {(canEdit || canDelete) && (
                     <div className="flex justify-end gap-1 opacity-0 transition-opacity group-hover:opacity-100">
-                      {canView && (
-                        <button
-                          type="button"
-                          aria-label="View"
-                          className="flex size-7 items-center justify-center border border-transparent text-muted-foreground hover:border-border-strong hover:bg-accent hover:text-foreground"
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            onViewRow(shipment.id);
-                          }}
-                        >
-                          <Eye className="size-3.5" />
-                        </button>
-                      )}
                       {canEdit && (
                         <button
                           type="button"
@@ -198,7 +180,7 @@ export function EntriesTable({
                           className="flex size-7 items-center justify-center border border-transparent text-muted-foreground hover:border-border-strong hover:bg-accent hover:text-foreground"
                           onClick={(event) => {
                             event.stopPropagation();
-                            onRowClick(shipment.id);
+                            onEditRow(shipment.id);
                           }}
                         >
                           <Pencil className="size-3.5" />

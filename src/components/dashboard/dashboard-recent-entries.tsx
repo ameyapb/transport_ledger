@@ -37,6 +37,7 @@ export function DashboardRecentEntries({
   const [editingShipment, setEditingShipment] = useState<(ShipmentFormInput & { id: string }) | null>(
     null,
   );
+  const [isViewingReadOnly, setIsViewingReadOnly] = useState(false);
 
   const canEditEntries = currentUserRole === USER_ROLE_ADMIN || currentUserRole === USER_ROLE_USER;
 
@@ -50,6 +51,14 @@ export function DashboardRecentEntries({
     if (!canEditEntries) return;
     const shipment = shipments.find((row) => row.id === id) ?? null;
     setEditingShipment(shipment ? { ...toShipmentFormInput(shipment), id: shipment.id } : null);
+    setIsViewingReadOnly(false);
+    setDialogOpen(true);
+  }
+
+  function openViewEntry(id: string) {
+    const shipment = shipments.find((row) => row.id === id) ?? null;
+    setEditingShipment(shipment ? { ...toShipmentFormInput(shipment), id: shipment.id } : null);
+    setIsViewingReadOnly(true);
     setDialogOpen(true);
   }
 
@@ -58,10 +67,9 @@ export function DashboardRecentEntries({
       <EntriesTable
         shipments={shipments}
         visibleColumnKeys={DEFAULT_VISIBLE_ENTRY_COLUMN_KEYS}
-        onRowClick={openEditEntry}
+        onRowClick={openViewEntry}
         onDelete={() => {}}
-        onViewRow={() => {}}
-        canView={false}
+        onEditRow={openEditEntry}
         canEdit={canEditEntries}
         canDelete={DASHBOARD_RECENT_ENTRIES_CAN_DELETE}
       />
@@ -78,6 +86,7 @@ export function DashboardRecentEntries({
         onProductAdded={onProductAdded}
         onLoadingPartyNameAdded={onLoadingPartyNameAdded}
         onDriverAdded={onDriverAdded}
+        readOnly={isViewingReadOnly}
       />
     </>
   );

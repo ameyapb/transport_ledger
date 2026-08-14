@@ -158,7 +158,7 @@ describe("EntriesPageClient edit flow", () => {
     );
     const table = within(getVisibleTable(container));
 
-    await user.click(table.getByText("MH01AB1234"));
+    await user.click(table.getByRole("button", { name: "Edit" }));
     await user.click(await screen.findByRole("button", { name: "Save" }));
 
     expect(mockUpdateShipment).toHaveBeenCalledTimes(1);
@@ -166,6 +166,23 @@ describe("EntriesPageClient edit flow", () => {
     expect(input).not.toHaveProperty("bill_amount");
     expect(input).not.toHaveProperty("short_amount");
     expect(input).not.toHaveProperty("id");
+  });
+});
+
+describe("EntriesPageClient view flow", () => {
+  it("opens the entry in read-only mode when a row is clicked, with no Save button", async () => {
+    const shipments = [buildShipment({ id: "1", vehicle_no: "MH01AB1234" })];
+    const user = userEvent.setup();
+    const { container } = render(
+      <EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} currentUserRole={USER_ROLE_ADMIN} />,
+    );
+    const table = within(getVisibleTable(container));
+
+    await user.click(table.getByText("MH01AB1234"));
+
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Close" }).length).toBeGreaterThan(0);
+    expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument();
   });
 });
 

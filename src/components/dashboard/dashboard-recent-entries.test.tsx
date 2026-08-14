@@ -76,23 +76,7 @@ describe("DashboardRecentEntries", () => {
     expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
   });
 
-  it("opens the Edit Entry dialog on row click for an editing-capable role", async () => {
-    const user = userEvent.setup();
-    render(
-      <DashboardRecentEntries
-        shipments={[makeShipment({})]}
-        lookups={EMPTY_LOOKUPS}
-        lastEnteredBy={null}
-        currentUserRole={USER_ROLE_ADMIN}
-      />,
-    );
-
-    await user.click(screen.getByText("MH01AB1234"));
-
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
-  });
-
-  it("does not open the edit dialog on row click for a read-only role", async () => {
+  it("opens the entry in read-only view mode on row click, regardless of role", async () => {
     const user = userEvent.setup();
     render(
       <DashboardRecentEntries
@@ -105,6 +89,25 @@ describe("DashboardRecentEntries", () => {
 
     await user.click(screen.getByText("MH01AB1234"));
 
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Close" }).length).toBeGreaterThan(0);
+    expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument();
+  });
+
+  it("opens the entry in editable mode when the Edit action is clicked for an editing-capable role", async () => {
+    const user = userEvent.setup();
+    render(
+      <DashboardRecentEntries
+        shipments={[makeShipment({})]}
+        lookups={EMPTY_LOOKUPS}
+        lastEnteredBy={null}
+        currentUserRole={USER_ROLE_ADMIN}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Edit" }));
+
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
   });
 });
