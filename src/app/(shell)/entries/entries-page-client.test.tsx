@@ -15,6 +15,11 @@ vi.mock("@/lib/actions/save-shipment", async () => {
   return { ...actual, updateShipment: (...args: unknown[]) => mockUpdateShipment(...args) };
 });
 
+const mockDeleteShipment = vi.fn().mockResolvedValue({ success: true });
+vi.mock("@/lib/actions/delete-shipment", () => ({
+  deleteShipment: (...args: unknown[]) => mockDeleteShipment(...args),
+}));
+
 const VISIBLE_TABLE_SELECTOR = '[data-slot="table"]';
 
 function getVisibleTable(container: HTMLElement): HTMLElement {
@@ -161,6 +166,43 @@ describe("EntriesPageClient edit flow", () => {
     expect(input).not.toHaveProperty("bill_amount");
     expect(input).not.toHaveProperty("short_amount");
     expect(input).not.toHaveProperty("id");
+  });
+});
+
+describe("EntriesPageClient delete flow", () => {
+  it("does not delete until the confirm dialog is accepted", async () => {
+    mockDeleteShipment.mockClear();
+    const shipments = [buildShipment({ id: "1", vehicle_no: "MH01AB1234" })];
+    const user = userEvent.setup();
+    const { container } = render(
+      <EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} currentUserRole={USER_ROLE_ADMIN} />,
+    );
+    const table = within(getVisibleTable(container));
+
+    await user.click(table.getByRole("button", { name: "Delete" }));
+
+    expect(mockDeleteShipment).not.toHaveBeenCalled();
+    expect(screen.getByText("Are you sure you want to delete this entry?")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Delete" }));
+
+    expect(mockDeleteShipment).toHaveBeenCalledWith("1");
+  });
+
+  it("keeps the entry when the confirm dialog is cancelled", async () => {
+    mockDeleteShipment.mockClear();
+    const shipments = [buildShipment({ id: "1", vehicle_no: "MH01AB1234" })];
+    const user = userEvent.setup();
+    const { container } = render(
+      <EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} currentUserRole={USER_ROLE_ADMIN} />,
+    );
+    const table = within(getVisibleTable(container));
+
+    await user.click(table.getByRole("button", { name: "Delete" }));
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+    expect(mockDeleteShipment).not.toHaveBeenCalled();
+    expect(table.getByText("MH01AB1234")).toBeInTheDocument();
   });
 });
 

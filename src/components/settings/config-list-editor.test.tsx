@@ -52,16 +52,32 @@ describe("ConfigListEditor", () => {
     expect(mockAddConfigValue).toHaveBeenCalledWith("products", "Kerosene");
   });
 
-  it("removes the row from the list on a successful delete, without prompting for a PIN", async () => {
+  it("does not delete until the confirm dialog is accepted, and requires no PIN", async () => {
     mockDeleteConfigValue.mockResolvedValue({ success: true });
     const user = userEvent.setup();
     render(<ConfigListEditor label="Product" table="products" initialValues={initialValues} canManage />);
 
     await user.click(screen.getAllByRole("button", { name: /delete/i })[0]);
 
+    expect(mockDeleteConfigValue).not.toHaveBeenCalled();
+    expect(screen.getByText('Are you sure you want to delete "Diesel"?')).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Delete" }));
+
     expect(mockDeleteConfigValue).toHaveBeenCalledWith("products", "1");
     expect(await screen.findByText("Petrol")).toBeInTheDocument();
     expect(screen.queryByText("Diesel")).not.toBeInTheDocument();
+  });
+
+  it("keeps the value when the confirm dialog is cancelled", async () => {
+    const user = userEvent.setup();
+    render(<ConfigListEditor label="Product" table="products" initialValues={initialValues} canManage />);
+
+    await user.click(screen.getAllByRole("button", { name: /delete/i })[0]);
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+    expect(mockDeleteConfigValue).not.toHaveBeenCalled();
+    expect(screen.getByText("Diesel")).toBeInTheDocument();
   });
 
   it("filters the visible values as the user types in the search box", async () => {

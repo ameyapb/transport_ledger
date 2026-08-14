@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { EntriesTable } from "@/components/entries/entries-table";
 import { EntriesToolbar } from "@/components/entries/entries-toolbar";
+import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog";
 import { EntryTypeToggle, type EntryTypeValue } from "@/components/entries/entry-type-toggle";
 import { EntryFormDialog, type EntryFormLookups } from "@/components/entries/entry-form-dialog";
 import { ExportColumnsDialog } from "@/components/entries/export-columns-dialog";
@@ -67,6 +68,7 @@ export function EntriesPageClient({
   const [exportColumns, setExportColumns] = useState<ExportColumnKey[]>(DEFAULT_SELECTED_EXPORT_COLUMN_KEYS);
   const [entryType, setEntryType] = useState<EntryTypeValue>(ENTRIES_SUB_TABS.DAILY_LOADING);
   const [rowDensity, setRowDensity] = useState<TableRowDensity>(TABLE_ROW_DENSITY.COMFORTABLE);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 
   const filteredShipments = useMemo(
     () =>
@@ -156,6 +158,13 @@ export function EntriesPageClient({
     router.refresh();
   }
 
+  function confirmDelete() {
+    if (!pendingDeleteId) return;
+    const id = pendingDeleteId;
+    setPendingDeleteId(null);
+    handleDelete(id);
+  }
+
   return (
     <div className="flex flex-col gap-5.5 px-9 pt-7 pb-10">
       <div className="flex items-start justify-between gap-4">
@@ -197,7 +206,7 @@ export function EntriesPageClient({
           <EntriesTable
             shipments={filteredShipments}
             onRowClick={openEditEntry}
-            onDelete={handleDelete}
+            onDelete={setPendingDeleteId}
             rowDensity={rowDensity}
             canEdit={canEditEntries}
             canDelete={canDeleteEntries}
@@ -206,6 +215,15 @@ export function EntriesPageClient({
       ) : (
         <p className="p-8 text-muted-foreground">Coming in Phase 5.</p>
       )}
+
+      <ConfirmDeleteDialog
+        open={pendingDeleteId !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingDeleteId(null);
+        }}
+        onConfirm={confirmDelete}
+        description="Are you sure you want to delete this entry?"
+      />
 
       <EntriesPrintView rows={printRows} columns={printColumns} />
 

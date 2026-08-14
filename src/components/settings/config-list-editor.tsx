@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog";
 import { addConfigValue, deleteConfigValue } from "@/lib/actions/config-list";
 import type { ConfigListRow } from "@/lib/supabase/queries/config-lists";
 import type { ConfigListTable } from "@/lib/constants/shipment";
@@ -22,6 +23,7 @@ export function ConfigListEditor({ label, table, initialValues, canManage }: Con
   const [newValue, setNewValue] = useState("");
   const [search, setSearch] = useState("");
   const [addPopoverOpen, setAddPopoverOpen] = useState(false);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 
   const filteredValues = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -54,6 +56,13 @@ export function ConfigListEditor({ label, table, initialValues, canManage }: Con
 
     toast.success(`${label} value deleted`);
     setValues((current) => current.filter((row) => row.id !== id));
+  }
+
+  function confirmDelete() {
+    if (!pendingDeleteId) return;
+    const id = pendingDeleteId;
+    setPendingDeleteId(null);
+    handleDelete(id);
   }
 
   return (
@@ -116,7 +125,7 @@ export function ConfigListEditor({ label, table, initialValues, canManage }: Con
                     <button
                       type="button"
                       aria-label={`Delete ${row.value}`}
-                      onClick={() => handleDelete(row.id)}
+                      onClick={() => setPendingDeleteId(row.id)}
                       className="flex size-4.5 items-center justify-center text-muted-foreground hover:text-destructive"
                     >
                       <X className="size-3" />
@@ -128,6 +137,15 @@ export function ConfigListEditor({ label, table, initialValues, canManage }: Con
           )}
         </>
       )}
+
+      <ConfirmDeleteDialog
+        open={pendingDeleteId !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingDeleteId(null);
+        }}
+        onConfirm={confirmDelete}
+        description={`Are you sure you want to delete "${values.find((row) => row.id === pendingDeleteId)?.value ?? ""}"?`}
+      />
     </div>
   );
 }
