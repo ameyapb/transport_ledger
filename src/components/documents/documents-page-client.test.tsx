@@ -1,0 +1,61 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import { DocumentsPageClient } from "./documents-page-client";
+import type { DocPartition } from "@/lib/supabase/queries/documents";
+
+vi.mock("@/lib/actions/update-doc-cell", () => ({
+  updateDocCellValue: vi.fn().mockResolvedValue({ success: true }),
+}));
+vi.mock("@/lib/actions/update-doc-row-ignore-age", () => ({
+  updateDocRowIgnoreAge: vi.fn().mockResolvedValue({ success: true }),
+}));
+vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
+
+const partitions: DocPartition[] = [
+  {
+    id: "p1",
+    name: "Vehicle Documents",
+    sortOrder: 1,
+    ageColumn: "regDate",
+    columns: [{ id: "c1", key: "registrationNo", label: "Registration No", type: "text", sortOrder: 1 }],
+    rows: [
+      { id: "r1", values: { registrationNo: "MH04KF8754" }, ignoreAge: false },
+      { id: "r2", values: { registrationNo: "MH04KF9999" }, ignoreAge: false },
+    ],
+  },
+  {
+    id: "p2",
+    name: "DSC",
+    sortOrder: 2,
+    ageColumn: null,
+    columns: [{ id: "c2", key: "name", label: "Name", type: "text", sortOrder: 1 }],
+    rows: [{ id: "r3", values: { name: "Director A" }, ignoreAge: false }],
+  },
+];
+
+describe("DocumentsPageClient", () => {
+  it("renders one tab per partition with a row-count badge", () => {
+    render(<DocumentsPageClient partitions={partitions} warnDays={30} editable />);
+
+    expect(screen.getByRole("tab", { name: /Vehicle Documents/ })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /DSC/ })).toBeInTheDocument();
+    expect(screen.getByText("2")).toBeInTheDocument(); // Vehicle Documents row count
+    expect(screen.getByText("1")).toBeInTheDocument(); // DSC row count
+  });
+
+  it("defaults to showing the first partition's table", () => {
+    render(<DocumentsPageClient partitions={partitions} warnDays={30} editable />);
+
+    expect(screen.getByDisplayValue("MH04KF8754")).toBeInTheDocument();
+  });
+
+  it("switches the visible table when a different tab is clicked", async () => {
+    const user = userEvent.setup();
+    render(<DocumentsPageClient partitions={partitions} warnDays={30} editable />);
+
+    await user.click(screen.getByRole("tab", { name: /DSC/ }));
+
+    expect(screen.getByDisplayValue("Director A")).toBeInTheDocument();
+  });
+});
