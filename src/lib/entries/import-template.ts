@@ -29,6 +29,7 @@ const SAMPLE_SHIPMENT_FORM_INPUT: ShipmentFormInput = {
   toll_payment_status: "Paid",
   cash_toll: 0,
   cash_toll_received: 0,
+  toll_amount_received_from_company: 0,
   payment_status: "Pending",
   payment_recd: 0,
   payment_details: "",

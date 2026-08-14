@@ -36,6 +36,7 @@ function buildShipment(overrides: Partial<ShipmentRow> = {}): ShipmentRow {
     toll_payment_status: "",
     cash_toll: 0,
     cash_toll_received: 0,
+    toll_amount_received_from_company: 0,
     toll_short: 0,
     payment_status: "",
     payment_recd: 0,
@@ -81,13 +82,18 @@ describe("normalizeCsvRow", () => {
 
   it("reports invalidNumericFields for a non-empty unparseable numeric value", () => {
     const { input, invalidNumericFields } = normalizeCsvRow({ "Vehicle No": "MH01AB1234", Rate: "abc" });
-    expect(input.rate).toBe(0);
+    expect(input.rate).toBeNull();
     expect(invalidNumericFields).toEqual([{ field: "rate", rawValue: "abc" }]);
   });
 
-  it("does not report invalidNumericFields for a blank value that defaults to 0", () => {
+  it("does not report invalidNumericFields for a blank value that defaults to null", () => {
     const { invalidNumericFields } = normalizeCsvRow({ "Vehicle No": "MH01AB1234", Rate: "" });
     expect(invalidNumericFields).toEqual([]);
+  });
+
+  it("parses a blank CSV cell for a numeric field as null, not 0", () => {
+    const { input } = normalizeCsvRow({ "Vehicle No": "MH01AB1234", Rate: "" });
+    expect(input.rate).toBeNull();
   });
 
   it("does not report invalidNumericFields for a valid numeric value", () => {
@@ -110,12 +116,20 @@ describe("IMPORTABLE_SHIPMENT_FORM_FIELDS", () => {
 });
 
 describe("toShipmentFormInput", () => {
-  it("coerces a null numeric field (e.g. cash_toll_received on a pre-existing row) to 0", () => {
-    const row = buildShipment({ cash_toll_received: null as unknown as number });
+  it("passes through an explicit null numeric field as null", () => {
+    const row = buildShipment({ cash_toll_received: null });
 
     const input = toShipmentFormInput(row);
 
-    expect(input.cash_toll_received).toBe(0);
+    expect(input.cash_toll_received).toBeNull();
+  });
+
+  it("coerces an undefined numeric field to null, not 0", () => {
+    const row = { ...buildShipment(), rate: undefined } as unknown as ShipmentRow;
+
+    const input = toShipmentFormInput(row);
+
+    expect(input.rate).toBeNull();
   });
 
   it("leaves a populated numeric field untouched", () => {

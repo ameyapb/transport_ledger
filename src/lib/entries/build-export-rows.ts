@@ -30,9 +30,11 @@ export function buildExportRows(
       if (column.field === "sr_no") {
         row[column.key] = index + 1;
       } else if (column.field === "vehicle_qnt") {
-        row[column.key] = `${shipment.vehicle_qnt} ${shipment.vehicle_qnt_unit}`.trim();
+        row[column.key] =
+          shipment.vehicle_qnt === null ? "" : `${shipment.vehicle_qnt} ${shipment.vehicle_qnt_unit}`.trim();
       } else {
-        row[column.key] = shipment[column.field] as string | number;
+        const value = shipment[column.field];
+        row[column.key] = (value === null ? "" : value) as string | number;
       }
     }
     return row;

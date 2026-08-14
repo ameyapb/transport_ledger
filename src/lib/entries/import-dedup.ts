@@ -10,6 +10,7 @@ const NUMERIC_FORM_FIELDS = new Set<keyof ShipmentFormInput>([
   "toll_amount",
   "cash_toll",
   "cash_toll_received",
+  "toll_amount_received_from_company",
   "payment_recd",
 ]);
 
@@ -31,7 +32,7 @@ export function toShipmentFormInput(row: ShipmentFormInput): ShipmentFormInput {
   for (const field of IMPORTABLE_SHIPMENT_FORM_FIELDS) {
     const value = row[field];
     (input as Record<string, unknown>)[field] =
-      NUMERIC_FORM_FIELDS.has(field) && (value === null || value === undefined) ? 0 : value;
+      NUMERIC_FORM_FIELDS.has(field) && (value === null || value === undefined) ? null : value;
   }
   return input;
 }
@@ -60,10 +61,17 @@ export function normalizeCsvRow(labeledRow: Record<string, string>): {
     if (!field) continue;
 
     if (NUMERIC_FORM_FIELDS.has(field)) {
-      const parsed = Number(rawValue);
-      (input as Record<string, number>)[field] = parsed || 0;
-      if (rawValue.trim() !== "" && Number.isNaN(parsed)) {
-        invalidNumericFields.push({ field, rawValue });
+      const trimmed = rawValue.trim();
+      if (trimmed === "") {
+        (input as Record<string, number | null>)[field] = null;
+      } else {
+        const parsed = Number(trimmed);
+        if (Number.isNaN(parsed)) {
+          invalidNumericFields.push({ field, rawValue });
+          (input as Record<string, number | null>)[field] = null;
+        } else {
+          (input as Record<string, number | null>)[field] = parsed;
+        }
       }
     } else {
       (input as Record<string, string>)[field] = rawValue ?? "";
