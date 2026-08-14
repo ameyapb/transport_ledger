@@ -117,12 +117,32 @@
 
 **Goal:** Generic expiry/renewal tracker, extensible without schema migrations.
 
-- 5 seeded partitions (Vehicle Documents, DSC, Company Insurance, Personal Insurance, Fixed Deposits) migrated from POC seed data.
-- Expiry status rules (§7.1): Expired/Warning/OK coloring, user-configurable `warnDays` — fixed so `0` is a valid value (fixes §7.1 known bug).
-- Vehicle age rule (§7.2): 8-year rule, "Ignore Age" checkbox.
-- Extensibility: Add Row / Add Column / Add Partition, all live-saving.
-- App-wide alert banner (dismissible, shows expired/warning counts) + Documents nav badge.
-- Soft-delete + role-gated delete (Admin only), same pattern established in Phase 2.
+**Status:** split into sub-plans, executed one at a time rather than as a single pass (same approach as Phases 1-3).
+
+### Sub-plan 1 — Schema + seed data ([design](superpowers/specs/2026-08-14-phase4-subplan1-documents-schema-seed-design.md), [plan](superpowers/plans/2026-08-14-phase4-subplan1-documents-schema-seed.md))
+- Tables: `doc_partitions` (id, name, sort_order, age_column, `deleted_at`), `doc_columns` (id, partition_id, key, label, type: text/number/date, sort_order, `deleted_at`, unique active `(partition_id, key)` index), `doc_rows` (id, partition_id, `values` jsonb keyed by column key, `ignore_age` bool, `deleted_at`, `updated_at` via the existing `set_updated_at()` trigger).
+- JSONB-per-row storage, not EAV: Add Column only appends `doc_columns` metadata — no migration, no backfill write — existing rows simply read as blank/undefined for a key not yet present in their `values` blob.
+- A single global `app_settings` key-value table (generic, reusable for future settings), seeded with `warn_days = '30'`; schema itself does not constrain the value away from `'0'` (fixes the §7.1 known bug at the source instead of working around it in the UI) — interpreting `0` as "disable the warning window" is a sub-plan 2 concern.
+- Seed migration: 5 partitions + their 46 columns + the POC's 63 seed rows (Vehicle Documents 43, DSC 3, Company Insurance 6, Personal Insurance 11, Fixed Deposits 0), with `regDate` flagged as the age column on Vehicle Documents only, generated programmatically from the POC's `DOCUMENT_PARTITIONS_SEED` array (not hand-transcribed) and imported verbatim including known source-spreadsheet artifacts (pre-1970 sentinel dates, a literal `"-"` value, one scientific-notation policy number stored as text) — not corrected in this sub-plan.
+- RLS: `doc_partitions`/`doc_columns`/`doc_rows` mirror the `shipments` matrix (select for any authenticated user, insert/update for admin+user); `app_settings` is select for any authenticated user, update admin-only.
+- All 4 tables live in the single master migration file `supabase/migrations/0001_phase1_shipments_and_config.sql`, applied to the live Supabase project. **Complete**, full test suite passing (453 tests), `tsc` clean, `npm run lint` has only the same 2 pre-existing errors noted in prior phases (`use-entry-form.ts`, `use-local-storage-state.ts`), unrelated to this change.
+
+### Sub-plan 2 — Core table view + expiry/age status rules
+- Documents nav page: partition switcher (tabs, matching the Entries/Statement of Bills sub-tab pattern), generic table rendering columns from `doc_columns` and cell values from `doc_rows.values`.
+- Expiry status rules (§7.1): Expired/Warning/OK coloring per date cell, driven by the global `warnDays`.
+- Vehicle age rule (§7.2): 8-year computed age status on `regDate`, per-row "Ignore Age" checkbox exempting that row from the rule.
+- Every cell is a live, auto-saving input (debounced write per cell) — no explicit Save step, per §7.3.
+
+### Sub-plan 3 — Extensibility (Add Row / Add Column / Add Partition)
+- Add Row: appends a blank row with all current partition columns present.
+- Add Column: label + type (text/number/date), key auto-slugified from the label, duplicate-key names rejected via toast, existing rows backfilled blank for the new key.
+- Add Partition: creates a new named section starting with a single "Name" text column, extensible via Add Column from there.
+- Soft-delete + role-gated delete (Admin only) for doc rows, same pattern established in Phase 2.
+
+### Sub-plan 4 — App-wide alert banner + nav badge
+- Aggregation across every partition's date/age statuses into a single expired-count + warning-count pair.
+- Dismissible banner (§7.4, session-only dismiss) rendered in the shell layout, visible below the header regardless of which tab is active.
+- Documents nav badge shows the same total count.
 
 **Exit criteria:** Documents tab fully usable, alert banner working app-wide even though other tabs are already live.
 
