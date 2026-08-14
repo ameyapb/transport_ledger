@@ -5,6 +5,6 @@ const INDIAN_RUPEE_FORMATTER = new Intl.NumberFormat("en-IN", {
   maximumFractionDigits: 2,
 });
 
-export function formatCurrency(amountInRupees: number): string {
-  return INDIAN_RUPEE_FORMATTER.format(amountInRupees);
+export function formatCurrency(amountInRupees: number | null): string {
+  return INDIAN_RUPEE_FORMATTER.format(amountInRupees ?? 0);
 }

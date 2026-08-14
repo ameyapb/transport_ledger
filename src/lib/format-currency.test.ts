@@ -17,4 +17,8 @@ describe("formatCurrency", () => {
   it("formats zero", () => {
     expect(formatCurrency(0)).toBe("₹0.00");
   });
+
+  it("formats null as the same output as 0", () => {
+    expect(formatCurrency(null)).toBe(formatCurrency(0));
+  });
 });
