@@ -42,7 +42,7 @@ No changes to `src/lib/entries/filter-entries.ts` (matching logic already handle
 **Interfaces:**
 - Produces: `FILTERS_POPOVER_TITLE: string`, `FILTERS_POPOVER_CLEAR_ALL_LABEL: string`, `FILTERS_POPOVER_FIELD_SEARCH_PLACEHOLDER: string`, `FILTERS_POPOVER_TRIGGER_LABEL: string`, `FILTER_ENUM_ANY_LABEL: string`, `FILTER_ENUM_ANY_VALUE: "" ` (empty string sentinel for "unset"), `ACTIVE_FILTER_REMOVE_LABEL: string` (renamed from `COLUMN_FILTER_REMOVE_LABEL`).
 
-- [ ] **Step 1: Remove the column-filter-builder-only constants**
+- [x] **Step 1: Remove the column-filter-builder-only constants**
 
 In `src/lib/constants/entries-filter.ts`, delete these (no longer used once the disclosure panel is gone):
 
@@ -61,7 +61,7 @@ Keep `COLUMN_FILTER_REMOVE_LABEL` but rename it to `ACTIVE_FILTER_REMOVE_LABEL` 
 export const ACTIVE_FILTER_REMOVE_LABEL = "Remove filter";
 ```
 
-- [ ] **Step 2: Add the new popover constants**
+- [x] **Step 2: Add the new popover constants**
 
 Add below `COLUMNS_POPOVER_SEARCH_PLACEHOLDER` (keep the same naming convention as the Columns popover constants). The enum dropdowns reuse the existing `ENTRIES_FILTER_STATUS_OPTIONS` list (`all`/`paid`/`partial`/`pending`, with `all` rendering as "All") from the same file, so no separate "Any" constant is needed:
 
@@ -72,12 +72,12 @@ export const FILTERS_POPOVER_CLEAR_ALL_LABEL = "Clear all";
 export const FILTERS_POPOVER_FIELD_SEARCH_PLACEHOLDER = "Filter fields...";
 ```
 
-- [ ] **Step 3: Verify the file compiles**
+- [x] **Step 3: Verify the file compiles**
 
 Run: `npx tsc --noEmit`
 Expected: errors only in files that reference the deleted constants (`entries-toolbar.tsx`) — those are fixed in Task 3. No errors in `entries-filter.ts` itself.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add src/lib/constants/entries-filter.ts
@@ -96,7 +96,7 @@ git commit -m "refactor: swap column-filter-builder constants for unified filter
 - Consumes: `EXPORT_COLUMNS`, `COLUMN_GROUP_LABEL`, `type ColumnGroup`, `type ExportColumnKey`, `type ExportColumnDefinition` from `@/lib/constants/export-columns`; `type ColumnFilter`, `type ColumnFilterDateRangeValue` from `@/lib/entries/filter-entries`; `ENTRIES_FILTER_STATUS_OPTIONS`, `ENTRIES_STATUS_FILTER_ALL` from `@/lib/entries/filter-entries` and `@/lib/constants/entries-filter`; `FILTERS_POPOVER_*` constants from Task 1; `Popover`, `PopoverContent`, `PopoverTrigger` from `@/components/ui/popover`; `Select`, `SelectContent`, `SelectItem`, `SelectTrigger`, `SelectValue` from `@/components/ui/select`; `Input` from `@/components/ui/input`; `Button` from `@/components/ui/button`.
 - Produces: `FiltersPopover` component with props `{ columnFilters: ColumnFilter[]; onColumnFiltersChange: (filters: ColumnFilter[]) => void }`. Later tasks (`entries-toolbar.tsx`) import this and pass `columnFilters`/`onColumnFiltersChange` straight through from their own same-named props.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Create `src/components/entries/filters-popover.test.tsx`:
 
@@ -236,12 +236,12 @@ describe("FiltersPopover", () => {
 });
 ```
 
-- [ ] **Step 2: Run the tests to verify they fail**
+- [x] **Step 2: Run the tests to verify they fail**
 
 Run: `npx vitest run src/components/entries/filters-popover.test.tsx`
 Expected: FAIL — `filters-popover.tsx` does not exist yet.
 
-- [ ] **Step 3: Implement `FiltersPopover`**
+- [x] **Step 3: Implement `FiltersPopover`**
 
 Create `src/components/entries/filters-popover.tsx`:
 
@@ -449,12 +449,12 @@ export function FiltersPopover({ columnFilters, onColumnFiltersChange }: Filters
 }
 ```
 
-- [ ] **Step 4: Run the tests to verify they pass**
+- [x] **Step 4: Run the tests to verify they pass**
 
 Run: `npx vitest run src/components/entries/filters-popover.test.tsx`
 Expected: PASS for all cases. If the "Payment Status" combobox test fails because `SelectValue` doesn't render the label text needed for the accessible name lookup used elsewhere, check `column-visibility-popover.tsx`'s own `Select` usage in `entries-toolbar.tsx` for the exact `aria-label` wiring pattern already proven to work with Radix `SelectTrigger`.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/components/entries/filters-popover.tsx src/components/entries/filters-popover.test.tsx
@@ -475,7 +475,7 @@ git commit -m "feat: add unified FiltersPopover component"
 - Consumes: `type ColumnFilter` from `@/lib/entries/filter-entries`; `EXPORT_COLUMNS` from `@/lib/constants/export-columns`; `ENTRIES_FILTER_STATUS_OPTIONS` and `ACTIVE_FILTER_REMOVE_LABEL` from `@/lib/constants/entries-filter`; `Badge` from `@/components/ui/badge`; `X` icon from `lucide-react`; `FiltersPopover` from Task 2.
 - Produces: `ActiveFilterChips` component with props `{ columnFilters: ColumnFilter[]; onColumnFiltersChange: (filters: ColumnFilter[]) => void }` and exported helper `describeColumnFilter(filter: ColumnFilter): string` (moved from `entries-toolbar.tsx`, same signature/behavior as today). `EntriesToolbar`'s new prop shape: drops `paymentStatus`, `onPaymentStatusChange`, `tollStatus`, `onTollStatusChange`; keeps `search`, `onSearchChange`, `rowDensity`, `onRowDensityChange`, `isExportFilterActive`, `onClearExportFilter`, `visibleColumnKeys`, `onVisibleColumnKeysChange`, `columnFilters`, `onColumnFiltersChange`.
 
-- [ ] **Step 1: Write the failing test for `ActiveFilterChips`**
+- [x] **Step 1: Write the failing test for `ActiveFilterChips`**
 
 Create `src/components/entries/active-filter-chips.test.tsx`:
 
@@ -535,12 +535,12 @@ describe("ActiveFilterChips", () => {
 });
 ```
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 Run: `npx vitest run src/components/entries/active-filter-chips.test.tsx`
 Expected: FAIL — `active-filter-chips.tsx` does not exist yet.
 
-- [ ] **Step 3: Implement `ActiveFilterChips`**
+- [x] **Step 3: Implement `ActiveFilterChips`**
 
 Create `src/components/entries/active-filter-chips.tsx` (this is `describeColumnFilter` plus the chip-rendering JSX, moved verbatim out of `entries-toolbar.tsx:66-84,349-365`):
 
@@ -605,19 +605,19 @@ export function ActiveFilterChips({ columnFilters, onColumnFiltersChange }: Acti
 }
 ```
 
-- [ ] **Step 4: Run the test to verify it passes**
+- [x] **Step 4: Run the test to verify it passes**
 
 Run: `npx vitest run src/components/entries/active-filter-chips.test.tsx`
 Expected: PASS.
 
-- [ ] **Step 5: Commit the extraction**
+- [x] **Step 5: Commit the extraction**
 
 ```bash
 git add src/components/entries/active-filter-chips.tsx src/components/entries/active-filter-chips.test.tsx
 git commit -m "refactor: extract ActiveFilterChips and describeColumnFilter from EntriesToolbar"
 ```
 
-- [ ] **Step 6: Rewrite `entries-toolbar.test.tsx` for the new toolbar shape**
+- [x] **Step 6: Rewrite `entries-toolbar.test.tsx` for the new toolbar shape**
 
 Replace the full contents of `src/components/entries/entries-toolbar.test.tsx`:
 
@@ -757,12 +757,12 @@ describe("EntriesToolbar unified filters", () => {
 });
 ```
 
-- [ ] **Step 7: Run the toolbar test to verify it fails**
+- [x] **Step 7: Run the toolbar test to verify it fails**
 
 Run: `npx vitest run src/components/entries/entries-toolbar.test.tsx`
 Expected: FAIL — `entries-toolbar.tsx` still has the old props/pills/builder.
 
-- [ ] **Step 8: Rewrite `entries-toolbar.tsx`**
+- [x] **Step 8: Rewrite `entries-toolbar.tsx`**
 
 Replace the full contents of `src/components/entries/entries-toolbar.tsx`:
 
@@ -888,12 +888,12 @@ export function EntriesToolbar({
 }
 ```
 
-- [ ] **Step 9: Run the toolbar test to verify it passes**
+- [x] **Step 9: Run the toolbar test to verify it passes**
 
 Run: `npx vitest run src/components/entries/entries-toolbar.test.tsx`
 Expected: PASS for all cases.
 
-- [ ] **Step 10: Commit**
+- [x] **Step 10: Commit**
 
 ```bash
 git add src/components/entries/entries-toolbar.tsx src/components/entries/entries-toolbar.test.tsx
@@ -911,7 +911,7 @@ git commit -m "feat: replace payment/toll pills and column-filter builder with u
 - Consumes: `EntriesToolbar`'s new prop shape from Task 3 (no `paymentStatus`/`tollStatus` props).
 - Produces: no new exports; internal state shape change only.
 
-- [ ] **Step 1: Remove the separate payment/toll status state and merge step**
+- [x] **Step 1: Remove the separate payment/toll status state and merge step**
 
 In `src/app/(shell)/entries/entries-page-client.tsx`, delete lines 68-73 (`paymentStatusFilter`/`tollStatusFilter` `useState` declarations) and lines 85-94 (the `statusColumnFilters` `useMemo`). Rename `genericColumnFilters`/`setGenericColumnFilters` (line 83) to `columnFilters`/`setColumnFilters` since it's no longer "generic" relative to a separate status filter — it's the only filter array now:
 
@@ -919,7 +919,7 @@ In `src/app/(shell)/entries/entries-page-client.tsx`, delete lines 68-73 (`payme
 const [columnFilters, setColumnFilters] = useState<ColumnFilter[]>([]);
 ```
 
-- [ ] **Step 2: Update `filteredShipments` to use `columnFilters` directly**
+- [x] **Step 2: Update `filteredShipments` to use `columnFilters` directly**
 
 Replace the `filteredShipments` `useMemo` (lines 96-106):
 
@@ -937,7 +937,7 @@ const filteredShipments = useMemo(
 );
 ```
 
-- [ ] **Step 3: Remove the now-unused `EntriesStatusFilterValue`/`ENTRIES_STATUS_FILTER_ALL` import**
+- [x] **Step 3: Remove the now-unused `EntriesStatusFilterValue`/`ENTRIES_STATUS_FILTER_ALL` import**
 
 In the import from `@/lib/entries/filter-entries` (lines 24-29), drop `ENTRIES_STATUS_FILTER_ALL` and `type EntriesStatusFilterValue` — neither is referenced anywhere else in this file after Step 1:
 
@@ -945,7 +945,7 @@ In the import from `@/lib/entries/filter-entries` (lines 24-29), drop `ENTRIES_S
 import { filterEntries, type ColumnFilter } from "@/lib/entries/filter-entries";
 ```
 
-- [ ] **Step 4: Update the `EntriesToolbar` usage**
+- [x] **Step 4: Update the `EntriesToolbar` usage**
 
 Replace the `EntriesToolbar` JSX block (lines 224-239) to drop the four removed props and use the renamed state:
 
@@ -964,17 +964,17 @@ Replace the `EntriesToolbar` JSX block (lines 224-239) to drop the four removed 
 />
 ```
 
-- [ ] **Step 5: Type-check the whole project**
+- [x] **Step 5: Type-check the whole project**
 
 Run: `npx tsc --noEmit`
 Expected: no errors. This confirms no other file still references the removed `paymentStatus`/`tollStatus` props or `COLUMN_FILTER_EXCLUDED_KEYS`/builder constants from Task 1.
 
-- [ ] **Step 6: Run the full test suite**
+- [x] **Step 6: Run the full test suite**
 
 Run: `npx vitest run`
 Expected: all tests PASS, including `entries-page-client` tests if any exist (check for `entries-page-client.test.tsx`; if present, it likely doesn't reference the removed props directly since it renders through `EntriesToolbar`, but confirm no failures).
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add "src/app/(shell)/entries/entries-page-client.tsx"
@@ -987,30 +987,30 @@ git commit -m "refactor: drive entries filtering off a single columnFilters arra
 
 **Files:** none (verification only).
 
-- [ ] **Step 1: Start the dev server**
+- [x] **Step 1: Start the dev server**
 
 Run: `npm run dev`
 
-- [ ] **Step 2: Navigate to the Entries page and open the Filters popover**
+- [x] **Step 2: Navigate to the Entries page and open the Filters popover**
 
 Confirm:
 - The toolbar shows a "Filters" button (no separate Payment/Toll pills, no "More filters" button).
 - Clicking "Filters" opens a popover with fields grouped under Identity / Route & Cargo / Quantity & Rate / Billing / Toll / Payment headers, matching the Columns popover's grouping visually.
 - Payment Status and Toll Status appear as dropdown rows inside the popover, not as separate pills.
 
-- [ ] **Step 3: Verify live-update behavior**
+- [x] **Step 3: Verify live-update behavior**
 
 Type into the Vehicle No field inside the popover and confirm the table filters immediately without needing to click an Apply button. Change the Payment Status dropdown to "Paid" and confirm the table updates immediately.
 
-- [ ] **Step 4: Verify chips and Clear all**
+- [x] **Step 4: Verify chips and Clear all**
 
 Confirm active filters appear as removable chips below the toolbar row. Click a chip's remove button and confirm the filter clears and the table updates. Reopen the popover with 2+ filters active, click "Clear all," and confirm every chip disappears and the table shows all rows again.
 
-- [ ] **Step 5: Verify the field-search box inside the popover**
+- [x] **Step 5: Verify the field-search box inside the popover**
 
 Type a partial field name (e.g. "toll") into the popover's field-search box and confirm only Toll-group fields (and any other field whose label contains "toll") remain visible.
 
-- [ ] **Step 6: Check for console errors**
+- [x] **Step 6: Check for console errors**
 
 Open the browser devtools console and confirm no errors or warnings were introduced by this change.
 
