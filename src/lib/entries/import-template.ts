@@ -46,7 +46,7 @@ export function buildImportTemplateCsv(): string {
   const sampleRow: Record<string, string | number> = {};
   for (const column of IMPORTABLE_COLUMNS) {
     const value = SAMPLE_SHIPMENT_FORM_INPUT[column.field as keyof ShipmentFormInput];
-    sampleRow[column.label] = typeof value === "boolean" ? String(value) : value;
+    sampleRow[column.label] = typeof value === "boolean" ? String(value) : (value ?? "");
   }
 
   const csv = Papa.unparse([sampleRow], { columns: labels, quotes: true, header: true });
