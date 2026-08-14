@@ -25,6 +25,7 @@ type EntryFormGroupShipmentVehicleProps = {
   isNewDriver: boolean;
   isDuplicateShipmentNo: boolean;
   isDuplicateLrNo: boolean;
+  disabled?: boolean;
 };
 
 export function EntryFormGroupShipmentVehicle({
@@ -35,6 +36,7 @@ export function EntryFormGroupShipmentVehicle({
   isDuplicateLrNo,
   isNewVehicle,
   isNewDriver,
+  disabled = false,
 }: EntryFormGroupShipmentVehicleProps) {
   return (
     <EntryFormSectionCard icon={Truck} title="Shipment & Vehicle">
@@ -44,13 +46,18 @@ export function EntryFormGroupShipmentVehicle({
           value={values.entered_by}
           onChange={(value) => onFieldChange("entered_by", value)}
           suggestions={suggestions.enteredBy}
+          disabled={disabled}
         />
       </EntryFormField>
 
       <EntryFormField>
         <Label htmlFor="company_name">Company Name</Label>
-        <Select value={values.company_name} onValueChange={(value) => onFieldChange("company_name", value)}>
-          <SelectTrigger id="company_name" aria-label="Company Name">
+        <Select
+          value={values.company_name}
+          onValueChange={(value) => onFieldChange("company_name", value)}
+          disabled={disabled}
+        >
+          <SelectTrigger id="company_name" aria-label="Company Name" disabled={disabled}>
             <SelectValue placeholder="Select company" />
           </SelectTrigger>
           <SelectContent>
@@ -69,6 +76,7 @@ export function EntryFormGroupShipmentVehicle({
           id="date_of_loading"
           type="date"
           value={values.date_of_loading}
+          disabled={disabled}
           onChange={(event) => onFieldChange("date_of_loading", event.target.value)}
         />
       </EntryFormField>
@@ -80,6 +88,7 @@ export function EntryFormGroupShipmentVehicle({
           onChange={(value) => onFieldChange("vehicle_no", value)}
           suggestions={suggestions.vehicleNo}
           uppercase
+          disabled={disabled}
         />
         {isNewVehicle && values.vehicle_no.trim().length > 0 && (
           <p className="text-xs text-muted-foreground">New vehicle — confirmed on save.</p>
@@ -92,6 +101,7 @@ export function EntryFormGroupShipmentVehicle({
           id="shipment_no"
           value={values.shipment_no}
           aria-invalid={isDuplicateShipmentNo}
+          disabled={disabled}
           onChange={(event) => onFieldChange("shipment_no", event.target.value)}
         />
         {isDuplicateShipmentNo && (
@@ -107,6 +117,7 @@ export function EntryFormGroupShipmentVehicle({
           suggestions={suggestions.lrNo}
           placeholder="Party loads only…"
           invalid={isDuplicateLrNo}
+          disabled={disabled}
         />
         {isDuplicateLrNo && <p className="text-xs text-destructive">This LR No. is already in use.</p>}
       </EntryFormField>
@@ -118,6 +129,7 @@ export function EntryFormGroupShipmentVehicle({
           onChange={(value) => onFieldChange("driver_name", value)}
           suggestions={suggestions.driverName}
           uppercase
+          disabled={disabled}
         />
         {isNewDriver && values.driver_name.trim().length > 0 && (
           <p className="text-xs text-muted-foreground">New driver — confirmed on save.</p>
@@ -129,6 +141,7 @@ export function EntryFormGroupShipmentVehicle({
         <Input
           id="license_no"
           value={values.license_no}
+          disabled={disabled}
           onChange={(event) => onFieldChange("license_no", event.target.value)}
         />
         {values.license_pending && <Badge variant="pending">· pending</Badge>}

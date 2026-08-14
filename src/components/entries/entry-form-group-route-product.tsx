@@ -24,6 +24,7 @@ type EntryFormGroupRouteProductProps = {
   loadingPartyNames: string[];
   onCustomProductSaved: (product: string) => Promise<boolean>;
   onCustomPartySaved: (name: string) => Promise<boolean>;
+  disabled?: boolean;
 };
 
 export function EntryFormGroupRouteProduct({
@@ -35,6 +36,7 @@ export function EntryFormGroupRouteProduct({
   loadingPartyNames,
   onCustomProductSaved,
   onCustomPartySaved,
+  disabled = false,
 }: EntryFormGroupRouteProductProps) {
   return (
     <EntryFormSectionCard icon={Route} title="Route & Product">
@@ -45,6 +47,7 @@ export function EntryFormGroupRouteProduct({
             value={values.loaded_from}
             onChange={(value) => onFieldChange("loaded_from", value)}
             suggestions={suggestions.loadedFrom}
+            disabled={disabled}
           />
         </div>
         <div className="mb-2 flex shrink-0 items-center gap-1.5 text-primary">
@@ -60,6 +63,7 @@ export function EntryFormGroupRouteProduct({
             value={values.loaded_to}
             onChange={(value) => onFieldChange("loaded_to", value)}
             suggestions={suggestions.loadedTo}
+            disabled={disabled}
           />
         </div>
       </EntryFormField>
@@ -73,6 +77,7 @@ export function EntryFormGroupRouteProduct({
           placeholder="Select product"
           onValueSelected={(value) => onFieldChange("product", value)}
           onCustomValueSaved={onCustomProductSaved}
+          disabled={disabled}
         />
       </EntryFormField>
 
@@ -85,6 +90,7 @@ export function EntryFormGroupRouteProduct({
           placeholder="Select party"
           onValueSelected={(value) => onFieldChange("loading_party_name", value)}
           onCustomValueSaved={onCustomPartySaved}
+          disabled={disabled}
         />
       </EntryFormField>
 
@@ -98,13 +104,15 @@ export function EntryFormGroupRouteProduct({
               value={values.vehicle_qnt}
               suffix={values.vehicle_qnt_unit}
               onChange={(value) => onFieldChange("vehicle_qnt", value)}
+              disabled={disabled}
             />
           </div>
           <Select
             value={values.vehicle_qnt_unit}
             onValueChange={(unit) => onUnitChange?.(unit as "KL" | "MT")}
+            disabled={disabled}
           >
-            <SelectTrigger aria-label="Unit" className="w-20 shrink-0">
+            <SelectTrigger aria-label="Unit" className="w-20 shrink-0" disabled={disabled}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -122,6 +130,7 @@ export function EntryFormGroupRouteProduct({
           value={values.rtkm}
           suffix="km"
           onChange={(value) => onFieldChange("rtkm", value)}
+          disabled={disabled}
         />
       </EntryFormField>
     </EntryFormSectionCard>

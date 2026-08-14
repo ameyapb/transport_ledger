@@ -90,3 +90,20 @@ describe("EntryFormGroupToll", () => {
     expect(trigger).not.toHaveTextContent("Legacy free text value");
   });
 });
+
+describe("EntryFormGroupToll disabled prop", () => {
+  it("disables Toll Status even when toll is applicable, when disabled is true", () => {
+    render(
+      <EntryFormGroupToll
+        values={buildDefaultEntryFormValues("2026-08-10", null)}
+        onFieldChange={vi.fn()}
+        isTollApplicable
+        tollShortPreview={0}
+        disabled
+      />,
+    );
+
+    expect(screen.getByLabelText("Toll Status")).toBeDisabled();
+    expect(screen.getByLabelText("Challan Status")).toBeDisabled();
+  });
+});

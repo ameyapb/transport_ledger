@@ -15,6 +15,7 @@ type EntryFormGroupTollProps = {
   onFieldChange: (key: keyof ShipmentFormInput, value: unknown) => void;
   isTollApplicable: boolean;
   tollShortPreview: number;
+  disabled?: boolean;
 };
 
 export function EntryFormGroupToll({
@@ -22,6 +23,7 @@ export function EntryFormGroupToll({
   onFieldChange,
   isTollApplicable,
   tollShortPreview,
+  disabled = false,
 }: EntryFormGroupTollProps) {
   return (
     <EntryFormSectionCard icon={TrafficCone} title="Toll">
@@ -30,9 +32,9 @@ export function EntryFormGroupToll({
         <Select
           value={values.challan_status}
           onValueChange={(value) => onFieldChange("challan_status", value)}
-          disabled={!isTollApplicable}
+          disabled={disabled || !isTollApplicable}
         >
-          <SelectTrigger id="challan_status" aria-label="Challan Status" disabled={!isTollApplicable}>
+          <SelectTrigger id="challan_status" aria-label="Challan Status" disabled={disabled || !isTollApplicable}>
             <SelectValue placeholder="Select status" />
           </SelectTrigger>
           <SelectContent>
@@ -47,8 +49,12 @@ export function EntryFormGroupToll({
 
       <EntryFormField>
         <Label htmlFor="toll_status">Toll Status</Label>
-        <Select value={values.toll_status} onValueChange={(value) => onFieldChange("toll_status", value)}>
-          <SelectTrigger id="toll_status" aria-label="Toll Status">
+        <Select
+          value={values.toll_status}
+          onValueChange={(value) => onFieldChange("toll_status", value)}
+          disabled={disabled}
+        >
+          <SelectTrigger id="toll_status" aria-label="Toll Status" disabled={disabled}>
             <SelectValue placeholder="Select status" />
           </SelectTrigger>
           <SelectContent>
@@ -66,7 +72,7 @@ export function EntryFormGroupToll({
         <CurrencyInputGroup
           id="toll_amount"
           value={values.toll_amount}
-          disabled={!isTollApplicable}
+          disabled={disabled || !isTollApplicable}
           onChange={(value) => onFieldChange("toll_amount", value)}
         />
       </EntryFormField>
@@ -76,9 +82,13 @@ export function EntryFormGroupToll({
         <Select
           value={values.toll_payment_status}
           onValueChange={(value) => onFieldChange("toll_payment_status", value)}
-          disabled={!isTollApplicable}
+          disabled={disabled || !isTollApplicable}
         >
-          <SelectTrigger id="toll_payment_status" aria-label="Toll Payment Status" disabled={!isTollApplicable}>
+          <SelectTrigger
+            id="toll_payment_status"
+            aria-label="Toll Payment Status"
+            disabled={disabled || !isTollApplicable}
+          >
             <SelectValue placeholder="Select status" />
           </SelectTrigger>
           <SelectContent>
@@ -96,7 +106,7 @@ export function EntryFormGroupToll({
         <CurrencyInputGroup
           id="cash_toll"
           value={values.cash_toll}
-          disabled={!isTollApplicable}
+          disabled={disabled || !isTollApplicable}
           onChange={(value) => onFieldChange("cash_toll", value)}
         />
       </EntryFormField>
@@ -106,7 +116,7 @@ export function EntryFormGroupToll({
         <CurrencyInputGroup
           id="cash_toll_received"
           value={values.cash_toll_received}
-          disabled={!isTollApplicable}
+          disabled={disabled || !isTollApplicable}
           onChange={(value) => onFieldChange("cash_toll_received", value)}
         />
       </EntryFormField>

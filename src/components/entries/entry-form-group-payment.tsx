@@ -14,6 +14,7 @@ type EntryFormGroupPaymentProps = {
   onFieldChange: (key: keyof ShipmentFormInput, value: unknown) => void;
   paymentStatusOptions: string[];
   suggestedPaymentRecd: number;
+  disabled?: boolean;
 };
 
 export function EntryFormGroupPayment({
@@ -21,13 +22,18 @@ export function EntryFormGroupPayment({
   onFieldChange,
   paymentStatusOptions,
   suggestedPaymentRecd,
+  disabled = false,
 }: EntryFormGroupPaymentProps) {
   return (
     <EntryFormSectionCard icon={CreditCard} title="Payment">
       <EntryFormField>
         <Label htmlFor="payment_status">Trip Payment Status</Label>
-        <Select value={values.payment_status} onValueChange={(value) => onFieldChange("payment_status", value)}>
-          <SelectTrigger id="payment_status" aria-label="Trip Payment Status">
+        <Select
+          value={values.payment_status}
+          onValueChange={(value) => onFieldChange("payment_status", value)}
+          disabled={disabled}
+        >
+          <SelectTrigger id="payment_status" aria-label="Trip Payment Status" disabled={disabled}>
             <SelectValue placeholder="Select status" />
           </SelectTrigger>
           <SelectContent>
@@ -46,6 +52,7 @@ export function EntryFormGroupPayment({
           id="payment_recd"
           value={values.payment_recd}
           onChange={(value) => onFieldChange("payment_recd", value)}
+          disabled={disabled}
         />
         <div className="font-mono text-[11px] text-muted-foreground">
           Suggested: {formatCurrency(suggestedPaymentRecd)} (Bill Amount − Short Amount)
@@ -57,6 +64,7 @@ export function EntryFormGroupPayment({
         <Textarea
           id="payment_details"
           value={values.payment_details}
+          disabled={disabled}
           onChange={(event) => onFieldChange("payment_details", event.target.value)}
         />
       </EntryFormField>
@@ -66,6 +74,7 @@ export function EntryFormGroupPayment({
         <Textarea
           id="runsheet_payment_details"
           value={values.runsheet_payment_details}
+          disabled={disabled}
           onChange={(event) => onFieldChange("runsheet_payment_details", event.target.value)}
         />
       </EntryFormField>

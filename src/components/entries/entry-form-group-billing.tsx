@@ -14,6 +14,7 @@ type EntryFormGroupBillingProps = {
   onFieldChange: (key: keyof ShipmentFormInput, value: unknown) => void;
   billAmountPreview: number;
   shortAmountPreview: number;
+  disabled?: boolean;
 };
 
 function getBillAmountFormula(values: ShipmentFormInput): string {
@@ -31,6 +32,7 @@ export function EntryFormGroupBilling({
   onFieldChange,
   billAmountPreview,
   shortAmountPreview,
+  disabled = false,
 }: EntryFormGroupBillingProps) {
   return (
     <EntryFormSectionCard icon={Banknote} title="Billing">
@@ -40,6 +42,7 @@ export function EntryFormGroupBilling({
           id="rate"
           value={values.rate}
           onChange={(value) => onFieldChange("rate", value)}
+          disabled={disabled}
         />
       </EntryFormField>
 
@@ -49,6 +52,7 @@ export function EntryFormGroupBilling({
           id="short_qty"
           type="number"
           value={values.short_qty}
+          disabled={disabled}
           onChange={(event) => onFieldChange("short_qty", Number(event.target.value))}
         />
       </EntryFormField>
@@ -59,6 +63,7 @@ export function EntryFormGroupBilling({
           id="shortage_rate"
           value={values.shortage_rate}
           onChange={(value) => onFieldChange("shortage_rate", value)}
+          disabled={disabled}
         />
       </EntryFormField>
 
