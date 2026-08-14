@@ -68,10 +68,9 @@ export const COLUMNS_POPOVER_TRIGGER_LABEL = "Columns";
 export const COLUMNS_POPOVER_TITLE = "Visible columns";
 export const COLUMNS_POPOVER_SEARCH_PLACEHOLDER = "Filter columns...";
 
-export const COLUMN_FILTER_ADD_LABEL = "Filter by column";
-export const COLUMN_FILTER_DISCLOSURE_LABEL = "More filters";
-export const COLUMN_FILTER_COLUMN_SELECT_PLACEHOLDER = "Choose a column";
-export const COLUMN_FILTER_VALUE_PLACEHOLDER = "Value";
-export const COLUMN_FILTER_APPLY_LABEL = "Add filter";
-export const COLUMN_FILTER_REMOVE_LABEL = "Remove filter";
-export const COLUMN_FILTER_EXCLUDED_KEYS: ExportColumnKey[] = ["sr_no", "payment_status", "toll_status"];
+export const ACTIVE_FILTER_REMOVE_LABEL = "Remove filter";
+
+export const FILTERS_POPOVER_TRIGGER_LABEL = "Filters";
+export const FILTERS_POPOVER_TITLE = "Filters";
+export const FILTERS_POPOVER_CLEAR_ALL_LABEL = "Clear all";
+export const FILTERS_POPOVER_FIELD_SEARCH_PLACEHOLDER = "Filter fields...";
