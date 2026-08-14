@@ -165,4 +165,27 @@ describe("EntryViewContent", () => {
     expect(screen.getByText("Toll Amount Received from Company")).toBeInTheDocument();
     expect(screen.getByText("₹300.00")).toBeInTheDocument();
   });
+
+  it("shows Challan Status inside the Shipment & Vehicle panel, not Toll", () => {
+    render(
+      <EntryViewContent
+        values={{ ...baseValues, challan_status: "Received" }}
+        isTollApplicable={false}
+        billAmountPreview={0}
+        shortAmountPreview={0}
+        tollShortPreview={0}
+        isNewVehicleNow={false}
+        isNewDriverNow={false}
+        isDuplicateShipmentNoNow={false}
+        isDuplicateLrNoNow={false}
+      />,
+    );
+
+    const shipmentVehiclePanel = screen.getByText("Shipment & Vehicle").closest("section");
+    const tollPanel = screen.getByText("Toll").closest("section");
+
+    expect(shipmentVehiclePanel).toHaveTextContent("Challan Status");
+    expect(shipmentVehiclePanel).toHaveTextContent("Received");
+    expect(tollPanel).not.toHaveTextContent("Challan Status");
+  });
 });

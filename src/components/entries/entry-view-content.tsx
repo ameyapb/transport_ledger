@@ -80,6 +80,7 @@ export function EntryViewContent({
               value={displayTextOrNotSet(values.license_no)}
               variant={licenseMissing ? "muted" : "default"}
             />
+            <ViewField label="Challan Status" value={displayTextOrNotSet(values.challan_status)} />
           </div>
         </PanelSectionCard>
       </div>
@@ -158,10 +159,6 @@ export function EntryViewContent({
       <div className="flex min-w-0 flex-col gap-4">
         <PanelSectionCard icon={TrafficCone} title="Toll">
           <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-x-3.5 gap-y-3.5 p-4">
-            <ViewField
-              label="Challan Status"
-              value={isTollApplicable ? displayTextOrNotSet(values.challan_status) : NOT_APPLICABLE_VALUE_LABEL}
-            />
             <ViewField label="Toll Status" value={displayTextOrNotSet(values.toll_status)} />
             <ViewField
               label="Fastag Toll Amount"
