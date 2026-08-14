@@ -45,7 +45,7 @@ export function EntryViewContent({
   const licenseMissing = isLicenseMissing(values.license_no);
 
   return (
-    <div className="grid grid-cols-1 gap-4 px-6 py-5 lg:grid-cols-[1fr_1fr_1fr_240px] lg:items-start lg:overflow-visible">
+    <div className="grid grid-cols-1 gap-4 px-6 py-5 lg:grid-cols-[1fr_1fr_1fr_1fr_220px] lg:items-start">
       <div className="flex min-w-0 flex-col gap-4">
         <PanelSectionCard icon={Truck} title="Shipment & Vehicle">
           <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-x-3.5 gap-y-3.5 p-4">
@@ -82,7 +82,9 @@ export function EntryViewContent({
             />
           </div>
         </PanelSectionCard>
+      </div>
 
+      <div className="flex min-w-0 flex-col gap-4">
         <PanelSectionCard icon={Route} title="Route & Product">
           <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-x-3.5 gap-y-3.5 p-4">
             <ViewField label="Loaded From" value={displayTextOrNotSet(values.loaded_from)} />
@@ -91,6 +93,25 @@ export function EntryViewContent({
             <ViewField label="Loading Tender/Party Name" value={displayTextOrNotSet(values.loading_party_name)} />
             <ViewField label="Vehicle Qty" value={`${values.vehicle_qnt} ${values.vehicle_qnt_unit}`} />
             <ViewField label="RTKM" value={displayRtkmOrNotSet(values.rtkm)} />
+          </div>
+        </PanelSectionCard>
+
+        <PanelSectionCard icon={CreditCard} title="Payment">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-x-3.5 gap-y-3.5 p-4">
+            <ViewField label="Trip Payment Status" value={displayTextOrNotSet(values.payment_status)} />
+            <ViewField label="Trip Amount Received" value={formatCurrency(values.payment_recd)} />
+            <div className="col-span-full">
+              <ViewField
+                label="Payment Details (Bank & Date)"
+                value={displayTextOrNotSet(values.payment_details)}
+              />
+            </div>
+            <div className="col-span-full">
+              <ViewField
+                label="Runsheet/ Bill No/ AP210"
+                value={displayTextOrNotSet(values.runsheet_payment_details)}
+              />
+            </div>
           </div>
         </PanelSectionCard>
       </div>
@@ -109,7 +130,9 @@ export function EntryViewContent({
             </div>
           </div>
         </PanelSectionCard>
+      </div>
 
+      <div className="flex min-w-0 flex-col gap-4">
         <PanelSectionCard icon={TrafficCone} title="Toll">
           <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-x-3.5 gap-y-3.5 p-4">
             <ViewField
@@ -135,27 +158,6 @@ export function EntryViewContent({
             />
             <div className="col-span-full">
               <ComputedValueCard icon={TrafficCone} label="Toll Short (auto)" value={formatCurrency(tollShortPreview)} />
-            </div>
-          </div>
-        </PanelSectionCard>
-      </div>
-
-      <div className="flex min-w-0 flex-col gap-4">
-        <PanelSectionCard icon={CreditCard} title="Payment">
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-x-3.5 gap-y-3.5 p-4">
-            <ViewField label="Trip Payment Status" value={displayTextOrNotSet(values.payment_status)} />
-            <ViewField label="Trip Amount Received" value={formatCurrency(values.payment_recd)} />
-            <div className="col-span-full">
-              <ViewField
-                label="Payment Details (Bank & Date)"
-                value={displayTextOrNotSet(values.payment_details)}
-              />
-            </div>
-            <div className="col-span-full">
-              <ViewField
-                label="Runsheet/ Bill No/ AP210"
-                value={displayTextOrNotSet(values.runsheet_payment_details)}
-              />
             </div>
           </div>
         </PanelSectionCard>

@@ -271,7 +271,7 @@ export function EntryFormDialog({
         <DialogContent
           className={
             readOnly
-              ? "grid w-full max-w-[min(96vw,1180px)] grid-rows-[auto_1fr_auto] gap-0 overflow-hidden p-0 sm:max-w-[min(96vw,1180px)]"
+              ? "grid w-full max-w-[min(96vw,1440px)] grid-rows-[auto_1fr_auto] gap-0 overflow-hidden p-0 sm:max-w-[min(96vw,1440px)]"
               : "grid w-full max-w-[min(96vw,64rem)] grid-cols-[28px_1fr] grid-rows-[auto_1fr_auto] gap-0 overflow-hidden p-0 sm:max-w-[min(96vw,64rem)]"
           }
         >
@@ -340,17 +340,19 @@ export function EntryFormDialog({
           </DialogHeader>
 
           {readOnly ? (
-            <EntryViewContent
-              values={values}
-              isTollApplicable={isTollApplicableNow}
-              billAmountPreview={billAmountPreview}
-              shortAmountPreview={shortAmountPreview}
-              tollShortPreview={tollShortPreview}
-              isNewVehicleNow={isNewVehicleNow}
-              isNewDriverNow={isNewDriverNow}
-              isDuplicateShipmentNoNow={isDuplicateShipmentNoNow}
-              isDuplicateLrNoNow={isDuplicateLrNoNow}
-            />
+            <div className="overflow-y-auto">
+              <EntryViewContent
+                values={values}
+                isTollApplicable={isTollApplicableNow}
+                billAmountPreview={billAmountPreview}
+                shortAmountPreview={shortAmountPreview}
+                tollShortPreview={tollShortPreview}
+                isNewVehicleNow={isNewVehicleNow}
+                isNewDriverNow={isNewDriverNow}
+                isDuplicateShipmentNoNow={isDuplicateShipmentNoNow}
+                isDuplicateLrNoNow={isDuplicateLrNoNow}
+              />
+            </div>
           ) : (
           <div ref={bodyRef} className="grid grid-cols-1 gap-4 overflow-y-auto px-6 py-5 lg:grid-cols-[1fr_240px] lg:items-start">
             <div className="flex min-w-0 flex-col gap-4">
