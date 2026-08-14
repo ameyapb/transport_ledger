@@ -55,6 +55,7 @@ export function EntriesPageClient({
   const [editingShipment, setEditingShipment] = useState<(ShipmentFormInput & { id: string }) | null>(
     null,
   );
+  const [isViewingReadOnly, setIsViewingReadOnly] = useState(false);
   const [exportDialogOpen, setExportDialogOpen] = useState(false);
   const [importDialogOpen, setImportDialogOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -121,6 +122,7 @@ export function EntriesPageClient({
 
   function openNewEntry() {
     setEditingShipment(null);
+    setIsViewingReadOnly(false);
     setDialogOpen(true);
   }
 
@@ -128,6 +130,14 @@ export function EntriesPageClient({
     if (!canEditEntries) return;
     const shipment = initialShipments.find((row) => row.id === id) ?? null;
     setEditingShipment(shipment ? { ...toShipmentFormInput(shipment), id: shipment.id } : null);
+    setIsViewingReadOnly(false);
+    setDialogOpen(true);
+  }
+
+  function openViewEntry(id: string) {
+    const shipment = initialShipments.find((row) => row.id === id) ?? null;
+    setEditingShipment(shipment ? { ...toShipmentFormInput(shipment), id: shipment.id } : null);
+    setIsViewingReadOnly(true);
     setDialogOpen(true);
   }
 
@@ -207,6 +217,7 @@ export function EntriesPageClient({
             shipments={filteredShipments}
             onRowClick={openEditEntry}
             onDelete={setPendingDeleteId}
+            onViewRow={openViewEntry}
             rowDensity={rowDensity}
             canEdit={canEditEntries}
             canDelete={canDeleteEntries}
@@ -239,6 +250,7 @@ export function EntriesPageClient({
         onProductAdded={addProductToLookups}
         onLoadingPartyNameAdded={addLoadingPartyNameToLookups}
         onDriverAdded={addDriverToLookups}
+        readOnly={isViewingReadOnly}
       />
 
       <ExportColumnsDialog

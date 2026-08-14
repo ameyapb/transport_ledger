@@ -58,6 +58,8 @@ export function DashboardRecentEntries({
         shipments={shipments}
         onRowClick={openEditEntry}
         onDelete={() => {}}
+        onViewRow={() => {}}
+        canView={false}
         canEdit={canEditEntries}
         canDelete={DASHBOARD_RECENT_ENTRIES_CAN_DELETE}
       />
