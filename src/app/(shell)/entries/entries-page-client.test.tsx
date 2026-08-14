@@ -141,7 +141,8 @@ describe("EntriesPageClient filtering", () => {
     );
     const table = within(getVisibleTable(container));
 
-    await user.click(screen.getByRole("combobox", { name: /payment status/i }));
+    await user.click(screen.getByRole("button", { name: "Filters" }));
+    await user.click(screen.getByRole("combobox", { name: "Payment Status" }));
     await user.click(screen.getByRole("option", { name: "Partial" }));
 
     expect(table.getByText("MH01AB1234")).toBeInTheDocument();
