@@ -127,11 +127,13 @@
 - RLS: `doc_partitions`/`doc_columns`/`doc_rows` mirror the `shipments` matrix (select for any authenticated user, insert/update for admin+user); `app_settings` is select for any authenticated user, update admin-only.
 - All 4 tables live in the single master migration file `supabase/migrations/0001_phase1_shipments_and_config.sql`, applied to the live Supabase project. **Complete**, full test suite passing (453 tests), `tsc` clean, `npm run lint` has only the same 2 pre-existing errors noted in prior phases (`use-entry-form.ts`, `use-local-storage-state.ts`), unrelated to this change.
 
-### Sub-plan 2 — Core table view + expiry/age status rules
-- Documents nav page: partition switcher (tabs, matching the Entries/Statement of Bills sub-tab pattern), generic table rendering columns from `doc_columns` and cell values from `doc_rows.values`.
-- Expiry status rules (§7.1): Expired/Warning/OK coloring per date cell, driven by the global `warnDays`.
-- Vehicle age rule (§7.2): 8-year computed age status on `regDate`, per-row "Ignore Age" checkbox exempting that row from the rule.
-- Every cell is a live, auto-saving input (debounced write per cell) — no explicit Save step, per §7.3.
+### Sub-plan 2 — Core table view + expiry/age status rules ([design](superpowers/specs/2026-08-15-phase4-subplan2-documents-table-design.md), [plan](superpowers/plans/2026-08-15-phase4-subplan2-documents-table.md))
+- Documents nav page: vertical partition switcher (tabs, matching the `/settings` pattern), generic `DocumentsTable` rendering columns from `doc_columns` and cell values from `doc_rows.values` — no partition-specific hardcoding.
+- Expiry status rules (§7.1): `bucketExpiryStatus` computes Expired/Warning/OK per date cell against the global `warnDays`; `warnDays = 0` correctly disables the warning window (fixes the POC bug at the read layer, verified live: 101 Expired badges with zero Warning badges).
+- Vehicle age rule (§7.2): `bucketVehicleAgeStatus` computes 8-year age status on `regDate` only (Vehicle Documents partition), with a per-row "Ignore Age" checkbox exempting that row from the rule; both status functions use `date-fns` for calendar-correct date math.
+- Every cell is a live, auto-saving input via `useDocCellAutosave` — text/number debounce 500ms, date/checkbox save immediately on change — no explicit Save step, per §7.3. Writes go through a new `set_doc_row_value` Postgres RPC (jsonb merge, not full-row overwrite) so concurrent cell saves on the same row never clobber each other.
+- Role gating: `admin`/`user` get live editable cells; `other` renders every cell as static plain text with zero inputs or checkboxes (verified live).
+- Fixed an SSR/hydration bug found during manual verification: status badges depend on "today," which can tick between server render and client hydration, so badges now compute client-side only, after mount. **Complete**, full test suite passing (506 tests), `tsc` clean, `npm run lint` has only the same pre-existing errors noted in prior phases, unrelated to this change. Manually verified live across all 3 roles via a headless-browser smoke test: partition tabs, expiry/age badges, Ignore Age persistence, and the `warnDays = 0` fix all confirmed against the real Supabase-backed app.
 
 ### Sub-plan 3 — Extensibility (Add Row / Add Column / Add Partition)
 - Add Row: appends a blank row with all current partition columns present.
