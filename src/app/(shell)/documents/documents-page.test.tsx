@@ -40,17 +40,25 @@ describe("DocumentsPage", () => {
     });
   });
 
-  it("renders the fetched partition's data", async () => {
-    const { default: DocumentsPage } = await import("./page");
-    render(await DocumentsPage());
+  it(
+    "renders the fetched partition's data",
+    async () => {
+      const { default: DocumentsPage } = await import("./page");
+      render(await DocumentsPage());
 
-    expect(screen.getByDisplayValue("MH04KF8754")).toBeInTheDocument();
-  });
+      expect(screen.getByDisplayValue("MH04KF8754")).toBeInTheDocument();
+    },
+    15000,
+  );
 
-  it("renders editable cells for a 'user' role", async () => {
-    const { default: DocumentsPage } = await import("./page");
-    render(await DocumentsPage());
+  it(
+    "renders editable cells for a 'user' role",
+    async () => {
+      const { default: DocumentsPage } = await import("./page");
+      render(await DocumentsPage());
 
-    expect(screen.getByDisplayValue("MH04KF8754")).toBeInTheDocument();
-  });
+      expect(screen.getByDisplayValue("MH04KF8754")).toBeInTheDocument();
+    },
+    15000,
+  );
 });

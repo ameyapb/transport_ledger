@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { useDocCellAutosave } from "@/hooks/use-doc-cell-autosave";
@@ -29,14 +30,21 @@ export function DocumentCell({ row, column, isAgeColumn, warnDays, editable, row
     columnLabel: column.label,
   });
 
+  // "today" is a server/client clock-skew hazard for SSR hydration, so the status badge
+  // is computed client-side only, after mount, keeping the first paint hydration-safe.
+  const [hasMounted, setHasMounted] = useState(false);
+  useEffect(() => setHasMounted(true), []);
+
   if (!editable) {
     return <span className="text-[13px]">{initialValue}</span>;
   }
 
   if (column.type === "date") {
-    const dateStatus = isAgeColumn
-      ? bucketVehicleAgeStatus(value, row.ignoreAge)
-      : bucketExpiryStatus(value, warnDays);
+    const dateStatus = hasMounted
+      ? isAgeColumn
+        ? bucketVehicleAgeStatus(value, row.ignoreAge)
+        : bucketExpiryStatus(value, warnDays)
+      : "none";
     const badgeVariant = DOCUMENT_STATUS_BADGE_VARIANT[dateStatus];
 
     return (
