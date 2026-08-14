@@ -21,12 +21,7 @@ import {
   type ExportColumnKey,
 } from "@/lib/constants/export-columns";
 import { buildExportRows, type ExportRowFilters } from "@/lib/entries/build-export-rows";
-import {
-  filterEntries,
-  ENTRIES_STATUS_FILTER_ALL,
-  type ColumnFilter,
-  type EntriesStatusFilterValue,
-} from "@/lib/entries/filter-entries";
+import { filterEntries, type ColumnFilter } from "@/lib/entries/filter-entries";
 import { toShipmentFormInput } from "@/lib/entries/import-dedup";
 import { TABLE_ROW_DENSITY, type TableRowDensity } from "@/lib/constants/table-density";
 import { USER_ROLE_ADMIN, USER_ROLE_USER, type UserRole } from "@/lib/constants/auth";
@@ -65,12 +60,6 @@ export function EntriesPageClient({
   const [exportDialogOpen, setExportDialogOpen] = useState(false);
   const [importDialogOpen, setImportDialogOpen] = useState(false);
   const [search, setSearch] = useState("");
-  const [paymentStatusFilter, setPaymentStatusFilter] = useState<EntriesStatusFilterValue>(
-    ENTRIES_STATUS_FILTER_ALL,
-  );
-  const [tollStatusFilter, setTollStatusFilter] = useState<EntriesStatusFilterValue>(
-    ENTRIES_STATUS_FILTER_ALL,
-  );
   const [exportFilters, setExportFilters] = useState<ExportRowFilters>({});
   const [exportColumns, setExportColumns] = useState<ExportColumnKey[]>(DEFAULT_SELECTED_EXPORT_COLUMN_KEYS);
   const [entryType, setEntryType] = useState<EntryTypeValue>(ENTRIES_SUB_TABS.DAILY_LOADING);
@@ -80,29 +69,18 @@ export function EntriesPageClient({
     ENTRIES_VISIBLE_COLUMNS_STORAGE_KEY,
     DEFAULT_VISIBLE_ENTRY_COLUMN_KEYS,
   );
-  const [genericColumnFilters, setGenericColumnFilters] = useState<ColumnFilter[]>([]);
-
-  const statusColumnFilters = useMemo((): ColumnFilter[] => {
-    const filters: ColumnFilter[] = [];
-    if (paymentStatusFilter !== ENTRIES_STATUS_FILTER_ALL) {
-      filters.push({ columnKey: "payment_status", type: "enum", value: paymentStatusFilter });
-    }
-    if (tollStatusFilter !== ENTRIES_STATUS_FILTER_ALL) {
-      filters.push({ columnKey: "toll_status", type: "enum", value: tollStatusFilter });
-    }
-    return filters;
-  }, [paymentStatusFilter, tollStatusFilter]);
+  const [columnFilters, setColumnFilters] = useState<ColumnFilter[]>([]);
 
   const filteredShipments = useMemo(
     () =>
       filterEntries(initialShipments, {
         search,
-        columnFilters: [...statusColumnFilters, ...genericColumnFilters],
+        columnFilters,
         dateFrom: exportFilters.dateFrom,
         dateTo: exportFilters.dateTo,
         vehicleNo: exportFilters.vehicleNo,
       }),
-    [initialShipments, search, statusColumnFilters, genericColumnFilters, exportFilters],
+    [initialShipments, search, columnFilters, exportFilters],
   );
 
   const printRows = useMemo(
@@ -224,18 +202,14 @@ export function EntriesPageClient({
           <EntriesToolbar
             search={search}
             onSearchChange={setSearch}
-            paymentStatus={paymentStatusFilter}
-            onPaymentStatusChange={setPaymentStatusFilter}
-            tollStatus={tollStatusFilter}
-            onTollStatusChange={setTollStatusFilter}
             rowDensity={rowDensity}
             onRowDensityChange={setRowDensity}
             isExportFilterActive={isExportFilterActive}
             onClearExportFilter={clearExportFilter}
             visibleColumnKeys={visibleColumnKeys}
             onVisibleColumnKeysChange={setVisibleColumnKeys}
-            columnFilters={genericColumnFilters}
-            onColumnFiltersChange={setGenericColumnFilters}
+            columnFilters={columnFilters}
+            onColumnFiltersChange={setColumnFilters}
           />
 
           <EntriesTable
