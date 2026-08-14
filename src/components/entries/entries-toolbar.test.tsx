@@ -107,6 +107,7 @@ describe("EntriesToolbar generic column filter", () => {
     const user = userEvent.setup();
     renderToolbar();
 
+    await user.click(screen.getByRole("button", { name: "More filters" }));
     await user.click(screen.getByRole("combobox", { name: "Choose a column" }));
     await user.click(screen.getByRole("option", { name: "Driver" }));
 
@@ -117,6 +118,7 @@ describe("EntriesToolbar generic column filter", () => {
     const user = userEvent.setup();
     const props = renderToolbar();
 
+    await user.click(screen.getByRole("button", { name: "More filters" }));
     await user.click(screen.getByRole("combobox", { name: "Choose a column" }));
     await user.click(screen.getByRole("option", { name: "Driver" }));
     await user.type(screen.getByPlaceholderText("Value"), "Ram");

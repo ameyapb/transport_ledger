@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Filter, Search, Rows3, Rows4, AlignJustify, X } from "lucide-react";
+import { Filter, Search, Rows3, Rows4, AlignJustify, X, Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +15,7 @@ import {
   COLUMN_FILTER_ADD_LABEL,
   COLUMN_FILTER_APPLY_LABEL,
   COLUMN_FILTER_COLUMN_SELECT_PLACEHOLDER,
+  COLUMN_FILTER_DISCLOSURE_LABEL,
   COLUMN_FILTER_EXCLUDED_KEYS,
   COLUMN_FILTER_REMOVE_LABEL,
   COLUMN_FILTER_VALUE_PLACEHOLDER,
@@ -98,6 +99,7 @@ export function EntriesToolbar({
   columnFilters,
   onColumnFiltersChange,
 }: EntriesToolbarProps) {
+  const [isColumnFilterBuilderOpen, setIsColumnFilterBuilderOpen] = useState(false);
   const [draftColumnKey, setDraftColumnKey] = useState<ExportColumnKey | "">("");
   const [draftTextValue, setDraftTextValue] = useState("");
   const [draftEnumValue, setDraftEnumValue] = useState<string>(BILLING_STATUS.PAID);
@@ -137,9 +139,13 @@ export function EntriesToolbar({
     onColumnFiltersChange(columnFilters.filter((_, existingIndex) => existingIndex !== index));
   }
 
+  const hasColumnFilters = columnFilters.length > 0;
+  const isPaymentFilterActive = paymentStatus !== ENTRIES_FILTER_STATUS_OPTIONS[0].value;
+  const isTollFilterActive = tollStatus !== ENTRIES_FILTER_STATUS_OPTIONS[0].value;
+
   return (
     <PanelSectionCard icon={Filter} title="Filter entries">
-      <div className="flex flex-wrap items-end gap-3.5 p-4">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 p-3.5">
         {isExportFilterActive && (
           <Badge variant="outline" className="h-7 gap-1.5 px-2.5 text-[11px]">
             {EXPORT_FILTER_ACTIVE_LABEL}
@@ -154,164 +160,209 @@ export function EntriesToolbar({
           </Badge>
         )}
 
-        <div className="flex min-w-80 flex-1 flex-col gap-1.5">
-          <Label htmlFor="entries-search">Search</Label>
-          <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              id="entries-search"
-              aria-label="Search"
-              placeholder={ENTRIES_SEARCH_PLACEHOLDER}
-              value={search}
-              onChange={(event) => onSearchChange(event.target.value)}
-              className="pl-8"
-            />
-          </div>
+        <div className="relative min-w-64 flex-1">
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Label htmlFor="entries-search" className="sr-only">
+            Search
+          </Label>
+          <Input
+            id="entries-search"
+            aria-label="Search"
+            placeholder={ENTRIES_SEARCH_PLACEHOLDER}
+            value={search}
+            onChange={(event) => onSearchChange(event.target.value)}
+            className="h-10 border-transparent bg-muted pl-9.5 text-[13.5px] shadow-none focus-visible:border-ring focus-visible:bg-background"
+          />
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="entries-payment-status-filter">Payment Status</Label>
+        <div className="flex items-center gap-1.5">
+          <Label htmlFor="entries-payment-status-filter" className="sr-only">
+            Payment Status
+          </Label>
           <Select
             value={paymentStatus}
             onValueChange={(value) => onPaymentStatusChange(value as EntriesStatusFilterValue)}
           >
-            <SelectTrigger id="entries-payment-status-filter" aria-label="Payment Status" className="min-w-37">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {ENTRIES_FILTER_STATUS_OPTIONS.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="entries-toll-status-filter">Toll Status</Label>
-          <Select value={tollStatus} onValueChange={(value) => onTollStatusChange(value as EntriesStatusFilterValue)}>
-            <SelectTrigger id="entries-toll-status-filter" aria-label="Toll Status" className="min-w-37">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {ENTRIES_FILTER_STATUS_OPTIONS.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div className="hidden items-center border border-border-strong sm:flex" role="group" aria-label="Row density">
-          {DENSITY_OPTIONS.map(({ value, Icon }, index) => (
-            <button
-              key={value}
-              type="button"
-              aria-label={TABLE_ROW_DENSITY_LABEL[value]}
-              aria-pressed={rowDensity === value}
-              onClick={() => onRowDensityChange(value)}
+            <SelectTrigger
+              id="entries-payment-status-filter"
+              aria-label="Payment Status"
               className={cn(
-                "flex size-8.5 items-center justify-center",
-                index > 0 && "border-l border-border-strong",
-                rowDensity === value ? "bg-accent text-primary" : "text-muted-foreground hover:bg-accent",
+                "h-8 gap-1.5 rounded-full border-transparent bg-transparent px-3 text-[12.5px] hover:bg-muted",
+                isPaymentFilterActive && "border-primary/40 bg-primary/12 text-primary hover:bg-primary/16",
               )}
             >
-              <Icon className="size-3.75" />
-            </button>
-          ))}
-        </div>
-
-        <ColumnVisibilityPopover
-          visibleColumnKeys={visibleColumnKeys}
-          onVisibleColumnKeysChange={onVisibleColumnKeysChange}
-        />
-      </div>
-
-      <div className="flex flex-wrap items-end gap-3 border-t border-border p-4">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="entries-column-filter-select">{COLUMN_FILTER_ADD_LABEL}</Label>
-          <Select value={draftColumnKey} onValueChange={(value) => setDraftColumnKey(value as ExportColumnKey)}>
-            <SelectTrigger id="entries-column-filter-select" aria-label={COLUMN_FILTER_COLUMN_SELECT_PLACEHOLDER} className="min-w-44">
-              <SelectValue placeholder={COLUMN_FILTER_COLUMN_SELECT_PLACEHOLDER} />
-            </SelectTrigger>
-            <SelectContent>
-              {COLUMN_FILTER_SELECTABLE_COLUMNS.map((column) => (
-                <SelectItem key={column.key} value={column.key}>
-                  {column.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        {draftColumn?.filterType === "text" && (
-          <Input
-            value={draftTextValue}
-            onChange={(event) => setDraftTextValue(event.target.value)}
-            placeholder={COLUMN_FILTER_VALUE_PLACEHOLDER}
-            aria-label={COLUMN_FILTER_VALUE_PLACEHOLDER}
-            className="max-w-48"
-          />
-        )}
-
-        {draftColumn?.filterType === "enum" && (
-          <Select value={draftEnumValue} onValueChange={setDraftEnumValue}>
-            <SelectTrigger aria-label={COLUMN_FILTER_VALUE_PLACEHOLDER} className="min-w-37">
+              <span className={cn("text-muted-foreground", isPaymentFilterActive && "text-primary/70")}>
+                Payment
+              </span>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {COLUMN_FILTER_ENUM_STATUS_OPTIONS.map((option) => (
+              {ENTRIES_FILTER_STATUS_OPTIONS.map((option) => (
                 <SelectItem key={option.value} value={option.value}>
                   {option.label}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
-        )}
 
-        {draftColumn?.filterType === "date-range" && (
-          <div className="flex gap-2">
-            <Input
-              type="date"
-              value={draftDateFrom}
-              onChange={(event) => setDraftDateFrom(event.target.value)}
-              aria-label={EXPORT_DIALOG_DATE_FROM_LABEL}
-            />
-            <Input
-              type="date"
-              value={draftDateTo}
-              onChange={(event) => setDraftDateTo(event.target.value)}
-              aria-label={EXPORT_DIALOG_DATE_TO_LABEL}
-            />
-          </div>
-        )}
+          <Label htmlFor="entries-toll-status-filter" className="sr-only">
+            Toll Status
+          </Label>
+          <Select value={tollStatus} onValueChange={(value) => onTollStatusChange(value as EntriesStatusFilterValue)}>
+            <SelectTrigger
+              id="entries-toll-status-filter"
+              aria-label="Toll Status"
+              className={cn(
+                "h-8 gap-1.5 rounded-full border-transparent bg-transparent px-3 text-[12.5px] hover:bg-muted",
+                isTollFilterActive && "border-primary/40 bg-primary/12 text-primary hover:bg-primary/16",
+              )}
+            >
+              <span className={cn("text-muted-foreground", isTollFilterActive && "text-primary/70")}>Toll</span>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {ENTRIES_FILTER_STATUS_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
-        {draftColumn && (
-          <Button type="button" variant="outline" onClick={addDraftFilter}>
-            {COLUMN_FILTER_APPLY_LABEL}
-          </Button>
-        )}
+          <button
+            type="button"
+            aria-expanded={isColumnFilterBuilderOpen}
+            onClick={() => setIsColumnFilterBuilderOpen((open) => !open)}
+            className={cn(
+              "flex h-8 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+              isColumnFilterBuilderOpen && "bg-muted text-foreground",
+            )}
+          >
+            <Plus className="size-3.5" />
+            {COLUMN_FILTER_DISCLOSURE_LABEL}
+            {hasColumnFilters && (
+              <span className="flex size-4 items-center justify-center rounded-full bg-primary font-mono text-[10px] font-semibold text-primary-foreground">
+                {columnFilters.length}
+              </span>
+            )}
+          </button>
+        </div>
 
-        {columnFilters.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5">
-            {columnFilters.map((filter, index) => (
-              <Badge key={`${filter.columnKey}-${index}`} variant="outline" className="h-7 gap-1.5 px-2.5 text-[11px]">
-                {describeColumnFilter(filter)}
-                <button
-                  type="button"
-                  aria-label={COLUMN_FILTER_REMOVE_LABEL}
-                  onClick={() => removeColumnFilter(index)}
-                  className="text-muted-foreground hover:text-foreground"
-                >
-                  <X className="size-3" />
-                </button>
-              </Badge>
+        <div className="ml-auto flex items-center gap-2.5">
+          <div className="hidden items-center gap-0.5 rounded-full bg-muted p-0.5 sm:flex" role="group" aria-label="Row density">
+            {DENSITY_OPTIONS.map(({ value, Icon }) => (
+              <button
+                key={value}
+                type="button"
+                aria-label={TABLE_ROW_DENSITY_LABEL[value]}
+                aria-pressed={rowDensity === value}
+                onClick={() => onRowDensityChange(value)}
+                className={cn(
+                  "flex size-7 items-center justify-center rounded-full transition-colors",
+                  rowDensity === value
+                    ? "bg-background text-primary shadow-sm"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                <Icon className="size-3.75" />
+              </button>
             ))}
           </div>
-        )}
+
+          <div className="h-6 w-px shrink-0 bg-border" aria-hidden="true" />
+
+          <ColumnVisibilityPopover
+            visibleColumnKeys={visibleColumnKeys}
+            onVisibleColumnKeysChange={onVisibleColumnKeysChange}
+          />
+        </div>
       </div>
+
+      {isColumnFilterBuilderOpen && (
+        <div className="flex flex-wrap items-end gap-3 border-t border-border bg-muted/30 p-3">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="entries-column-filter-select">{COLUMN_FILTER_ADD_LABEL}</Label>
+            <Select value={draftColumnKey} onValueChange={(value) => setDraftColumnKey(value as ExportColumnKey)}>
+              <SelectTrigger id="entries-column-filter-select" aria-label={COLUMN_FILTER_COLUMN_SELECT_PLACEHOLDER} className="min-w-44">
+                <SelectValue placeholder={COLUMN_FILTER_COLUMN_SELECT_PLACEHOLDER} />
+              </SelectTrigger>
+              <SelectContent>
+                {COLUMN_FILTER_SELECTABLE_COLUMNS.map((column) => (
+                  <SelectItem key={column.key} value={column.key}>
+                    {column.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {draftColumn?.filterType === "text" && (
+            <Input
+              value={draftTextValue}
+              onChange={(event) => setDraftTextValue(event.target.value)}
+              placeholder={COLUMN_FILTER_VALUE_PLACEHOLDER}
+              aria-label={COLUMN_FILTER_VALUE_PLACEHOLDER}
+              className="max-w-48"
+            />
+          )}
+
+          {draftColumn?.filterType === "enum" && (
+            <Select value={draftEnumValue} onValueChange={setDraftEnumValue}>
+              <SelectTrigger aria-label={COLUMN_FILTER_VALUE_PLACEHOLDER} className="min-w-37">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {COLUMN_FILTER_ENUM_STATUS_OPTIONS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+
+          {draftColumn?.filterType === "date-range" && (
+            <div className="flex gap-2">
+              <Input
+                type="date"
+                value={draftDateFrom}
+                onChange={(event) => setDraftDateFrom(event.target.value)}
+                aria-label={EXPORT_DIALOG_DATE_FROM_LABEL}
+              />
+              <Input
+                type="date"
+                value={draftDateTo}
+                onChange={(event) => setDraftDateTo(event.target.value)}
+                aria-label={EXPORT_DIALOG_DATE_TO_LABEL}
+              />
+            </div>
+          )}
+
+          {draftColumn && (
+            <Button type="button" variant="outline" onClick={addDraftFilter}>
+              {COLUMN_FILTER_APPLY_LABEL}
+            </Button>
+          )}
+        </div>
+      )}
+
+      {hasColumnFilters && (
+        <div className="flex flex-wrap items-center gap-1.5 border-t border-border p-3">
+          {columnFilters.map((filter, index) => (
+            <Badge key={`${filter.columnKey}-${index}`} variant="outline" className="h-7 gap-1.5 px-2.5 text-[11px]">
+              {describeColumnFilter(filter)}
+              <button
+                type="button"
+                aria-label={COLUMN_FILTER_REMOVE_LABEL}
+                onClick={() => removeColumnFilter(index)}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <X className="size-3" />
+              </button>
+            </Badge>
+          ))}
+        </div>
+      )}
     </PanelSectionCard>
   );
 }
