@@ -14,6 +14,7 @@ type AutocompleteFieldProps = {
   placeholder?: string;
   uppercase?: boolean;
   invalid?: boolean;
+  disabled?: boolean;
 };
 
 export function AutocompleteField({
@@ -24,12 +25,13 @@ export function AutocompleteField({
   placeholder,
   uppercase = false,
   invalid = false,
+  disabled = false,
 }: AutocompleteFieldProps) {
   const [open, setOpen] = useState(false);
   const [highlightedValue, setHighlightedValue] = useState("");
   const fieldId = `autocomplete-${label.toLowerCase().replace(/\s+/g, "-")}`;
   const anchorRef = useRef<HTMLInputElement | null>(null);
-  const isShowingSuggestions = open && value.trim().length > 0 && suggestions.length > 0;
+  const isShowingSuggestions = !disabled && open && value.trim().length > 0 && suggestions.length > 0;
   const activeHighlight = suggestions.includes(highlightedValue) ? highlightedValue : suggestions[0];
 
   function handleInputChange(next: string) {
@@ -71,6 +73,7 @@ export function AutocompleteField({
             value={value}
             placeholder={placeholder}
             aria-invalid={invalid}
+            disabled={disabled}
             onChange={(event) => {
               handleInputChange(event.target.value);
               setOpen(true);

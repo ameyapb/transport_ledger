@@ -15,6 +15,7 @@ type LockedListFieldProps = {
   placeholder: string;
   onValueSelected: (value: string) => void;
   onCustomValueSaved: (value: string) => Promise<boolean>;
+  disabled?: boolean;
 };
 
 export function LockedListField({
@@ -25,6 +26,7 @@ export function LockedListField({
   placeholder,
   onValueSelected,
   onCustomValueSaved,
+  disabled = false,
 }: LockedListFieldProps) {
   const [showOtherInput, setShowOtherInput] = useState(false);
   const [otherValue, setOtherValue] = useState("");
@@ -56,8 +58,9 @@ export function LockedListField({
             onValueSelected(selected);
           }
         }}
+        disabled={disabled}
       >
-        <SelectTrigger id={id} aria-label={label}>
+        <SelectTrigger id={id} aria-label={label} disabled={disabled}>
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent>

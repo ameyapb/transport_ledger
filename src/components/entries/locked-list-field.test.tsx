@@ -121,3 +121,22 @@ describe("LockedListField", () => {
     expect(handleSelected).toHaveBeenCalledWith("Diesel");
   });
 });
+
+describe("LockedListField disabled state", () => {
+  it("disables the select trigger when disabled", () => {
+    render(
+      <LockedListField
+        id="product"
+        label="Product"
+        value="Diesel"
+        options={["Diesel", "Petrol"]}
+        placeholder="Select product"
+        onValueSelected={vi.fn()}
+        onCustomValueSaved={vi.fn()}
+        disabled
+      />,
+    );
+
+    expect(screen.getByLabelText("Product")).toBeDisabled();
+  });
+});

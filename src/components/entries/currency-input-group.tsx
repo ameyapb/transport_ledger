@@ -38,9 +38,10 @@ type UnitInputGroupProps = {
   suffix: string;
   step?: number;
   onChange: (value: number) => void;
+  disabled?: boolean;
 };
 
-export function UnitInputGroup({ id, value, suffix, step, onChange }: UnitInputGroupProps) {
+export function UnitInputGroup({ id, value, suffix, step, onChange, disabled }: UnitInputGroupProps) {
   return (
     <InputGroup>
       <InputGroupInput
@@ -48,6 +49,7 @@ export function UnitInputGroup({ id, value, suffix, step, onChange }: UnitInputG
         type="number"
         step={step}
         value={value}
+        disabled={disabled}
         onChange={(event) => onChange(Number(event.target.value))}
       />
       <InputGroupAddon align="inline-end">

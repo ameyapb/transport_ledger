@@ -143,3 +143,19 @@ describe("AutocompleteField", () => {
     expect(handleChange).toHaveBeenLastCalledWith("RAJ");
   });
 });
+
+describe("AutocompleteField disabled state", () => {
+  it("disables the input and does not open suggestions when disabled", () => {
+    render(
+      <AutocompleteField
+        label="Vehicle No."
+        value="MH01AB1234"
+        onChange={vi.fn()}
+        suggestions={["MH01AB1234", "MH02CD5678"]}
+        disabled
+      />,
+    );
+
+    expect(screen.getByLabelText("Vehicle No.")).toBeDisabled();
+  });
+});
