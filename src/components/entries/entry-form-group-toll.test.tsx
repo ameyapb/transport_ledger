@@ -16,7 +16,6 @@ describe("EntryFormGroupToll", () => {
       />,
     );
 
-    expect(screen.getByLabelText(/challan status/i)).toBeDisabled();
     expect(screen.getByLabelText(/toll status/i)).not.toBeDisabled();
     expect(screen.getByLabelText(/toll amount/i)).toBeDisabled();
     expect(screen.getByLabelText(/toll payment status/i)).toBeDisabled();
@@ -34,7 +33,6 @@ describe("EntryFormGroupToll", () => {
       />,
     );
 
-    expect(screen.getByLabelText(/challan status/i)).not.toBeDisabled();
     expect(screen.getByLabelText("Cash Toll Received")).not.toBeDisabled();
   });
 
@@ -104,6 +102,5 @@ describe("EntryFormGroupToll disabled prop", () => {
     );
 
     expect(screen.getByLabelText("Toll Status")).toBeDisabled();
-    expect(screen.getByLabelText("Challan Status")).toBeDisabled();
   });
 });

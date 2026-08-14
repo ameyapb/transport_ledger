@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { EntryFormGroupShipmentVehicle } from "./entry-form-group-shipment-vehicle";
 import { buildDefaultEntryFormValues } from "@/lib/constants/entry-form-defaults";
+import { CHALLAN_STATUS_OPTIONS } from "@/lib/constants/entry-form";
 
 const baseValues = buildDefaultEntryFormValues("2026-08-10", null);
 const baseSuggestions = {
@@ -80,5 +81,30 @@ describe("EntryFormGroupShipmentVehicle", () => {
     await user.click(await screen.findByText("SGC"));
 
     expect(handleChange).toHaveBeenCalledWith("company_name", "SGC");
+  });
+
+  it("renders Challan Status as an always-enabled dropdown", async () => {
+    const user = userEvent.setup();
+    const onFieldChange = vi.fn();
+
+    render(
+      <EntryFormGroupShipmentVehicle
+        values={baseValues}
+        onFieldChange={onFieldChange}
+        suggestions={baseSuggestions}
+        isNewVehicle={false}
+        isNewDriver={false}
+        isDuplicateShipmentNo={false}
+        isDuplicateLrNo={false}
+      />,
+    );
+
+    const trigger = screen.getByRole("combobox", { name: /challan status/i });
+    expect(trigger).not.toBeDisabled();
+
+    await user.click(trigger);
+    for (const option of CHALLAN_STATUS_OPTIONS) {
+      expect(screen.getByRole("option", { name: option })).toBeInTheDocument();
+    }
   });
 });

@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { COMPANY_NAME_OPTIONS } from "@/lib/constants/entry-form";
+import { CHALLAN_STATUS_OPTIONS, COMPANY_NAME_OPTIONS } from "@/lib/constants/entry-form";
 
 type Suggestions = {
   enteredBy: string[];
@@ -145,6 +145,26 @@ export function EntryFormGroupShipmentVehicle({
           onChange={(event) => onFieldChange("license_no", event.target.value)}
         />
         {values.license_pending && <Badge variant="pending">· pending</Badge>}
+      </EntryFormField>
+
+      <EntryFormField>
+        <Label htmlFor="challan_status">Challan Status</Label>
+        <Select
+          value={values.challan_status}
+          onValueChange={(value) => onFieldChange("challan_status", value)}
+          disabled={disabled}
+        >
+          <SelectTrigger id="challan_status" aria-label="Challan Status" disabled={disabled}>
+            <SelectValue placeholder="Select status" />
+          </SelectTrigger>
+          <SelectContent>
+            {CHALLAN_STATUS_OPTIONS.map((option) => (
+              <SelectItem key={option} value={option}>
+                {option}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </EntryFormField>
     </EntryFormSectionCard>
   );

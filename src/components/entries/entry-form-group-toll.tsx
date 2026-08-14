@@ -7,7 +7,7 @@ import { CurrencyInputGroup } from "./currency-input-group";
 import { ComputedValueCard } from "./computed-value-card";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { CHALLAN_STATUS_OPTIONS, TOLL_PAYMENT_STATUS_OPTIONS, TOLL_STATUS_OPTIONS } from "@/lib/constants/entry-form";
+import { TOLL_PAYMENT_STATUS_OPTIONS, TOLL_STATUS_OPTIONS } from "@/lib/constants/entry-form";
 import { formatCurrency } from "@/lib/format-currency";
 
 type EntryFormGroupTollProps = {
@@ -27,26 +27,6 @@ export function EntryFormGroupToll({
 }: EntryFormGroupTollProps) {
   return (
     <EntryFormSectionCard icon={TrafficCone} title="Toll">
-      <EntryFormField>
-        <Label htmlFor="challan_status">Challan Status</Label>
-        <Select
-          value={values.challan_status}
-          onValueChange={(value) => onFieldChange("challan_status", value)}
-          disabled={disabled || !isTollApplicable}
-        >
-          <SelectTrigger id="challan_status" aria-label="Challan Status" disabled={disabled || !isTollApplicable}>
-            <SelectValue placeholder="Select status" />
-          </SelectTrigger>
-          <SelectContent>
-            {CHALLAN_STATUS_OPTIONS.map((option) => (
-              <SelectItem key={option} value={option}>
-                {option}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </EntryFormField>
-
       <EntryFormField>
         <Label htmlFor="toll_status">Toll Status</Label>
         <Select
