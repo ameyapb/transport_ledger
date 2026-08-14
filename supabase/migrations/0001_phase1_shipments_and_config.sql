@@ -96,6 +96,16 @@ as $$
   select role from profiles where id = auth.uid();
 $$;
 
+-- Phase 4 sub-plan 2: race-free jsonb merge for doc_rows.values cell writes
+-- (see docs/superpowers/specs/2026-08-15-phase4-subplan2-documents-table-design.md)
+create function set_doc_row_value(p_row_id uuid, p_key text, p_value text)
+returns void
+language sql
+set search_path = pg_catalog, public
+as $$
+  update doc_rows set values = values || jsonb_build_object(p_key, p_value) where id = p_row_id;
+$$;
+
 alter table shipments enable row level security;
 
 create policy shipments_select_authenticated on shipments
