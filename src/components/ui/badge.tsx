@@ -25,6 +25,10 @@ const badgeVariants = cva(
           "border-transparent bg-primary/20 text-primary rounded-full before:content-[''] before:size-1.25 before:rounded-full before:bg-current",
         pending:
           "border-transparent bg-destructive/20 text-destructive rounded-full before:content-[''] before:size-1.25 before:rounded-full before:bg-current",
+        expired:
+          "border-transparent bg-destructive/20 text-destructive rounded-full before:content-[''] before:size-1.25 before:rounded-full before:bg-current",
+        warning:
+          "border-transparent bg-primary/20 text-primary rounded-full before:content-[''] before:size-1.25 before:rounded-full before:bg-current",
       },
     },
     defaultVariants: {
