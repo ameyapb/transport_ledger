@@ -1,0 +1,76 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it, vi, beforeEach } from "vitest";
+import { DocumentsTable } from "./documents-table";
+import type { DocPartition } from "@/lib/supabase/queries/documents";
+
+vi.mock("@/lib/actions/update-doc-cell", () => ({
+  updateDocCellValue: vi.fn().mockResolvedValue({ success: true }),
+}));
+vi.mock("@/lib/actions/update-doc-row-ignore-age", () => ({
+  updateDocRowIgnoreAge: vi.fn().mockResolvedValue({ success: true }),
+}));
+vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
+
+const dscPartition: DocPartition = {
+  id: "p1",
+  name: "DSC",
+  sortOrder: 1,
+  ageColumn: null,
+  columns: [
+    { id: "c1", key: "srNo", label: "SR", type: "text", sortOrder: 1 },
+    { id: "c2", key: "name", label: "Name", type: "text", sortOrder: 2 },
+    { id: "c3", key: "expiryDate", label: "Expiry Date", type: "date", sortOrder: 3 },
+  ],
+  rows: [
+    { id: "r1", values: { srNo: "1", name: "Director A", expiryDate: "2027-01-01" }, ignoreAge: false },
+    { id: "r2", values: { srNo: "2", name: "Director B", expiryDate: "2020-01-01" }, ignoreAge: false },
+  ],
+};
+
+const vehiclePartition: DocPartition = {
+  id: "p2",
+  name: "Vehicle Documents",
+  sortOrder: 2,
+  ageColumn: "regDate",
+  columns: [
+    { id: "c4", key: "registrationNo", label: "Registration No", type: "text", sortOrder: 1 },
+    { id: "c5", key: "regDate", label: "Reg. Date / Age", type: "date", sortOrder: 2 },
+  ],
+  rows: [{ id: "r3", values: { registrationNo: "MH04KF8754", regDate: "2010-01-01" }, ignoreAge: false }],
+};
+
+describe("DocumentsTable", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("renders one header column per doc_columns entry, in sort order", () => {
+    render(<DocumentsTable partition={dscPartition} warnDays={30} editable />);
+
+    const headers = screen.getAllByRole("columnheader").map((header) => header.textContent);
+    expect(headers).toEqual(["SR", "Name", "Expiry Date"]);
+  });
+
+  it("renders one row per doc_rows entry", () => {
+    render(<DocumentsTable partition={dscPartition} warnDays={30} editable />);
+
+    expect(screen.getAllByRole("row")).toHaveLength(3); // 1 header + 2 data rows
+  });
+
+  it("does not render an Ignore Age column when the partition has no age_column", () => {
+    render(<DocumentsTable partition={dscPartition} warnDays={30} editable />);
+
+    expect(screen.queryByText("Ignore Age")).not.toBeInTheDocument();
+  });
+
+  it("renders a pinned Ignore Age column when the partition has an age_column", () => {
+    render(<DocumentsTable partition={vehiclePartition} warnDays={30} editable />);
+
+    expect(screen.getByText("Ignore Age")).toBeInTheDocument();
+  });
+
+  it("renders every cell as static text, with no inputs, when not editable", () => {
+    render(<DocumentsTable partition={dscPartition} warnDays={30} editable={false} />);
+
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    expect(screen.getByText("Director A")).toBeInTheDocument();
+  });
+});
