@@ -15,6 +15,7 @@ import { bucketBillingStatus, BILLING_STATUS_BADGE_VARIANT, BILLING_STATUS_LABEL
 import { TABLE_ROW_DENSITY, TABLE_ROW_DENSITY_CELL_CLASSNAME, type TableRowDensity } from "@/lib/constants/table-density";
 import { EXPORT_COLUMNS, type ExportColumnDefinition, type ExportColumnKey } from "@/lib/constants/export-columns";
 import { cn } from "@/lib/utils";
+import { formatVehicleQnt } from "@/lib/entries/entry-view-field-display";
 import type { ShipmentRow } from "@/lib/actions/save-shipment";
 
 const ROUTE_SEPARATOR = " → ";
@@ -94,7 +95,7 @@ function isEnumColumn(key: ExportColumnKey): boolean {
 function renderFieldCellContent(shipment: ShipmentRow, definition: ExportColumnDefinition, rowIndex: number) {
   if (definition.field === "sr_no") return rowIndex + 1;
   if (definition.key === "vehicle_qnt") {
-    return shipment.vehicle_qnt === null ? "" : `${shipment.vehicle_qnt} ${shipment.vehicle_qnt_unit}`;
+    return formatVehicleQnt(shipment.vehicle_qnt, shipment.vehicle_qnt_unit);
   }
   if (isEnumColumn(definition.key)) return <StatusBadge status={String(shipment[definition.field])} />;
   return shipment[definition.field] as string | number;

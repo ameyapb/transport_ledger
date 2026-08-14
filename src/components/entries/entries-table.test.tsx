@@ -253,4 +253,21 @@ describe("EntriesTable null-safe rendering", () => {
 
     expect(screen.queryByText(/null/)).not.toBeInTheDocument();
   });
+
+  it("avoids rendering the literal word null for vehicle_qnt when the unit is null but quantity is set", () => {
+    render(
+      <EntriesTable
+        shipments={[{ ...shipment, vehicle_qnt: 24, vehicle_qnt_unit: null as unknown as string }]}
+        visibleColumnKeys={["vehicle_qnt"]}
+        onRowClick={vi.fn()}
+        onDelete={vi.fn()}
+        onEditRow={vi.fn()}
+        canEdit
+        canDelete
+      />,
+    );
+
+    expect(screen.queryByText(/null/)).not.toBeInTheDocument();
+    expect(screen.getByText("24")).toBeInTheDocument();
+  });
 });

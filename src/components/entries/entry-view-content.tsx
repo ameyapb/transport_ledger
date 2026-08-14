@@ -13,7 +13,12 @@ import {
 } from "lucide-react";
 import type { ShipmentFormInput } from "@/lib/actions/save-shipment";
 import { isLicenseMissing } from "@/lib/entry-validation";
-import { displayRtkmOrNotSet, displayTextOrNotSet, NOT_APPLICABLE_VALUE_LABEL } from "@/lib/entries/entry-view-field-display";
+import {
+  displayRtkmOrNotSet,
+  displayTextOrNotSet,
+  displayVehicleQntOrNotSet,
+  NOT_APPLICABLE_VALUE_LABEL,
+} from "@/lib/entries/entry-view-field-display";
 import { formatCurrency } from "@/lib/format-currency";
 import { ComputedValueCard } from "./computed-value-card";
 import { PanelSectionCard } from "./panel-section-card";
@@ -94,7 +99,7 @@ export function EntryViewContent({
             <ViewField label="Loading Tender/Party Name" value={displayTextOrNotSet(values.loading_party_name)} />
             <ViewField
               label="Vehicle Qty"
-              value={values.vehicle_qnt === null ? "Not set" : `${values.vehicle_qnt} ${values.vehicle_qnt_unit}`}
+              value={displayVehicleQntOrNotSet(values.vehicle_qnt, values.vehicle_qnt_unit)}
             />
             <ViewField label="RTKM" value={displayRtkmOrNotSet(values.rtkm)} />
           </div>
@@ -197,7 +202,7 @@ export function EntryViewContent({
             <ViewField label="Route distance" value={displayRtkmOrNotSet(values.rtkm)} />
             <ViewField
               label="Load size"
-              value={values.vehicle_qnt === null ? "Not set" : `${values.vehicle_qnt} ${values.vehicle_qnt_unit}`}
+              value={displayVehicleQntOrNotSet(values.vehicle_qnt, values.vehicle_qnt_unit)}
             />
             <div className="h-px bg-border" />
             <ViewField

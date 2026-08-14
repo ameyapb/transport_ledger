@@ -18,6 +18,7 @@ import { EntryViewContent } from "./entry-view-content";
 import { createShipment, updateShipment, type ShipmentFormInput } from "@/lib/actions/save-shipment";
 import { saveCustomConfigValue } from "@/lib/actions/save-custom-config-value";
 import { formatCurrency } from "@/lib/format-currency";
+import { displayVehicleQntOrNotSet } from "@/lib/entries/entry-view-field-display";
 import { ENTRY_FORM_SECTIONS, getSectionCompletionState } from "@/lib/entry-form-sections";
 import { bucketBillingStatus, BILLING_STATUS_BADGE_VARIANT } from "@/lib/constants/status";
 import {
@@ -435,7 +436,7 @@ export function EntryFormDialog({
                       Load size
                     </span>
                     <span className="text-[13px] font-medium tabular-nums">
-                      {values.vehicle_qnt === null ? "Not set" : `${values.vehicle_qnt} ${values.vehicle_qnt_unit}`}
+                      {displayVehicleQntOrNotSet(values.vehicle_qnt, values.vehicle_qnt_unit)}
                     </span>
                   </div>
                   <div className="h-px bg-border" />
