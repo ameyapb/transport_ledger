@@ -83,6 +83,22 @@ describe("EntryFormGroupShipmentVehicle", () => {
     expect(handleChange).toHaveBeenCalledWith("company_name", "SGC");
   });
 
+  it("shows a grouped caption explaining the Vehicle No. / Shipment No. / LR No. identification rule", () => {
+    render(
+      <EntryFormGroupShipmentVehicle
+        values={baseValues}
+        onFieldChange={vi.fn()}
+        suggestions={baseSuggestions}
+        isNewVehicle={false}
+        isNewDriver={false}
+        isDuplicateShipmentNo={false}
+        isDuplicateLrNo={false}
+      />,
+    );
+
+    expect(screen.getByText(/fill in at least one to identify this trip/i)).toBeInTheDocument();
+  });
+
   it("renders Challan Status as an always-enabled dropdown", async () => {
     const user = userEvent.setup();
     const onFieldChange = vi.fn();

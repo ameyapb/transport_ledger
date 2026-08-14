@@ -81,45 +81,52 @@ export function EntryFormGroupShipmentVehicle({
         />
       </EntryFormField>
 
-      <EntryFormField>
-        <AutocompleteField
-          label="Vehicle No."
-          value={values.vehicle_no}
-          onChange={(value) => onFieldChange("vehicle_no", value)}
-          suggestions={suggestions.vehicleNo}
-          uppercase
-          disabled={disabled}
-        />
-        {isNewVehicle && values.vehicle_no.trim().length > 0 && (
-          <p className="text-xs text-muted-foreground">New vehicle — confirmed on save.</p>
-        )}
-      </EntryFormField>
+      <EntryFormField full className="relative rounded-md border border-dashed border-primary/30 bg-primary/[0.03] p-3 pb-2.5">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-x-3.5 gap-y-3.5">
+          <EntryFormField>
+            <AutocompleteField
+              label="Vehicle No."
+              value={values.vehicle_no}
+              onChange={(value) => onFieldChange("vehicle_no", value)}
+              suggestions={suggestions.vehicleNo}
+              uppercase
+              disabled={disabled}
+            />
+            {isNewVehicle && values.vehicle_no.trim().length > 0 && (
+              <p className="text-xs text-muted-foreground">New vehicle — confirmed on save.</p>
+            )}
+          </EntryFormField>
 
-      <EntryFormField>
-        <Label htmlFor="shipment_no">Shipment No.</Label>
-        <Input
-          id="shipment_no"
-          value={values.shipment_no}
-          aria-invalid={isDuplicateShipmentNo}
-          disabled={disabled}
-          onChange={(event) => onFieldChange("shipment_no", event.target.value)}
-        />
-        {isDuplicateShipmentNo && (
-          <p className="text-xs text-destructive">This Shipment No. is already in use.</p>
-        )}
-      </EntryFormField>
+          <EntryFormField>
+            <Label htmlFor="shipment_no">Shipment No.</Label>
+            <Input
+              id="shipment_no"
+              value={values.shipment_no}
+              aria-invalid={isDuplicateShipmentNo}
+              disabled={disabled}
+              onChange={(event) => onFieldChange("shipment_no", event.target.value)}
+            />
+            {isDuplicateShipmentNo && (
+              <p className="text-xs text-destructive">This Shipment No. is already in use.</p>
+            )}
+          </EntryFormField>
 
-      <EntryFormField>
-        <AutocompleteField
-          label="LR No."
-          value={values.lr_no}
-          onChange={(value) => onFieldChange("lr_no", value)}
-          suggestions={suggestions.lrNo}
-          placeholder="Party loads only…"
-          invalid={isDuplicateLrNo}
-          disabled={disabled}
-        />
-        {isDuplicateLrNo && <p className="text-xs text-destructive">This LR No. is already in use.</p>}
+          <EntryFormField>
+            <AutocompleteField
+              label="LR No."
+              value={values.lr_no}
+              onChange={(value) => onFieldChange("lr_no", value)}
+              suggestions={suggestions.lrNo}
+              placeholder="Party loads only…"
+              invalid={isDuplicateLrNo}
+              disabled={disabled}
+            />
+            {isDuplicateLrNo && <p className="text-xs text-destructive">This LR No. is already in use.</p>}
+          </EntryFormField>
+        </div>
+        <p className="mt-2 text-[11px] font-medium tracking-wide text-primary/70 uppercase">
+          Fill in at least one to identify this trip
+        </p>
       </EntryFormField>
 
       <EntryFormField>
