@@ -158,6 +158,8 @@
 
 **Exit criteria:** Nothing is ever silently, permanently lost except via explicit Admin-gated Purge.
 
+**Retention policy (confirmed with client):** Trash retention is manual-purge-only — no auto-expiry or scheduled deletion of trashed records. This matches the intent already stated in `docs/manifest-ledger-spec.md`. Trashed records stay until an Admin explicitly purges them via Delete Permanently.
+
 ---
 
 ## Explicitly Out of Scope (for this roadmap)

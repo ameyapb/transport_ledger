@@ -45,3 +45,4 @@ next-env.d.ts
 
 # one-off local scripts, never committed
 scripts/tmp-*
+docs/bug_reports/
