@@ -1,0 +1,403 @@
+# Phase 4 Sub-plan 1: Documents Schema + Seed Data — Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Add 4 new tables (`doc_partitions`, `doc_columns`, `doc_rows`, `app_settings`) to the existing master migration, apply them to the live Supabase project with role-aware RLS matching the established matrix, and load the POC's seed data (5 partitions, their columns, and ~63 rows) — pure schema/data groundwork, no application code.
+
+**Architecture:** One SQL addition, applied twice: once via `mcp__supabase__apply_migration` against the live "Transport Ledger" Supabase project (`mxovnmcpvrmdvfwyqqbg`), and mirrored into the local master migration file `supabase/migrations/0001_phase1_shipments_and_config.sql` (edited in place, per this repo's pre-production single-master-migration policy). The ~63 seed rows are generated programmatically from the `DOCUMENT_PARTITIONS_SEED` array already embedded in `docs/manifest-ledger-poc-reference.html` (line 235) via a one-off Node script, not hand-transcribed, to avoid transcription errors — the script's output SQL is then pasted into the migration as plain `insert` statements, matching how `products` and `loading_party_names` are seeded today.
+
+**Tech Stack:** Postgres 17 (Supabase-hosted), Supabase RLS, Supabase MCP tooling (`apply_migration`, `execute_sql`, `list_migrations`, `get_advisors`). Node.js for the one-off seed-generation script (not committed). No Next.js/TypeScript application code touched in this sub-plan.
+
+## Global Constraints
+
+- Single pre-production master migration file — edit `supabase/migrations/0001_phase1_shipments_and_config.sql` in place; do not create a second migration file (per CLAUDE.md "Database Migrations").
+- All 4 tables added to the existing master migration file, per the design spec ([docs/superpowers/specs/2026-08-14-phase4-subplan1-documents-schema-seed-design.md](../specs/2026-08-14-phase4-subplan1-documents-schema-seed-design.md)).
+- No magic numbers/strings — the `type` CHECK values (`'text'`, `'number'`, `'date'`) and role values (`'admin'`, `'user'`) are literal SQL constraints/predicates, the correct place for them in a schema-only sub-plan (no application-code constant to extract yet).
+- `app_settings.value` must not be constrained away from `'0'` (no `check (value::int > 0)` or similar) — the design spec calls this out explicitly since `0` is a valid future value (disables the warn-days window), even though interpreting it is a sub-plan 2 concern.
+- Seed data is imported verbatim from the POC source, including known data-quality artifacts (pre-1970 sentinel dates, a literal `"-"` value, one scientific-notation policy number) — not corrected in this sub-plan, per the design spec's explicit note. The scientific-notation `policyNo` value must be stored as `text`, never cast through a numeric type.
+- This sub-plan is additive only — no existing table, column, or row is modified.
+- Every step that touches the live database is followed by a verification query before moving on (matching the precedent in [docs/superpowers/plans/2026-08-12-phase2-subplan1-profiles-rls.md](2026-08-12-phase2-subplan1-profiles-rls.md)).
+
+---
+
+### Task 1: Generate the seed-data SQL from the POC source
+
+**Files:**
+- Create, then delete after use: `scripts/tmp-generate-doc-seed-sql.mjs` (not committed)
+
+**Interfaces:**
+- Consumes: `DOCUMENT_PARTITIONS_SEED` array literal embedded in `docs/manifest-ledger-poc-reference.html` (~line 235).
+- Produces: a block of plain SQL `insert into doc_partitions (...) values (...);`, `insert into doc_columns (...) values (...);`, `insert into doc_rows (...) values (...);` statements, saved to `scripts/tmp-doc-seed-output.sql` (not committed) for Task 2 to paste into the migration.
+
+- [ ] **Step 1: Write the extraction/generation script**
+
+Create `scripts/tmp-generate-doc-seed-sql.mjs`:
+
+```javascript
+import { readFileSync, writeFileSync } from "node:fs";
+
+const html = readFileSync("docs/manifest-ledger-poc-reference.html", "utf8");
+const match = html.match(/const DOCUMENT_PARTITIONS_SEED = (\[.*?\]);/s);
+if (!match) {
+  throw new Error("DOCUMENT_PARTITIONS_SEED not found in POC reference HTML");
+}
+const partitions = JSON.parse(match[1]);
+
+function sqlString(value) {
+  if (value === null || value === undefined) return "null";
+  return `'${String(value).replace(/'/g, "''")}'`;
+}
+
+function sqlJsonbValues(row, columnKeys) {
+  const values = {};
+  for (const key of columnKeys) {
+    values[key] = row[key] !== undefined ? String(row[key]) : "";
+  }
+  return sqlString(JSON.stringify(values)) + "::jsonb";
+}
+
+const lines = [];
+
+lines.push("-- Phase 4 sub-plan 1 seed data, generated from DOCUMENT_PARTITIONS_SEED in docs/manifest-ledger-poc-reference.html");
+lines.push("-- Generated by scripts/tmp-generate-doc-seed-sql.mjs (one-off script, not committed).");
+lines.push("");
+
+const partitionSlugToVar = {};
+
+partitions.forEach((partition, partitionIndex) => {
+  const sortOrder = partitionIndex + 1;
+  const ageColumn = partition.ageColumn ? sqlString(partition.ageColumn) : "null";
+  lines.push(
+    `insert into doc_partitions (id, name, sort_order, age_column) values (gen_random_uuid(), ${sqlString(partition.name)}, ${sortOrder}, ${ageColumn});`,
+  );
+});
+
+lines.push("");
+lines.push("-- Columns and rows reference their partition by name lookup (avoids hardcoding generated UUIDs).");
+lines.push("");
+
+partitions.forEach((partition) => {
+  partition.columns.forEach((column, columnIndex) => {
+    const sortOrder = columnIndex + 1;
+    lines.push(
+      `insert into doc_columns (id, partition_id, key, label, type, sort_order) select gen_random_uuid(), id, ${sqlString(column.key)}, ${sqlString(column.label)}, ${sqlString(column.type)}, ${sortOrder} from doc_partitions where name = ${sqlString(partition.name)};`,
+    );
+  });
+});
+
+lines.push("");
+
+partitions.forEach((partition) => {
+  const columnKeys = partition.columns.map((c) => c.key);
+  partition.rows.forEach((row) => {
+    const ignoreAge = row.ignoreAge === true ? "true" : "false";
+    const valuesJsonb = sqlJsonbValues(row, columnKeys);
+    lines.push(
+      `insert into doc_rows (id, partition_id, values, ignore_age) select gen_random_uuid(), id, ${valuesJsonb}, ${ignoreAge} from doc_partitions where name = ${sqlString(partition.name)};`,
+    );
+  });
+});
+
+writeFileSync("scripts/tmp-doc-seed-output.sql", lines.join("\n") + "\n", "utf8");
+
+const rowCounts = partitions.map((p) => `${p.name}: ${p.rows.length}`).join(", ");
+console.log(`Wrote scripts/tmp-doc-seed-output.sql`);
+console.log(`Partitions: ${partitions.length}`);
+console.log(`Row counts: ${rowCounts}`);
+```
+
+- [ ] **Step 2: Run the script and verify row counts**
+
+```bash
+node scripts/tmp-generate-doc-seed-sql.mjs
+```
+
+Expected console output: `Partitions: 5` and row counts matching the design spec's table exactly: `Vehicle Documents: 43, DSC: 3, Company Insurance: 6, Personal Insurance: 11, Fixed Deposits: 0`. If any count differs, stop and re-check the source array in `docs/manifest-ledger-poc-reference.html` before proceeding — do not hand-adjust the generated SQL to force a match.
+
+- [ ] **Step 3: Spot-check the generated SQL for the known data-quality artifacts**
+
+Read `scripts/tmp-doc-seed-output.sql` and confirm:
+- The `MH04KF8754` row's `permit5yr` value is the literal string `1931-04-07` (not corrected, not null).
+- The row with `np1yr` originally `"-"` contains the literal string `-` in its JSON values.
+- The Personal Insurance row for `AMAN DATTA SATPUTE & SNEHAL AMAN SATPUTE & KARNAA SATPUTE` has `policyNo` as the literal string `1.40600612524e+19` inside the JSON (confirming it round-tripped as a string, not a number, since `sqlJsonbValues` stringifies every field).
+
+---
+
+### Task 2: Add the 4 tables + RLS + seed data to the master migration file
+
+**Files:**
+- Modify: `supabase/migrations/0001_phase1_shipments_and_config.sql` (append new sections at end of file)
+
+**Interfaces:**
+- Consumes: the seed `insert` statements generated in Task 1 (`scripts/tmp-doc-seed-output.sql`).
+- Produces: tables `doc_partitions`, `doc_columns`, `doc_rows`, `app_settings`; unique index `doc_columns_partition_key_active_unique_idx`; policies `doc_partitions_select_authenticated`, `doc_partitions_insert_update_admin_user`, `doc_columns_select_authenticated`, `doc_columns_insert_update_admin_user`, `doc_rows_select_authenticated`, `doc_rows_insert_update_admin_user`, `app_settings_select_authenticated`, `app_settings_update_admin`; trigger `doc_rows_set_updated_at` (reusing the existing `set_updated_at()` function).
+
+- [ ] **Step 1: Append the 4 table definitions**
+
+Append to the end of `supabase/migrations/0001_phase1_shipments_and_config.sql`:
+
+```sql
+create table doc_partitions (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  sort_order int not null,
+  age_column text,
+  deleted_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+create table doc_columns (
+  id uuid primary key default gen_random_uuid(),
+  partition_id uuid not null references doc_partitions(id),
+  key text not null,
+  label text not null,
+  type text not null check (type in ('text', 'number', 'date')),
+  sort_order int not null,
+  deleted_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+create unique index doc_columns_partition_key_active_unique_idx
+  on doc_columns (partition_id, key)
+  where deleted_at is null;
+
+create table doc_rows (
+  id uuid primary key default gen_random_uuid(),
+  partition_id uuid not null references doc_partitions(id),
+  values jsonb not null default '{}',
+  ignore_age boolean not null default false,
+  deleted_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create trigger doc_rows_set_updated_at
+  before update on doc_rows
+  for each row
+  execute function set_updated_at();
+
+create table app_settings (
+  key text primary key,
+  value text not null,
+  updated_at timestamptz not null default now()
+);
+```
+
+- [ ] **Step 2: Append RLS for `doc_partitions`, `doc_columns`, `doc_rows` (select: any authenticated; insert/update: admin + user)**
+
+```sql
+alter table doc_partitions enable row level security;
+
+create policy doc_partitions_select_authenticated on doc_partitions
+  for select
+  using (auth.role() = 'authenticated');
+
+create policy doc_partitions_insert_update_admin_user on doc_partitions
+  for insert
+  with check (current_user_role() in ('admin', 'user'));
+
+create policy doc_partitions_update_admin_user on doc_partitions
+  for update
+  using (current_user_role() in ('admin', 'user'))
+  with check (current_user_role() in ('admin', 'user'));
+
+alter table doc_columns enable row level security;
+
+create policy doc_columns_select_authenticated on doc_columns
+  for select
+  using (auth.role() = 'authenticated');
+
+create policy doc_columns_insert_update_admin_user on doc_columns
+  for insert
+  with check (current_user_role() in ('admin', 'user'));
+
+create policy doc_columns_update_admin_user on doc_columns
+  for update
+  using (current_user_role() in ('admin', 'user'))
+  with check (current_user_role() in ('admin', 'user'));
+
+alter table doc_rows enable row level security;
+
+create policy doc_rows_select_authenticated on doc_rows
+  for select
+  using (auth.role() = 'authenticated');
+
+create policy doc_rows_insert_update_admin_user on doc_rows
+  for insert
+  with check (current_user_role() in ('admin', 'user'));
+
+create policy doc_rows_update_admin_user on doc_rows
+  for update
+  using (current_user_role() in ('admin', 'user'))
+  with check (current_user_role() in ('admin', 'user'));
+```
+
+- [ ] **Step 3: Append RLS for `app_settings` (select: any authenticated; update: admin only, no insert policy needed since the one row is seeded by this migration)**
+
+```sql
+alter table app_settings enable row level security;
+
+create policy app_settings_select_authenticated on app_settings
+  for select
+  using (auth.role() = 'authenticated');
+
+create policy app_settings_update_admin on app_settings
+  for update
+  using (current_user_role() = 'admin')
+  with check (current_user_role() = 'admin');
+```
+
+- [ ] **Step 4: Append the `app_settings` seed row**
+
+```sql
+insert into app_settings (key, value) values
+  ('warn_days', '30');
+```
+
+- [ ] **Step 5: Append the generated seed data from Task 1**
+
+Open `scripts/tmp-doc-seed-output.sql` and append its full contents (the `doc_partitions`, `doc_columns`, and `doc_rows` inserts) to the end of the migration file, after Step 4's `app_settings` insert.
+
+- [ ] **Step 6: Read the full file back to confirm internal consistency**
+
+Read `supabase/migrations/0001_phase1_shipments_and_config.sql` in full and verify: `doc_partitions` is defined before `doc_columns` and `doc_rows` (both reference it via foreign key); `set_updated_at()` (defined earlier in the file) exists before the new `doc_rows_set_updated_at` trigger; every new `create policy` referencing `current_user_role()` appears after that function's definition; the seed inserts for `doc_columns`/`doc_rows` appear after the `doc_partitions` seed inserts they depend on via the `select ... from doc_partitions where name = ...` lookup pattern.
+
+---
+
+### Task 3: Apply the migration to the live Supabase project
+
+**Files:**
+- None (MCP tool calls only; no local file changes in this task)
+
+**Interfaces:**
+- Consumes: the final SQL content of `supabase/migrations/0001_phase1_shipments_and_config.sql` from Task 2 (specifically, everything appended in Task 2 Steps 1-5).
+- Produces: live schema objects and seed rows in project `mxovnmcpvrmdvfwyqqbg`.
+
+- [ ] **Step 1: Apply via MCP**
+
+Call `mcp__supabase__apply_migration` with `project_id: "mxovnmcpvrmdvfwyqqbg"`, `name: "phase4_subplan1_documents_schema_and_seed"`, and `query` set to the concatenation of Task 2 Steps 1-5's SQL (table definitions, RLS policies, `app_settings` seed, and the full generated seed data from `scripts/tmp-doc-seed-output.sql`).
+
+- [ ] **Step 2: Verify the migration applied cleanly**
+
+Call `mcp__supabase__list_migrations` with `project_id: "mxovnmcpvrmdvfwyqqbg"` and confirm a new entry named `phase4_subplan1_documents_schema_and_seed` appears.
+
+- [ ] **Step 3: Verify table structure and row counts**
+
+Call `mcp__supabase__execute_sql` with `project_id: "mxovnmcpvrmdvfwyqqbg"`:
+
+```sql
+select
+  (select count(*) from doc_partitions) as partitions,
+  (select count(*) from doc_columns) as columns,
+  (select count(*) from doc_rows) as rows,
+  (select count(*) from app_settings) as settings;
+```
+
+Expected: `partitions = 5`, `columns = 16 + 3 + 3 + 15 + 9 = 46`, `rows = 43 + 3 + 6 + 11 + 0 = 63`, `settings = 1`.
+
+- [ ] **Step 4: Verify the `regDate` age-column flag and one seeded row's shape**
+
+```sql
+select name, age_column from doc_partitions order by sort_order;
+```
+
+Expected: `Vehicle Documents` has `age_column = 'regDate'`; the other 4 partitions have `age_column` null.
+
+```sql
+select dr.values ->> 'permit5yr' as permit5yr
+from doc_rows dr
+join doc_partitions dp on dp.id = dr.partition_id
+where dp.name = 'Vehicle Documents' and dr.values ->> 'registrationNo' = 'MH04KF8754';
+```
+
+Expected: `1931-04-07` (confirms the pre-1970 sentinel date was imported verbatim, not corrected).
+
+- [ ] **Step 5: Verify RLS policies match the design spec's matrix**
+
+```sql
+select tablename, policyname, cmd from pg_policies
+where schemaname = 'public' and tablename in ('doc_partitions', 'doc_columns', 'doc_rows', 'app_settings')
+order by tablename, policyname;
+```
+
+Expected: `doc_partitions`, `doc_columns`, `doc_rows` each have exactly 3 policies (`select`, `insert`, `update`); `app_settings` has exactly 2 (`select`, `update`, no `insert`).
+
+- [ ] **Step 6: Check advisors for new issues**
+
+Call `mcp__supabase__get_advisors` with `project_id: "mxovnmcpvrmdvfwyqqbg"` and `type: "security"`. Confirm no new security advisory was introduced (e.g. missing RLS on any of the 4 new tables — all 4 have `enable row level security` from Task 2).
+
+---
+
+### Task 4: Clean up temporary scripts, run repo checks, commit, and update the roadmap
+
+**Files:**
+- Delete: `scripts/tmp-generate-doc-seed-sql.mjs`, `scripts/tmp-doc-seed-output.sql`
+- Modify: `supabase/migrations/0001_phase1_shipments_and_config.sql` (already edited in Task 2 — this task just verifies and commits)
+- Modify: `docs/implementation-roadmap.md`
+
+**Interfaces:**
+- Consumes: Task 2's local file edits, Task 3's confirmed remote verification output.
+- Produces: a committed, remote-matching local migration file; an updated roadmap.
+
+- [ ] **Step 1: Delete the temporary scripts**
+
+```bash
+rm scripts/tmp-generate-doc-seed-sql.mjs scripts/tmp-doc-seed-output.sql
+```
+
+They were one-off generation aids (per the design spec: "generated programmatically... not hand-transcribed"), not permanent parts of the codebase — the generated SQL now lives in the migration file itself.
+
+- [ ] **Step 2: Run the existing test suite**
+
+```bash
+npm test
+```
+
+Expected: all existing tests pass unchanged (no application code was touched in this sub-plan, so this is a regression check).
+
+- [ ] **Step 3: Run typecheck and lint**
+
+```bash
+npx tsc --noEmit
+npm run lint
+```
+
+Expected: both clean (or only the pre-existing unrelated `use-entry-form.ts` lint error noted in prior phases), matching the project's standing bar.
+
+- [ ] **Step 4: Commit the migration**
+
+```bash
+git add supabase/migrations/0001_phase1_shipments_and_config.sql
+git status
+```
+
+Confirm `scripts/tmp-*` files are not staged (they were deleted in Step 1, so `git status` should show no trace of them).
+
+```bash
+git commit -m "$(cat <<'EOF'
+feat: add Documents schema (partitions/columns/rows) and app_settings tables
+
+Adds doc_partitions, doc_columns, doc_rows, and app_settings to the master
+migration with role-aware RLS matching the shipments matrix, plus the POC's
+seed data (5 partitions, 46 columns, 63 rows) imported verbatim per the
+Phase 4 sub-plan 1 design spec.
+EOF
+)"
+```
+
+- [ ] **Step 5: Update the roadmap doc**
+
+In `docs/implementation-roadmap.md`, mark Phase 4 Sub-plan 1's section (currently lines 122-126, "### Sub-plan 1 — Schema + seed data") as complete, following the phrasing pattern used for completed sub-plans elsewhere in the roadmap (e.g. line 88's "**Complete**, full test suite passing..."). Note: the 4 tables live in `supabase/migrations/0001_phase1_shipments_and_config.sql`; RLS mirrors the `shipments` admin+user matrix for `doc_partitions`/`doc_columns`/`doc_rows` and is admin-only for `app_settings` updates; seed data is imported verbatim including known source-spreadsheet artifacts (not corrected); link the design spec ([docs/superpowers/specs/2026-08-14-phase4-subplan1-documents-schema-seed-design.md](../specs/2026-08-14-phase4-subplan1-documents-schema-seed-design.md)).
+
+```bash
+git add docs/implementation-roadmap.md
+git commit -m "docs: mark Phase 4 sub-plan 1 complete"
+```
+
+---
+
+## Self-Review Notes
+
+- **Spec coverage:** `doc_partitions` table ✓ (Task 2 Step 1), `doc_columns` table + unique active-key index ✓ (Task 2 Step 1), `doc_rows` table + `updated_at` trigger reuse ✓ (Task 2 Step 1), `app_settings` generic key-value table + `warn_days=30` seed ✓ (Task 2 Steps 1, 4), RLS matrix (admin+user for doc_* tables, admin-only for app_settings update) ✓ (Task 2 Steps 2-3), seed data for all 5 partitions with correct row counts ✓ (Task 1, verified Task 3 Step 3), `regDate` age-column flag on Vehicle Documents only ✓ (Task 3 Step 4), data-quality artifacts imported verbatim not corrected ✓ (Task 1 Step 3, Task 3 Step 4), scientific-notation policy number stored as text ✓ (values are stringified by `sqlJsonbValues` before JSON-encoding, confirmed Task 1 Step 3), programmatic generation not hand-transcription ✓ (Task 1), single master migration file ✓ (Task 2), remote application via MCP ✓ (Task 3), roadmap updated ✓ (Task 4 Step 5).
+- **Placeholder scan:** no TBD/TODO; all SQL and script code is complete and runnable; the only substitution points (partition/column names in lookups) are resolved by the script itself, not left for the implementer to fill in.
+- **Type/name consistency:** table and policy names introduced in Task 2 (`doc_partitions`, `doc_columns`, `doc_rows`, `app_settings`, and their respective policies) are reused verbatim in Task 3's verification queries and Task 4's roadmap update — checked for exact match across all three.
