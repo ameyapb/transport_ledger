@@ -25,20 +25,21 @@ create table shipments (
   rate numeric(12,2),
   bill_amount numeric(12,2) generated always as (
     case
-      when rtkm is not null and rtkm > 0 then vehicle_qnt * rate * rtkm
-      else vehicle_qnt * rate
+      when coalesce(rtkm, 0) > 0 then coalesce(vehicle_qnt, 0) * coalesce(rate, 0) * rtkm
+      else coalesce(vehicle_qnt, 0) * coalesce(rate, 0)
     end
   ) stored,
   short_qty numeric(12,2),
   shortage_rate numeric(12,2),
-  short_amount numeric(12,2) generated always as (short_qty * shortage_rate) stored,
+  short_amount numeric(12,2) generated always as (coalesce(short_qty, 0) * coalesce(shortage_rate, 0)) stored,
   challan_status text,
   toll_status text,
   toll_amount numeric(12,2),
   toll_payment_status text,
   cash_toll numeric(12,2),
   cash_toll_received numeric(12,2),
-  toll_short numeric(12,2) generated always as (cash_toll - cash_toll_received) stored,
+  toll_amount_received_from_company numeric(12,2),
+  toll_short numeric(12,2) generated always as (coalesce(cash_toll, 0) - coalesce(cash_toll_received, 0)) stored,
   payment_status text,
   payment_recd numeric(12,2),
   payment_details text,
