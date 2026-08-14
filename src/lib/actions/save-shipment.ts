@@ -3,7 +3,11 @@
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isLrNoTaken, isShipmentNoTaken } from "@/lib/supabase/queries/shipment-lookups";
 import { checkMinimumIdentification } from "@/lib/entry-validation";
+import { getCurrentProfile } from "@/lib/auth/get-current-profile";
+import { hasRole } from "@/lib/auth/has-role";
+import { USER_ROLE_ADMIN, USER_ROLE_USER } from "@/lib/constants/auth";
 import {
+  NOT_AUTHORIZED_ERROR,
   SAVE_SHIPMENT_ACTION_LOG_LABEL_CREATE,
   SAVE_SHIPMENT_ACTION_LOG_LABEL_UPDATE,
   SAVE_SHIPMENT_ERROR_DUPLICATE_LR_NO,
@@ -12,6 +16,13 @@ import {
   SAVE_SHIPMENT_ERROR_WRITE_FAILED,
   SHIPMENTS_TABLE,
 } from "@/lib/constants/shipment";
+
+const SHIPMENT_WRITE_ALLOWED_ROLES = [USER_ROLE_ADMIN, USER_ROLE_USER] as const;
+const POSTGRES_ERROR_CODE_ROW_LEVEL_SECURITY = "42501";
+
+function isRowLevelSecurityError(errorCode: string | undefined): boolean {
+  return errorCode === POSTGRES_ERROR_CODE_ROW_LEVEL_SECURITY;
+}
 
 export type ShipmentFormInput = {
   company_name: string;
@@ -95,6 +106,11 @@ async function validateShipment(
 }
 
 export async function createShipment(input: ShipmentFormInput): Promise<SaveShipmentResult> {
+  const profile = await getCurrentProfile();
+  if (!hasRole(profile, SHIPMENT_WRITE_ALLOWED_ROLES)) {
+    return { success: false, error: NOT_AUTHORIZED_ERROR };
+  }
+
   const validationError = await validateShipment(input);
   if (validationError) {
     return { success: false, error: validationError.error };
@@ -113,7 +129,10 @@ export async function createShipment(input: ShipmentFormInput): Promise<SaveShip
       error: error?.message,
       errorCode: error?.code,
     });
-    return { success: false, error: SAVE_SHIPMENT_ERROR_WRITE_FAILED };
+    return {
+      success: false,
+      error: isRowLevelSecurityError(error?.code) ? NOT_AUTHORIZED_ERROR : SAVE_SHIPMENT_ERROR_WRITE_FAILED,
+    };
   }
 
   logShipmentAction({ action: SAVE_SHIPMENT_ACTION_LOG_LABEL_CREATE, shipmentId: data.id });
@@ -125,6 +144,11 @@ export async function updateShipment(
   id: string,
   input: ShipmentFormInput,
 ): Promise<SaveShipmentResult> {
+  const profile = await getCurrentProfile();
+  if (!hasRole(profile, SHIPMENT_WRITE_ALLOWED_ROLES)) {
+    return { success: false, error: NOT_AUTHORIZED_ERROR };
+  }
+
   const validationError = await validateShipment(input, id);
   if (validationError) {
     return { success: false, error: validationError.error };
@@ -140,7 +164,10 @@ export async function updateShipment(
       error: error.message,
       errorCode: error.code,
     });
-    return { success: false, error: SAVE_SHIPMENT_ERROR_WRITE_FAILED };
+    return {
+      success: false,
+      error: isRowLevelSecurityError(error.code) ? NOT_AUTHORIZED_ERROR : SAVE_SHIPMENT_ERROR_WRITE_FAILED,
+    };
   }
 
   logShipmentAction({ action: SAVE_SHIPMENT_ACTION_LOG_LABEL_UPDATE, shipmentId: id });
