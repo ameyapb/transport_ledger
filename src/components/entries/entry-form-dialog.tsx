@@ -14,6 +14,7 @@ import { EntryFormGroupToll } from "./entry-form-group-toll";
 import { EntryFormGroupPayment } from "./entry-form-group-payment";
 import { SaveConfirmationDialog, type SaveConfirmationStep } from "./save-confirmation-dialog";
 import { PanelSectionCard } from "./panel-section-card";
+import { EntryViewContent } from "./entry-view-content";
 import { createShipment, updateShipment, type ShipmentFormInput } from "@/lib/actions/save-shipment";
 import { saveCustomConfigValue } from "@/lib/actions/save-custom-config-value";
 import { formatCurrency } from "@/lib/format-currency";
@@ -109,8 +110,10 @@ export function EntryFormDialog({
   );
   const isDuplicateLrNoNow = isDuplicateLrNo(values.lr_no, activeShipments, initialValues?.id);
 
-  const vehicleAndDriverKnown =
-    !isNewVehicle(values.vehicle_no, lookups.knownVehicles) && !isNewDriver(values.driver_name, lookups.knownDrivers);
+  const isNewVehicleNow = isNewVehicle(values.vehicle_no, lookups.knownVehicles);
+  const isNewDriverNow = isNewDriver(values.driver_name, lookups.knownDrivers);
+
+  const vehicleAndDriverKnown = !isNewVehicleNow && !isNewDriverNow;
 
   const sectionCompletion = useMemo(
     () => getSectionCompletionState(values, isTollApplicableNow),
@@ -195,11 +198,11 @@ export function EntryFormDialog({
   }
 
   function runNewEntryConfirmationChain() {
-    if (isNewVehicle(values.vehicle_no, lookups.knownVehicles)) {
+    if (isNewVehicleNow) {
       setConfirmationStep("new-vehicle");
       return;
     }
-    if (isNewDriver(values.driver_name, lookups.knownDrivers)) {
+    if (isNewDriverNow) {
       setConfirmationStep("new-driver");
       return;
     }
@@ -236,7 +239,7 @@ export function EntryFormDialog({
 
   function handleConfirmationConfirm() {
     if (confirmationStep === "new-vehicle") {
-      if (isNewDriver(values.driver_name, lookups.knownDrivers)) {
+      if (isNewDriverNow) {
         setConfirmationStep("new-driver");
         return;
       }
@@ -260,33 +263,43 @@ export function EntryFormDialog({
     setConfirmationStep(null);
   }
 
+  const entryModeLabel = readOnly ? "Viewing entry" : isEditMode ? "Editing entry" : "New entry";
+
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="grid w-full max-w-[min(96vw,64rem)] grid-cols-[28px_1fr] grid-rows-[auto_1fr_auto] gap-0 overflow-hidden p-0 sm:max-w-[min(96vw,64rem)]">
-          <div
-            className="row-span-3 flex flex-col items-center gap-3 border-r border-border bg-muted/40 py-6"
-            aria-hidden="true"
-          >
-            {ENTRY_FORM_SECTIONS.map((section, index) => (
-              <div key={section} className="flex flex-1 flex-col items-center gap-3 first:flex-none last:flex-none">
-                {index > 0 && <div className="w-px flex-1 bg-border" />}
-                <span
-                  data-testid={`section-rail-dot-${section}`}
-                  data-state={
-                    index === currentSectionIndex ? "current" : sectionCompletion[section] ? "filled" : "empty"
-                  }
-                  className="size-2.5 shrink-0 rounded-full bg-border data-[state=current]:size-3 data-[state=current]:bg-primary data-[state=current]:ring-4 data-[state=current]:ring-primary/25 data-[state=filled]:bg-primary data-[state=filled]:ring-3 data-[state=filled]:ring-primary/20"
-                />
-              </div>
-            ))}
-          </div>
+        <DialogContent
+          className={
+            readOnly
+              ? "grid w-full max-w-[min(96vw,1180px)] grid-rows-[auto_1fr_auto] gap-0 overflow-hidden p-0 sm:max-w-[min(96vw,1180px)]"
+              : "grid w-full max-w-[min(96vw,64rem)] grid-cols-[28px_1fr] grid-rows-[auto_1fr_auto] gap-0 overflow-hidden p-0 sm:max-w-[min(96vw,64rem)]"
+          }
+        >
+          {!readOnly && (
+            <div
+              className="row-span-3 flex flex-col items-center gap-3 border-r border-border bg-muted/40 py-6"
+              aria-hidden="true"
+            >
+              {ENTRY_FORM_SECTIONS.map((section, index) => (
+                <div key={section} className="flex flex-1 flex-col items-center gap-3 first:flex-none last:flex-none">
+                  {index > 0 && <div className="w-px flex-1 bg-border" />}
+                  <span
+                    data-testid={`section-rail-dot-${section}`}
+                    data-state={
+                      index === currentSectionIndex ? "current" : sectionCompletion[section] ? "filled" : "empty"
+                    }
+                    className="size-2.5 shrink-0 rounded-full bg-border data-[state=current]:size-3 data-[state=current]:bg-primary data-[state=current]:ring-4 data-[state=current]:ring-primary/25 data-[state=filled]:bg-primary data-[state=filled]:ring-3 data-[state=filled]:ring-primary/20"
+                  />
+                </div>
+              ))}
+            </div>
+          )}
 
           <DialogHeader className="gap-3 border-b border-border px-6 py-5">
             <div className="flex items-start justify-between gap-4">
               <div className="flex flex-col gap-1">
                 <span className="text-[10.5px] font-bold tracking-wide text-primary uppercase">
-                  {isEditMode ? "Editing entry" : "New entry"}
+                  {entryModeLabel}
                 </span>
                 <DialogTitle className="text-lg">
                   {values.shipment_no.trim().length > 0 ? values.shipment_no : "Untitled shipment"}
@@ -326,6 +339,19 @@ export function EntryFormDialog({
             </div>
           </DialogHeader>
 
+          {readOnly ? (
+            <EntryViewContent
+              values={values}
+              isTollApplicable={isTollApplicableNow}
+              billAmountPreview={billAmountPreview}
+              shortAmountPreview={shortAmountPreview}
+              tollShortPreview={tollShortPreview}
+              isNewVehicleNow={isNewVehicleNow}
+              isNewDriverNow={isNewDriverNow}
+              isDuplicateShipmentNoNow={isDuplicateShipmentNoNow}
+              isDuplicateLrNoNow={isDuplicateLrNoNow}
+            />
+          ) : (
           <div ref={bodyRef} className="grid grid-cols-1 gap-4 overflow-y-auto px-6 py-5 lg:grid-cols-[1fr_240px] lg:items-start">
             <div className="flex min-w-0 flex-col gap-4">
               <div ref={(node) => { sectionRefs.current[0] = node; }}>
@@ -338,8 +364,8 @@ export function EntryFormDialog({
                     lrNo: lookups.lrNoSuggestions,
                     driverName: lookups.driverNameSuggestions,
                   }}
-                  isNewVehicle={isNewVehicle(values.vehicle_no, lookups.knownVehicles)}
-                  isNewDriver={isNewDriver(values.driver_name, lookups.knownDrivers)}
+                  isNewVehicle={isNewVehicleNow}
+                  isNewDriver={isNewDriverNow}
                   isDuplicateShipmentNo={isDuplicateShipmentNoNow}
                   isDuplicateLrNo={isDuplicateLrNoNow}
                   disabled={readOnly}
@@ -465,6 +491,7 @@ export function EntryFormDialog({
               </PanelSectionCard>
             </div>
           </div>
+          )}
 
           <DialogFooter className="mx-0 mb-0 rounded-b-none border-t border-border bg-muted/50 px-6 py-4">
             {readOnly ? (

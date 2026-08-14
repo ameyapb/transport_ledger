@@ -375,7 +375,7 @@ describe("EntryFormDialog - section rail and status pills", () => {
 });
 
 describe("EntryFormDialog - read-only mode", () => {
-  it("disables all inputs and shows only a Close button when readOnly is true", async () => {
+  it("shows Viewing entry as the eyebrow label and only a Close button, with no editable inputs", async () => {
     const entry: ShipmentFormInput & { id: string } = {
       ...buildDefaultEntryFormValues("2026-08-10", null),
       id: "entry-1",
@@ -397,13 +397,81 @@ describe("EntryFormDialog - read-only mode", () => {
       />,
     );
 
-    expect(screen.getByLabelText("Vehicle No.")).toBeDisabled();
-    expect(screen.getByLabelText("Shipment No.")).toBeDisabled();
+    expect(screen.getByText("Viewing entry")).toBeInTheDocument();
+    expect(screen.queryByText("Editing entry")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^save$/i })).not.toBeInTheDocument();
 
     const closeButtons = screen.getAllByRole("button", { name: "Close" });
     const footerCloseButton = closeButtons.find((button) => button.getAttribute("data-slot") === "button");
     await user.click(footerCloseButton!);
     expect(handleOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("renders no input, select, or textarea elements", () => {
+    const entry: ShipmentFormInput & { id: string } = {
+      ...buildDefaultEntryFormValues("2026-08-10", null),
+      id: "entry-1",
+      shipment_no: "SHP-1",
+      vehicle_no: "MH01AB1234",
+    };
+
+    const { container } = render(
+      <EntryFormDialog
+        open
+        onOpenChange={() => {}}
+        initialValues={entry}
+        lookups={baseLookups}
+        onSaved={vi.fn()}
+        defaults={buildDefaultEntryFormValues("2026-08-10", null)}
+        readOnly
+      />,
+    );
+
+    expect(container.querySelectorAll("input, select, textarea")).toHaveLength(0);
+  });
+
+  it("still shows Editing entry (not Viewing entry) when readOnly is false on an existing entry", () => {
+    const entry: ShipmentFormInput & { id: string } = {
+      ...buildDefaultEntryFormValues("2026-08-10", null),
+      id: "entry-1",
+      shipment_no: "SHP-1",
+    };
+
+    render(
+      <EntryFormDialog
+        open
+        onOpenChange={() => {}}
+        initialValues={entry}
+        lookups={baseLookups}
+        onSaved={vi.fn()}
+        defaults={buildDefaultEntryFormValues("2026-08-10", null)}
+      />,
+    );
+
+    expect(screen.getByText("Editing entry")).toBeInTheDocument();
+    expect(screen.queryByText("Viewing entry")).not.toBeInTheDocument();
+  });
+
+  it("renders the Not set placeholder for an empty field in read-only mode", () => {
+    const entry: ShipmentFormInput & { id: string } = {
+      ...buildDefaultEntryFormValues("2026-08-10", null),
+      id: "entry-1",
+      shipment_no: "SHP-1",
+      entered_by: "",
+    };
+
+    render(
+      <EntryFormDialog
+        open
+        onOpenChange={() => {}}
+        initialValues={entry}
+        lookups={baseLookups}
+        onSaved={vi.fn()}
+        defaults={buildDefaultEntryFormValues("2026-08-10", null)}
+        readOnly
+      />,
+    );
+
+    expect(screen.getAllByText("Not set").length).toBeGreaterThan(0);
   });
 });
