@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { EXPORT_COLUMNS, EXPORT_COLUMN_KEYS, DEFAULT_SELECTED_EXPORT_COLUMN_KEYS } from "./export-columns";
+import {
+  EXPORT_COLUMNS,
+  EXPORT_COLUMN_KEYS,
+  DEFAULT_SELECTED_EXPORT_COLUMN_KEYS,
+  COLUMN_GROUP,
+  COLUMN_GROUP_LABEL,
+} from "./export-columns";
 
 describe("EXPORT_COLUMNS", () => {
   it("has exactly 32 columns, reflecting the removal of Loading Refinery (client note #4) and addition of Cash Toll Received (client note #6) and Toll Amount Received from Company", () => {
@@ -67,5 +73,20 @@ describe("EXPORT_COLUMNS filterType", () => {
   it("marks every other column as a text filter", () => {
     const textKeys = EXPORT_COLUMNS.filter((c) => c.filterType === "text").map((c) => c.key);
     expect(textKeys).toHaveLength(32 - 4 - 1);
+  });
+});
+
+describe("EXPORT_COLUMNS group", () => {
+  it("assigns every column to one of the defined groups", () => {
+    const validGroups = new Set(Object.values(COLUMN_GROUP));
+    for (const column of EXPORT_COLUMNS) {
+      expect(validGroups.has(column.group)).toBe(true);
+    }
+  });
+
+  it("has a label for every group", () => {
+    for (const group of Object.values(COLUMN_GROUP)) {
+      expect(COLUMN_GROUP_LABEL[group]).toBeTruthy();
+    }
   });
 });
