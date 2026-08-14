@@ -44,6 +44,7 @@ export function useEntryForm({
   const billAmountPreview = computeBillAmount(values.vehicle_qnt, values.rate, values.rtkm);
   const shortAmountPreview = computeShortAmount(values.short_qty, values.shortage_rate);
   const tollShortPreview = computeTollShort(values.cash_toll, values.cash_toll_received);
+  const tollAmountTotalPreview = (values.toll_amount ?? 0) + (values.cash_toll_received ?? 0);
 
   const paymentStatusOptions = isTollApplicableNow
     ? [...PAYMENT_STATUS_BASE_OPTIONS, PAYMENT_STATUS_TOLL_REIMBURSEMENT_OPTION]
@@ -66,10 +67,10 @@ export function useEntryForm({
 
       if (key === "toll_status" && value === NOT_APPLICABLE_LABEL) {
         next.challan_status = "";
-        next.toll_amount = 0;
+        next.toll_amount = null;
         next.toll_payment_status = NOT_APPLICABLE_LABEL;
-        next.cash_toll = 0;
-        next.cash_toll_received = 0;
+        next.cash_toll = null;
+        next.cash_toll_received = null;
       }
 
       return withPaymentRecdAutoFill(next, touched);
@@ -80,10 +81,11 @@ export function useEntryForm({
     setValues((previous) => {
       if (previous.vehicle_qnt_unit === unit) return previous;
 
+      const currentQty = previous.vehicle_qnt ?? 0;
       const convertedQty =
         unit === VEHICLE_QNT_UNIT.MT
-          ? Math.round(previous.vehicle_qnt * KL_TO_MT_FACTOR * 100) / 100
-          : Math.round((previous.vehicle_qnt / KL_TO_MT_FACTOR) * 100) / 100;
+          ? Math.round(currentQty * KL_TO_MT_FACTOR * 100) / 100
+          : Math.round((currentQty / KL_TO_MT_FACTOR) * 100) / 100;
 
       return withPaymentRecdAutoFill(
         { ...previous, vehicle_qnt_unit: unit, vehicle_qnt: convertedQty },
@@ -120,6 +122,7 @@ export function useEntryForm({
     billAmountPreview,
     shortAmountPreview,
     tollShortPreview,
+    tollAmountTotalPreview,
     paymentStatusOptions,
   };
 }

@@ -31,7 +31,7 @@ describe("useEntryForm - toll reactivity", () => {
     expect(result.current.isTollApplicableNow).toBe(true);
   });
 
-  it("resets toll fields to Not Applicable/0 when toll_status is set to Not Applicable", () => {
+  it("resets toll fields to Not Applicable/null when toll_status is set to Not Applicable", () => {
     const { result } = setup();
 
     act(() => result.current.setField("toll_status", "Claimed"));
@@ -39,11 +39,11 @@ describe("useEntryForm - toll reactivity", () => {
     act(() => result.current.setField("toll_status", NOT_APPLICABLE_LABEL));
 
     expect(result.current.isTollApplicableNow).toBe(false);
-    expect(result.current.values.toll_amount).toBe(0);
+    expect(result.current.values.toll_amount).toBeNull();
     expect(result.current.values.toll_payment_status).toBe(NOT_APPLICABLE_LABEL);
   });
 
-  it("resets cash_toll and cash_toll_received to 0 when toll_status is set to Not Applicable", () => {
+  it("resets cash_toll and cash_toll_received to null when toll_status is set to Not Applicable", () => {
     const { result } = setup();
 
     act(() => result.current.setField("toll_status", "Claimed"));
@@ -51,8 +51,8 @@ describe("useEntryForm - toll reactivity", () => {
     act(() => result.current.setField("cash_toll_received", 300));
     act(() => result.current.setField("toll_status", NOT_APPLICABLE_LABEL));
 
-    expect(result.current.values.cash_toll).toBe(0);
-    expect(result.current.values.cash_toll_received).toBe(0);
+    expect(result.current.values.cash_toll).toBeNull();
+    expect(result.current.values.cash_toll_received).toBeNull();
     expect(result.current.tollShortPreview).toBe(0);
   });
 
@@ -283,5 +283,25 @@ describe("useEntryForm - payment_recd auto-calc", () => {
     act(() => result.current.setField("short_qty", 2));
 
     expect(result.current.values.payment_recd).toBe(0);
+  });
+});
+
+describe("useEntryForm - toll amount total preview", () => {
+  it("sums Fastag toll amount and cash toll received", () => {
+    const { result } = setup();
+
+    act(() => result.current.setField("toll_amount", 1000));
+    act(() => result.current.setField("cash_toll_received", 250));
+
+    expect(result.current.tollAmountTotalPreview).toBe(1250);
+  });
+
+  it("treats null toll_amount or cash_toll_received as 0", () => {
+    const { result } = setup();
+
+    expect(result.current.tollAmountTotalPreview).toBe(0);
+
+    act(() => result.current.setField("toll_amount", 500));
+    expect(result.current.tollAmountTotalPreview).toBe(500);
   });
 });

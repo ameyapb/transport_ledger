@@ -20,7 +20,7 @@ export function getSectionCompletionState(
     "route-product": [values.loaded_from, values.loaded_to, values.product].every(
       (value) => value.trim().length > 0,
     ),
-    billing: values.rate > 0,
+    billing: (values.rate ?? 0) > 0,
     toll: !isTollApplicable || values.challan_status.trim().length > 0,
     payment: values.payment_status.trim().length > 0,
   };
