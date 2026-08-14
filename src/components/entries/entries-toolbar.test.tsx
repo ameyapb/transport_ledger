@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { EntriesToolbar } from "./entries-toolbar";
-import { ENTRIES_STATUS_FILTER_ALL } from "@/lib/entries/filter-entries";
 import type { ColumnFilter } from "@/lib/entries/filter-entries";
 import { TABLE_ROW_DENSITY } from "@/lib/constants/table-density";
 import { DEFAULT_VISIBLE_ENTRY_COLUMN_KEYS } from "@/lib/constants/entries-filter";
@@ -11,10 +10,6 @@ function renderToolbar(overrides: Partial<React.ComponentProps<typeof EntriesToo
   const props = {
     search: "",
     onSearchChange: vi.fn(),
-    paymentStatus: ENTRIES_STATUS_FILTER_ALL,
-    onPaymentStatusChange: vi.fn(),
-    tollStatus: ENTRIES_STATUS_FILTER_ALL,
-    onTollStatusChange: vi.fn(),
     rowDensity: TABLE_ROW_DENSITY.COMFORTABLE,
     onRowDensityChange: vi.fn(),
     isExportFilterActive: false,
@@ -43,13 +38,6 @@ describe("EntriesToolbar", () => {
     await user.type(screen.getByRole("textbox", { name: /search/i }), "a");
 
     expect(props.onSearchChange).toHaveBeenCalledWith("a");
-  });
-
-  it("renders payment status and toll status selects with All as default label", () => {
-    renderToolbar();
-
-    expect(screen.getByRole("combobox", { name: /payment status/i })).toHaveTextContent("All");
-    expect(screen.getByRole("combobox", { name: /toll status/i })).toHaveTextContent("All");
   });
 
   it("marks the current row density option as pressed", () => {
@@ -102,30 +90,25 @@ describe("EntriesToolbar column visibility", () => {
   });
 });
 
-describe("EntriesToolbar generic column filter", () => {
-  it("renders a column picker and, once a text column is chosen, a value input", async () => {
+describe("EntriesToolbar unified filters", () => {
+  it("renders a Filters trigger that opens the filters popover", async () => {
     const user = userEvent.setup();
     renderToolbar();
 
-    await user.click(screen.getByRole("button", { name: "More filters" }));
-    await user.click(screen.getByRole("combobox", { name: "Choose a column" }));
-    await user.click(screen.getByRole("option", { name: "Driver" }));
+    await user.click(screen.getByRole("button", { name: "Filters" }));
 
-    expect(screen.getByPlaceholderText("Value")).toBeInTheDocument();
+    expect(screen.getByText("Identity")).toBeInTheDocument();
   });
 
-  it("calls onColumnFiltersChange with a new text ColumnFilter when Add filter is clicked", async () => {
+  it("calls onColumnFiltersChange when a field inside the filters popover is edited", async () => {
     const user = userEvent.setup();
     const props = renderToolbar();
 
-    await user.click(screen.getByRole("button", { name: "More filters" }));
-    await user.click(screen.getByRole("combobox", { name: "Choose a column" }));
-    await user.click(screen.getByRole("option", { name: "Driver" }));
-    await user.type(screen.getByPlaceholderText("Value"), "Ram");
-    await user.click(screen.getByRole("button", { name: "Add filter" }));
+    await user.click(screen.getByRole("button", { name: "Filters" }));
+    await user.type(screen.getByRole("textbox", { name: "Vehicle No" }), "1");
 
     expect(props.onColumnFiltersChange).toHaveBeenCalledWith([
-      { columnKey: "driver_name", type: "text", value: "Ram" },
+      { columnKey: "vehicle_no", type: "text", value: "1" },
     ]);
   });
 
@@ -139,5 +122,12 @@ describe("EntriesToolbar generic column filter", () => {
     await user.click(screen.getByRole("button", { name: "Remove filter" }));
 
     expect(props.onColumnFiltersChange).toHaveBeenCalledWith([]);
+  });
+
+  it("does not render standalone Payment Status or Toll Status pills outside the popover", () => {
+    renderToolbar();
+
+    expect(screen.queryByRole("combobox", { name: /^payment status$/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: /^toll status$/i })).not.toBeInTheDocument();
   });
 });
