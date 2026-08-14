@@ -36,6 +36,7 @@ A real, hosted re-implementation of the Manifest Ledger POC (a trucking/tanker t
 - Keep business logic out of presentational/UI components.
 - Before writing calls against any external API/SDK, read the exact versioned docs — API surfaces change between versions.
 - Keep the project's CLAUDE.md (or equivalent) updated in the same change whenever architecture changes, a coding rule is added/modified, or a workflow step changes.
+- Pre-production only: work directly on `master` — do not create git worktrees or feature branches for skill-driven workflows (e.g. superpowers plans/execution). Worktrees add isolation overhead that isn't worth it while there's no production deployment or shared team branch to protect. Revisit this once the app has a real production deployment.
 
 ## Database Migrations
 
