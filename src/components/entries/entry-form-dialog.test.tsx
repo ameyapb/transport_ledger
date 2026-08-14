@@ -373,3 +373,37 @@ describe("EntryFormDialog - section rail and status pills", () => {
     expect(screen.getAllByText("₹17,400.00").length).toBeGreaterThan(0);
   });
 });
+
+describe("EntryFormDialog - read-only mode", () => {
+  it("disables all inputs and shows only a Close button when readOnly is true", async () => {
+    const entry: ShipmentFormInput & { id: string } = {
+      ...buildDefaultEntryFormValues("2026-08-10", null),
+      id: "entry-1",
+      shipment_no: "SHP-1",
+      vehicle_no: "MH01AB1234",
+    };
+    const handleOpenChange = vi.fn();
+    const user = userEvent.setup();
+
+    render(
+      <EntryFormDialog
+        open
+        onOpenChange={handleOpenChange}
+        initialValues={entry}
+        lookups={baseLookups}
+        onSaved={vi.fn()}
+        defaults={buildDefaultEntryFormValues("2026-08-10", null)}
+        readOnly
+      />,
+    );
+
+    expect(screen.getByLabelText("Vehicle No.")).toBeDisabled();
+    expect(screen.getByLabelText("Shipment No.")).toBeDisabled();
+    expect(screen.queryByRole("button", { name: /^save$/i })).not.toBeInTheDocument();
+
+    const closeButtons = screen.getAllByRole("button", { name: "Close" });
+    const footerCloseButton = closeButtons.find((button) => button.getAttribute("data-slot") === "button");
+    await user.click(footerCloseButton!);
+    expect(handleOpenChange).toHaveBeenCalledWith(false);
+  });
+});

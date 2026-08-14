@@ -61,6 +61,7 @@ type EntryFormDialogProps = {
   onDriverAdded?: (name: string) => void;
   fetchRtkm?: (loadedFrom: string, loadedTo: string) => Promise<number | null>;
   activeShipments?: { id: string; shipment_no: string; lr_no: string }[];
+  readOnly?: boolean;
 };
 
 export function EntryFormDialog({
@@ -75,6 +76,7 @@ export function EntryFormDialog({
   onDriverAdded,
   fetchRtkm = async () => null,
   activeShipments = [],
+  readOnly = false,
 }: EntryFormDialogProps) {
   const isEditMode = initialValues !== null;
   const {
@@ -340,6 +342,7 @@ export function EntryFormDialog({
                   isNewDriver={isNewDriver(values.driver_name, lookups.knownDrivers)}
                   isDuplicateShipmentNo={isDuplicateShipmentNoNow}
                   isDuplicateLrNo={isDuplicateLrNoNow}
+                  disabled={readOnly}
                 />
               </div>
               <div ref={(node) => { sectionRefs.current[1] = node; }}>
@@ -355,6 +358,7 @@ export function EntryFormDialog({
                   loadingPartyNames={lookups.loadingPartyNames}
                   onCustomProductSaved={handleCustomProductSaved}
                   onCustomPartySaved={handleCustomPartySaved}
+                  disabled={readOnly}
                 />
               </div>
               <div ref={(node) => { sectionRefs.current[2] = node; }}>
@@ -363,6 +367,7 @@ export function EntryFormDialog({
                   onFieldChange={setField}
                   billAmountPreview={billAmountPreview}
                   shortAmountPreview={shortAmountPreview}
+                  disabled={readOnly}
                 />
               </div>
               <div ref={(node) => { sectionRefs.current[3] = node; }}>
@@ -371,6 +376,7 @@ export function EntryFormDialog({
                   onFieldChange={setField}
                   isTollApplicable={isTollApplicableNow}
                   tollShortPreview={tollShortPreview}
+                  disabled={readOnly}
                 />
               </div>
               <div ref={(node) => { sectionRefs.current[4] = node; }}>
@@ -379,6 +385,7 @@ export function EntryFormDialog({
                   onFieldChange={setField}
                   paymentStatusOptions={paymentStatusOptions}
                   suggestedPaymentRecd={billAmountPreview - shortAmountPreview}
+                  disabled={readOnly}
                 />
               </div>
             </div>
@@ -460,12 +467,20 @@ export function EntryFormDialog({
           </div>
 
           <DialogFooter className="mx-0 mb-0 rounded-b-none border-t border-border bg-muted/50 px-6 py-4">
-            <Button variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
-            </Button>
-            <Button onClick={handleSaveClick} disabled={saving}>
-              Save
-            </Button>
+            {readOnly ? (
+              <Button variant="outline" onClick={() => onOpenChange(false)}>
+                Close
+              </Button>
+            ) : (
+              <>
+                <Button variant="outline" onClick={() => onOpenChange(false)}>
+                  Cancel
+                </Button>
+                <Button onClick={handleSaveClick} disabled={saving}>
+                  Save
+                </Button>
+              </>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>
