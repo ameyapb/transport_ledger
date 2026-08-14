@@ -91,7 +91,10 @@ export function EntryViewContent({
             <ViewField label="Loaded To" value={displayTextOrNotSet(values.loaded_to)} />
             <ViewField label="Product" value={displayTextOrNotSet(values.product)} />
             <ViewField label="Loading Tender/Party Name" value={displayTextOrNotSet(values.loading_party_name)} />
-            <ViewField label="Vehicle Qty" value={`${values.vehicle_qnt} ${values.vehicle_qnt_unit}`} />
+            <ViewField
+              label="Vehicle Qty"
+              value={values.vehicle_qnt === null ? "Not set" : `${values.vehicle_qnt} ${values.vehicle_qnt_unit}`}
+            />
             <ViewField label="RTKM" value={displayRtkmOrNotSet(values.rtkm)} />
           </div>
         </PanelSectionCard>
@@ -176,6 +179,14 @@ export function EntryViewContent({
               label="Cash Toll Received"
               value={isTollApplicable ? formatCurrency(values.cash_toll_received) : NOT_APPLICABLE_VALUE_LABEL}
             />
+            <ViewField
+              label="Toll Amount Received from Company"
+              value={
+                isTollApplicable
+                  ? formatCurrency(values.toll_amount_received_from_company)
+                  : NOT_APPLICABLE_VALUE_LABEL
+              }
+            />
             <div className="col-span-full">
               <ComputedValueCard icon={TrafficCone} label="Toll Short (auto)" value={formatCurrency(tollShortPreview)} />
             </div>
@@ -187,9 +198,15 @@ export function EntryViewContent({
         <PanelSectionCard icon={Compass} title="Trip summary">
           <div className="flex flex-col gap-3 p-4 text-xs">
             <ViewField label="Route distance" value={displayRtkmOrNotSet(values.rtkm)} />
-            <ViewField label="Load size" value={`${values.vehicle_qnt} ${values.vehicle_qnt_unit}`} />
+            <ViewField
+              label="Load size"
+              value={values.vehicle_qnt === null ? "Not set" : `${values.vehicle_qnt} ${values.vehicle_qnt_unit}`}
+            />
             <div className="h-px bg-border" />
-            <ViewField label="Toll amount" value={formatCurrency(values.toll_amount)} />
+            <ViewField
+              label="Toll amount"
+              value={formatCurrency((values.toll_amount ?? 0) + (values.cash_toll_received ?? 0))}
+            />
             <ViewField label="Received so far" value={formatCurrency(values.payment_recd)} />
           </div>
         </PanelSectionCard>

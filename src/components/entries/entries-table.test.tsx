@@ -30,6 +30,7 @@ const shipment = {
   toll_payment_status: "Payment Pending",
   cash_toll: 0,
   cash_toll_received: 0,
+  toll_amount_received_from_company: 0,
   toll_short: 0,
   payment_status: "Payment Pending",
   payment_recd: 0,
@@ -203,7 +204,7 @@ describe("EntriesTable column visibility", () => {
     expect(screen.queryByText("Route")).not.toBeInTheDocument();
   });
 
-  it("renders the full 31-column set without error when every column is selected", () => {
+  it("renders the full 32-column set without error when every column is selected", () => {
     render(
       <EntriesTable
         shipments={[shipment]}
@@ -217,5 +218,39 @@ describe("EntriesTable column visibility", () => {
     );
 
     expect(screen.getByText("Entry By")).toBeInTheDocument();
+  });
+});
+
+describe("EntriesTable null-safe rendering", () => {
+  it("renders a blank cell (not the literal 'null') for a null numeric field", () => {
+    render(
+      <EntriesTable
+        shipments={[{ ...shipment, rate: null }]}
+        visibleColumnKeys={["rate"]}
+        onRowClick={vi.fn()}
+        onDelete={vi.fn()}
+        onEditRow={vi.fn()}
+        canEdit
+        canDelete
+      />,
+    );
+
+    expect(screen.queryByText("null")).not.toBeInTheDocument();
+  });
+
+  it("avoids rendering the literal word null for vehicle_qnt when quantity is null", () => {
+    render(
+      <EntriesTable
+        shipments={[{ ...shipment, vehicle_qnt: null }]}
+        visibleColumnKeys={["vehicle_qnt"]}
+        onRowClick={vi.fn()}
+        onDelete={vi.fn()}
+        onEditRow={vi.fn()}
+        canEdit
+        canDelete
+      />,
+    );
+
+    expect(screen.queryByText(/null/)).not.toBeInTheDocument();
   });
 });

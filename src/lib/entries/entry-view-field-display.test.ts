@@ -27,4 +27,8 @@ describe("displayRtkmOrNotSet", () => {
   it("returns the Not set label when rtkm is zero", () => {
     expect(displayRtkmOrNotSet(0)).toBe(NOT_SET_LABEL);
   });
+
+  it("returns the Not set label when rtkm is null", () => {
+    expect(displayRtkmOrNotSet(null)).toBe(NOT_SET_LABEL);
+  });
 });

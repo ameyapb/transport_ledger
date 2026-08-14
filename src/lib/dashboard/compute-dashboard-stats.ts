@@ -16,12 +16,12 @@ function sumBy(shipments: ShipmentRow[], selector: (shipment: ShipmentRow) => nu
 
 export function computeDashboardStats(shipments: ShipmentRow[]): DashboardStats {
   const totalBilled = sumBy(shipments, (shipment) => shipment.bill_amount);
-  const received = sumBy(shipments, (shipment) => shipment.payment_recd);
+  const received = sumBy(shipments, (shipment) => shipment.payment_recd ?? 0);
   const totalShortage = sumBy(shipments, (shipment) => shipment.short_amount);
 
   const tollPending = sumBy(shipments, (shipment) =>
     bucketBillingStatus(shipment.toll_payment_status) === BILLING_STATUS.PENDING
-      ? shipment.toll_amount
+      ? (shipment.toll_amount ?? 0)
       : 0,
   );
 

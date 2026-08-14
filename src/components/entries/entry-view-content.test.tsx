@@ -110,4 +110,59 @@ describe("EntryViewContent", () => {
     expect(screen.getByText("Trip summary")).toBeInTheDocument();
     expect(screen.getByText("Checks")).toBeInTheDocument();
   });
+
+  it("shows no literal 'null' text when nullable numeric fields (e.g. Load size) are null", () => {
+    render(
+      <EntryViewContent
+        values={baseValues}
+        isTollApplicable={false}
+        billAmountPreview={0}
+        shortAmountPreview={0}
+        tollShortPreview={0}
+        isNewVehicleNow={false}
+        isNewDriverNow={false}
+        isDuplicateShipmentNoNow={false}
+        isDuplicateLrNoNow={false}
+      />,
+    );
+
+    expect(screen.queryByText(/null/)).not.toBeInTheDocument();
+  });
+
+  it("shows Fastag Toll Amount plus Cash Toll Received as the Trip Summary Toll amount", () => {
+    render(
+      <EntryViewContent
+        values={{ ...baseValues, toll_amount: 1000, cash_toll_received: 250 }}
+        isTollApplicable
+        billAmountPreview={0}
+        shortAmountPreview={0}
+        tollShortPreview={0}
+        isNewVehicleNow={false}
+        isNewDriverNow={false}
+        isDuplicateShipmentNoNow={false}
+        isDuplicateLrNoNow={false}
+      />,
+    );
+
+    expect(screen.getByText("₹1,250.00")).toBeInTheDocument();
+  });
+
+  it("renders the Toll Amount Received from Company field", () => {
+    render(
+      <EntryViewContent
+        values={{ ...baseValues, toll_amount_received_from_company: 300 }}
+        isTollApplicable
+        billAmountPreview={0}
+        shortAmountPreview={0}
+        tollShortPreview={0}
+        isNewVehicleNow={false}
+        isNewDriverNow={false}
+        isDuplicateShipmentNoNow={false}
+        isDuplicateLrNoNow={false}
+      />,
+    );
+
+    expect(screen.getByText("Toll Amount Received from Company")).toBeInTheDocument();
+    expect(screen.getByText("₹300.00")).toBeInTheDocument();
+  });
 });

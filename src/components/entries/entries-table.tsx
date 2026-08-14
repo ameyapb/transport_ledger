@@ -34,6 +34,7 @@ const NUMERIC_COLUMN_KEYS: ExportColumnKey[] = [
   "toll_amount",
   "cash_toll",
   "cash_toll_received",
+  "toll_amount_received_from_company",
   "toll_short",
   "payment_recd",
 ];
@@ -92,7 +93,9 @@ function isEnumColumn(key: ExportColumnKey): boolean {
 
 function renderFieldCellContent(shipment: ShipmentRow, definition: ExportColumnDefinition, rowIndex: number) {
   if (definition.field === "sr_no") return rowIndex + 1;
-  if (definition.key === "vehicle_qnt") return `${shipment.vehicle_qnt} ${shipment.vehicle_qnt_unit}`;
+  if (definition.key === "vehicle_qnt") {
+    return shipment.vehicle_qnt === null ? "" : `${shipment.vehicle_qnt} ${shipment.vehicle_qnt_unit}`;
+  }
   if (isEnumColumn(definition.key)) return <StatusBadge status={String(shipment[definition.field])} />;
   return shipment[definition.field] as string | number;
 }

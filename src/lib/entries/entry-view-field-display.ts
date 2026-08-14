@@ -6,6 +6,6 @@ export function displayTextOrNotSet(value: string): string {
   return trimmed.length > 0 ? trimmed : NOT_SET_LABEL;
 }
 
-export function displayRtkmOrNotSet(rtkm: number): string {
-  return rtkm > 0 ? `${rtkm} km` : NOT_SET_LABEL;
+export function displayRtkmOrNotSet(rtkm: number | null): string {
+  return rtkm !== null && rtkm > 0 ? `${rtkm} km` : NOT_SET_LABEL;
 }

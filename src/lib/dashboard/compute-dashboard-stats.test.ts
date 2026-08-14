@@ -30,6 +30,7 @@ function makeShipment(overrides: Partial<ShipmentRow>): ShipmentRow {
     toll_payment_status: "",
     cash_toll: 0,
     cash_toll_received: 0,
+    toll_amount_received_from_company: 0,
     toll_short: 0,
     payment_status: "",
     payment_recd: 0,
@@ -98,6 +99,17 @@ describe("computeDashboardStats", () => {
 
     const result = computeDashboardStats(shipments);
 
+    expect(result.tollPending).toBe(0);
+  });
+
+  it("treats null payment_recd and toll_amount as 0 in sums", () => {
+    const shipments = [
+      makeShipment({ payment_recd: null, toll_amount: null, toll_payment_status: "Pending" }),
+    ];
+
+    const result = computeDashboardStats(shipments);
+
+    expect(result.received).toBe(0);
     expect(result.tollPending).toBe(0);
   });
 });
