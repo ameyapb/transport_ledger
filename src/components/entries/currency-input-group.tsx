@@ -1,12 +1,17 @@
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/components/ui/input-group";
 
 const RUPEE_SYMBOL = "₹";
+const EMPTY_NUMBER_PLACEHOLDER = "0";
+
+function parseNullableNumberInput(rawValue: string): number | null {
+  return rawValue === "" ? null : Number(rawValue);
+}
 
 type CurrencyInputGroupProps = {
   id: string;
-  value: number;
+  value: number | null;
   suffix?: string;
-  onChange: (value: number) => void;
+  onChange: (value: number | null) => void;
   disabled?: boolean;
 };
 
@@ -19,9 +24,10 @@ export function CurrencyInputGroup({ id, value, suffix, onChange, disabled }: Cu
       <InputGroupInput
         id={id}
         type="number"
-        value={value}
+        value={value ?? ""}
+        placeholder={EMPTY_NUMBER_PLACEHOLDER}
         disabled={disabled}
-        onChange={(event) => onChange(Number(event.target.value))}
+        onChange={(event) => onChange(parseNullableNumberInput(event.target.value))}
       />
       {suffix && (
         <InputGroupAddon align="inline-end">
@@ -34,10 +40,10 @@ export function CurrencyInputGroup({ id, value, suffix, onChange, disabled }: Cu
 
 type UnitInputGroupProps = {
   id: string;
-  value: number;
+  value: number | null;
   suffix: string;
   step?: number;
-  onChange: (value: number) => void;
+  onChange: (value: number | null) => void;
   disabled?: boolean;
 };
 
@@ -48,9 +54,10 @@ export function UnitInputGroup({ id, value, suffix, step, onChange, disabled }: 
         id={id}
         type="number"
         step={step}
-        value={value}
+        value={value ?? ""}
+        placeholder={EMPTY_NUMBER_PLACEHOLDER}
         disabled={disabled}
-        onChange={(event) => onChange(Number(event.target.value))}
+        onChange={(event) => onChange(parseNullableNumberInput(event.target.value))}
       />
       <InputGroupAddon align="inline-end">
         <InputGroupText>{suffix}</InputGroupText>

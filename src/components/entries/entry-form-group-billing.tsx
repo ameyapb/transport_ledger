@@ -18,13 +18,14 @@ type EntryFormGroupBillingProps = {
 };
 
 function getBillAmountFormula(values: ShipmentFormInput): string {
-  const quantityLabel = values.vehicle_qnt_unit
-    ? `${values.vehicle_qnt} ${values.vehicle_qnt_unit}`
-    : `${values.vehicle_qnt}`;
-  if (values.rtkm > 0) {
-    return `${quantityLabel} × ₹${values.rate} × ${values.rtkm} km`;
+  const quantity = values.vehicle_qnt ?? 0;
+  const rate = values.rate ?? 0;
+  const rtkm = values.rtkm ?? 0;
+  const quantityLabel = values.vehicle_qnt_unit ? `${quantity} ${values.vehicle_qnt_unit}` : `${quantity}`;
+  if (rtkm > 0) {
+    return `${quantityLabel} × ₹${rate} × ${rtkm} km`;
   }
-  return `${quantityLabel} × ₹${values.rate}`;
+  return `${quantityLabel} × ₹${rate}`;
 }
 
 export function EntryFormGroupBilling({
@@ -51,9 +52,12 @@ export function EntryFormGroupBilling({
         <Input
           id="short_qty"
           type="number"
-          value={values.short_qty}
+          value={values.short_qty ?? ""}
+          placeholder="0"
           disabled={disabled}
-          onChange={(event) => onFieldChange("short_qty", Number(event.target.value))}
+          onChange={(event) =>
+            onFieldChange("short_qty", event.target.value === "" ? null : Number(event.target.value))
+          }
         />
       </EntryFormField>
 
