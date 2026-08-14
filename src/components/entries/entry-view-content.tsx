@@ -96,21 +96,41 @@ export function EntryViewContent({
           </div>
         </PanelSectionCard>
 
-        <PanelSectionCard icon={CreditCard} title="Payment">
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-x-3.5 gap-y-3.5 p-4">
-            <ViewField label="Trip Payment Status" value={displayTextOrNotSet(values.payment_status)} />
-            <ViewField label="Trip Amount Received" value={formatCurrency(values.payment_recd)} />
-            <div className="col-span-full">
-              <ViewField
-                label="Payment Details (Bank & Date)"
-                value={displayTextOrNotSet(values.payment_details)}
-              />
+        <PanelSectionCard icon={ClipboardList} title="Checks">
+          <div className="flex flex-col gap-2.5 p-4">
+            <div className="flex items-start gap-2 text-xs text-muted-foreground">
+              {!isNewVehicleNow && !isNewDriverNow ? (
+                <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-primary" />
+              ) : (
+                <Info className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
+              )}
+              {!isNewVehicleNow && !isNewDriverNow
+                ? "Vehicle and driver already on file"
+                : "New vehicle or driver — confirmed on save"}
             </div>
-            <div className="col-span-full">
-              <ViewField
-                label="Runsheet/ Bill No/ AP210"
-                value={displayTextOrNotSet(values.runsheet_payment_details)}
-              />
+            <div className="flex items-start gap-2 text-xs text-muted-foreground">
+              {isDuplicateShipmentNoNow ? (
+                <Info className="mt-0.5 size-3.5 shrink-0 text-destructive" />
+              ) : (
+                <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-primary" />
+              )}
+              {isDuplicateShipmentNoNow ? "Shipment No. is already in use" : "Shipment No. is unique"}
+            </div>
+            <div className="flex items-start gap-2 text-xs text-muted-foreground">
+              {isDuplicateLrNoNow ? (
+                <Info className="mt-0.5 size-3.5 shrink-0 text-destructive" />
+              ) : (
+                <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-primary" />
+              )}
+              {isDuplicateLrNoNow ? "LR No. is already in use" : "LR No. is unique"}
+            </div>
+            <div className="flex items-start gap-2 text-xs text-muted-foreground">
+              {licenseMissing ? (
+                <Info className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
+              ) : (
+                <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-primary" />
+              )}
+              {licenseMissing ? "License No. is blank" : "License No. on file"}
             </div>
           </div>
         </PanelSectionCard>
@@ -174,42 +194,18 @@ export function EntryViewContent({
           </div>
         </PanelSectionCard>
 
-        <PanelSectionCard icon={ClipboardList} title="Checks">
-          <div className="flex flex-col gap-2.5 p-4">
-            <div className="flex items-start gap-2 text-xs text-muted-foreground">
-              {!isNewVehicleNow && !isNewDriverNow ? (
-                <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-primary" />
-              ) : (
-                <Info className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
-              )}
-              {!isNewVehicleNow && !isNewDriverNow
-                ? "Vehicle and driver already on file"
-                : "New vehicle or driver — confirmed on save"}
-            </div>
-            <div className="flex items-start gap-2 text-xs text-muted-foreground">
-              {isDuplicateShipmentNoNow ? (
-                <Info className="mt-0.5 size-3.5 shrink-0 text-destructive" />
-              ) : (
-                <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-primary" />
-              )}
-              {isDuplicateShipmentNoNow ? "Shipment No. is already in use" : "Shipment No. is unique"}
-            </div>
-            <div className="flex items-start gap-2 text-xs text-muted-foreground">
-              {isDuplicateLrNoNow ? (
-                <Info className="mt-0.5 size-3.5 shrink-0 text-destructive" />
-              ) : (
-                <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-primary" />
-              )}
-              {isDuplicateLrNoNow ? "LR No. is already in use" : "LR No. is unique"}
-            </div>
-            <div className="flex items-start gap-2 text-xs text-muted-foreground">
-              {licenseMissing ? (
-                <Info className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
-              ) : (
-                <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-primary" />
-              )}
-              {licenseMissing ? "License No. is blank" : "License No. on file"}
-            </div>
+        <PanelSectionCard icon={CreditCard} title="Payment">
+          <div className="flex flex-col gap-3 p-4 text-xs">
+            <ViewField label="Trip Payment Status" value={displayTextOrNotSet(values.payment_status)} />
+            <ViewField label="Trip Amount Received" value={formatCurrency(values.payment_recd)} />
+            <ViewField
+              label="Payment Details (Bank & Date)"
+              value={displayTextOrNotSet(values.payment_details)}
+            />
+            <ViewField
+              label="Runsheet/ Bill No/ AP210"
+              value={displayTextOrNotSet(values.runsheet_payment_details)}
+            />
           </div>
         </PanelSectionCard>
       </div>
