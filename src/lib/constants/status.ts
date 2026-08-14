@@ -20,6 +20,7 @@ export const BILLING_STATUS_LABEL: Record<BillingStatus, string> = {
   [BILLING_STATUS.NOT_APPLICABLE]: NOT_APPLICABLE_LABEL,
 };
 
+// Deliberate status color-coding (red = pending, amber/primary = partial, green = paid), not an error style.
 export const BILLING_STATUS_BADGE_VARIANT: Record<BillingStatus, BadgeVariant> = {
   [BILLING_STATUS.PAID]: BILLING_STATUS.PAID,
   [BILLING_STATUS.PARTIAL]: BILLING_STATUS.PARTIAL,
