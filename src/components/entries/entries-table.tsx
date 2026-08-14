@@ -13,27 +13,38 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { bucketBillingStatus, BILLING_STATUS_BADGE_VARIANT, BILLING_STATUS_LABEL } from "@/lib/constants/status";
 import { TABLE_ROW_DENSITY, TABLE_ROW_DENSITY_CELL_CLASSNAME, type TableRowDensity } from "@/lib/constants/table-density";
+import { EXPORT_COLUMNS, type ExportColumnDefinition, type ExportColumnKey } from "@/lib/constants/export-columns";
 import { cn } from "@/lib/utils";
 import type { ShipmentRow } from "@/lib/actions/save-shipment";
 
 const ROUTE_SEPARATOR = " → ";
+const ROUTE_PSEUDO_COLUMN_LABEL = "Route";
+const ROUTE_FROM_COLUMN_KEY: ExportColumnKey = "loaded_from";
+const ROUTE_TO_COLUMN_KEY: ExportColumnKey = "loaded_to";
 
-type EntryRow = Pick<
-  ShipmentRow,
-  | "id"
-  | "vehicle_no"
-  | "date_of_loading"
-  | "loaded_from"
-  | "loaded_to"
-  | "vehicle_qnt"
-  | "vehicle_qnt_unit"
-  | "bill_amount"
-  | "payment_status"
-  | "toll_status"
->;
+const NUMERIC_COLUMN_KEYS: ExportColumnKey[] = [
+  "sr_no",
+  "vehicle_qnt",
+  "rtkm",
+  "rate",
+  "bill_amount",
+  "short_qty",
+  "shortage_rate",
+  "short_amount",
+  "toll_amount",
+  "cash_toll",
+  "cash_toll_received",
+  "toll_short",
+  "payment_recd",
+];
+
+function isNumericColumn(key: ExportColumnKey): boolean {
+  return NUMERIC_COLUMN_KEYS.includes(key);
+}
 
 type EntriesTableProps = {
-  shipments: EntryRow[];
+  shipments: ShipmentRow[];
+  visibleColumnKeys: ExportColumnKey[];
   onRowClick: (id: string) => void;
   onDelete: (id: string) => void;
   onViewRow: (id: string) => void;
@@ -43,13 +54,53 @@ type EntriesTableProps = {
   canView?: boolean;
 };
 
+type RenderColumn =
+  | { kind: "field"; definition: ExportColumnDefinition }
+  | { kind: "route" };
+
+function buildRenderColumns(visibleColumnKeys: ExportColumnKey[]): RenderColumn[] {
+  const columns: RenderColumn[] = [];
+
+  for (let index = 0; index < visibleColumnKeys.length; index += 1) {
+    const key = visibleColumnKeys[index];
+    const nextKey = visibleColumnKeys[index + 1];
+
+    if (key === ROUTE_FROM_COLUMN_KEY && nextKey === ROUTE_TO_COLUMN_KEY) {
+      columns.push({ kind: "route" });
+      index += 1;
+      continue;
+    }
+
+    const definition = EXPORT_COLUMNS.find((column) => column.key === key);
+    if (definition) columns.push({ kind: "field", definition });
+  }
+
+  return columns;
+}
+
 function StatusBadge({ status }: { status: string }) {
   const bucket = bucketBillingStatus(status);
   return <Badge variant={BILLING_STATUS_BADGE_VARIANT[bucket]}>{BILLING_STATUS_LABEL[bucket]}</Badge>;
 }
 
+const ENUM_COLUMN_KEYS: ExportColumnKey[] = EXPORT_COLUMNS.filter((column) => column.filterType === "enum").map(
+  (column) => column.key,
+);
+
+function isEnumColumn(key: ExportColumnKey): boolean {
+  return ENUM_COLUMN_KEYS.includes(key);
+}
+
+function renderFieldCellContent(shipment: ShipmentRow, definition: ExportColumnDefinition, rowIndex: number) {
+  if (definition.field === "sr_no") return rowIndex + 1;
+  if (definition.key === "vehicle_qnt") return `${shipment.vehicle_qnt} ${shipment.vehicle_qnt_unit}`;
+  if (isEnumColumn(definition.key)) return <StatusBadge status={String(shipment[definition.field])} />;
+  return shipment[definition.field] as string | number;
+}
+
 export function EntriesTable({
   shipments,
+  visibleColumnKeys,
   onRowClick,
   onDelete,
   onViewRow,
@@ -59,51 +110,38 @@ export function EntriesTable({
   canView = true,
 }: EntriesTableProps) {
   const cellClassName = TABLE_ROW_DENSITY_CELL_CLASSNAME[rowDensity];
+  const renderColumns = buildRenderColumns(visibleColumnKeys);
 
   return (
     <div className="border border-border bg-card">
       <div className="overflow-x-auto">
-        <Table className="min-w-225 table-fixed">
-          <colgroup>
-            <col className="w-[13%]" />
-            <col className="w-[11%]" />
-            <col className="w-[25%]" />
-            <col className="w-[10%]" />
-            <col className="w-[13%]" />
-            <col className="w-[11%]" />
-            <col className="w-[12%]" />
-            <col className="w-[5%]" />
-          </colgroup>
+        <Table className="min-w-225">
           <TableHeader>
             <TableRow className="border-b-border-strong hover:bg-transparent">
-              <TableHead className="sticky top-0 z-10 bg-card py-2.75 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-                Vehicle No.
-              </TableHead>
-              <TableHead className="sticky top-0 z-10 bg-card py-2.75 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-                Date of Loading
-              </TableHead>
-              <TableHead className="sticky top-0 z-10 bg-card py-2.75 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-                Route
-              </TableHead>
-              <TableHead className="sticky top-0 z-10 bg-card py-2.75 text-right text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-                Vehicle Qty
-              </TableHead>
-              <TableHead className="sticky top-0 z-10 bg-card py-2.75 text-right text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-                Bill Amount
-              </TableHead>
-              <TableHead className="sticky top-0 z-10 bg-card py-2.75 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-                Payment Status
-              </TableHead>
-              <TableHead className="sticky top-0 z-10 bg-card py-2.75 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-                Toll Status
-              </TableHead>
+              {renderColumns.map((column) => {
+                const key = column.kind === "route" ? "route" : column.definition.key;
+                const label = column.kind === "route" ? ROUTE_PSEUDO_COLUMN_LABEL : column.definition.label;
+                const alignRight = column.kind === "field" && isNumericColumn(column.definition.key);
+
+                return (
+                  <TableHead
+                    key={key}
+                    className={cn(
+                      "sticky top-0 z-10 bg-card py-2.75 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase",
+                      alignRight && "text-right",
+                    )}
+                  >
+                    {label}
+                  </TableHead>
+                );
+              })}
               <TableHead className="sticky top-0 z-10 bg-card py-2.75 text-right text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
                 Actions
               </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {shipments.map((shipment) => (
+            {shipments.map((shipment, rowIndex) => (
               <TableRow
                 key={shipment.id}
                 className={cn(
@@ -112,31 +150,31 @@ export function EntriesTable({
                 )}
                 onClick={() => canEdit && onRowClick(shipment.id)}
               >
-                <TableCell className={cn(cellClassName, "font-semibold")}>{shipment.vehicle_no}</TableCell>
-                <TableCellMono className={cellClassName}>{shipment.date_of_loading}</TableCellMono>
-                <TableCell className={cellClassName}>
-                  {shipment.loaded_from}
-                  <span className="mx-1.5 text-muted-foreground">{ROUTE_SEPARATOR.trim()}</span>
-                  {shipment.loaded_to}
-                </TableCell>
-                <TableCellMono className={cn(cellClassName, "text-right")}>
-                  {shipment.vehicle_qnt} {shipment.vehicle_qnt_unit}
-                </TableCellMono>
-                <TableCellMono
-                  className={cn(
-                    cellClassName,
-                    "text-right",
-                    shipment.bill_amount === 0 ? "font-normal text-muted-foreground" : "font-semibold",
-                  )}
-                >
-                  {shipment.bill_amount}
-                </TableCellMono>
-                <TableCell className={cellClassName}>
-                  <StatusBadge status={shipment.payment_status} />
-                </TableCell>
-                <TableCell className={cellClassName}>
-                  <StatusBadge status={shipment.toll_status} />
-                </TableCell>
+                {renderColumns.map((column) => {
+                  if (column.kind === "route") {
+                    return (
+                      <TableCell key="route" className={cellClassName}>
+                        {shipment.loaded_from}
+                        <span className="mx-1.5 text-muted-foreground">{ROUTE_SEPARATOR.trim()}</span>
+                        {shipment.loaded_to}
+                      </TableCell>
+                    );
+                  }
+
+                  const { definition } = column;
+                  const alignRight = isNumericColumn(definition.key);
+                  const content = renderFieldCellContent(shipment, definition, rowIndex);
+                  const CellComponent = alignRight ? TableCellMono : TableCell;
+
+                  return (
+                    <CellComponent
+                      key={definition.key}
+                      className={cn(cellClassName, alignRight && "text-right")}
+                    >
+                      {content}
+                    </CellComponent>
+                  );
+                })}
                 <TableCell className={cn(cellClassName, "text-right")}>
                   {(canView || canEdit || canDelete) && (
                     <div className="flex justify-end gap-1 opacity-0 transition-opacity group-hover:opacity-100">

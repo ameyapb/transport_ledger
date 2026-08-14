@@ -2,18 +2,43 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { EntriesTable } from "./entries-table";
+import { DEFAULT_VISIBLE_ENTRY_COLUMN_KEYS } from "@/lib/constants/entries-filter";
+import { EXPORT_COLUMN_KEYS } from "@/lib/constants/export-columns";
 
 const shipment = {
   id: "1",
+  company_name: "SDC",
   vehicle_no: "MH01AB1234",
   date_of_loading: "2026-08-10",
+  shipment_no: "SHP-1",
+  lr_no: "LR-1",
+  driver_name: "RAM KUMAR",
+  license_no: "",
   loaded_from: "IOCL Trombay",
   loaded_to: "Pune",
+  product: "Diesel",
+  loading_party_name: "BPCL SP2 SGC",
   vehicle_qnt: 12000,
   vehicle_qnt_unit: "KL",
-  bill_amount: 1000,
-  payment_status: "Payment Pending",
+  rtkm: 150,
+  rate: 10,
+  short_qty: 0,
+  shortage_rate: 0,
+  challan_status: "Pending",
   toll_status: "Payment Pending",
+  toll_amount: 0,
+  toll_payment_status: "Payment Pending",
+  cash_toll: 0,
+  cash_toll_received: 0,
+  toll_short: 0,
+  payment_status: "Payment Pending",
+  payment_recd: 0,
+  payment_details: "",
+  runsheet_payment_details: "",
+  entered_by: "Amit",
+  license_pending: false,
+  bill_amount: 1000,
+  short_amount: 0,
 };
 
 describe("EntriesTable Vehicle Qty column", () => {
@@ -21,6 +46,7 @@ describe("EntriesTable Vehicle Qty column", () => {
     render(
       <EntriesTable
         shipments={[shipment]}
+        visibleColumnKeys={DEFAULT_VISIBLE_ENTRY_COLUMN_KEYS}
         onRowClick={vi.fn()}
         onDelete={vi.fn()}
         onViewRow={vi.fn()}
@@ -39,6 +65,7 @@ describe("EntriesTable role gating", () => {
     render(
       <EntriesTable
         shipments={[shipment]}
+        visibleColumnKeys={DEFAULT_VISIBLE_ENTRY_COLUMN_KEYS}
         onRowClick={vi.fn()}
         onDelete={vi.fn()}
         onViewRow={vi.fn()}
@@ -55,6 +82,7 @@ describe("EntriesTable role gating", () => {
     render(
       <EntriesTable
         shipments={[shipment]}
+        visibleColumnKeys={DEFAULT_VISIBLE_ENTRY_COLUMN_KEYS}
         onRowClick={vi.fn()}
         onDelete={vi.fn()}
         onViewRow={vi.fn()}
@@ -73,6 +101,7 @@ describe("EntriesTable role gating", () => {
     render(
       <EntriesTable
         shipments={[shipment]}
+        visibleColumnKeys={DEFAULT_VISIBLE_ENTRY_COLUMN_KEYS}
         onRowClick={onRowClick}
         onDelete={vi.fn()}
         onViewRow={vi.fn()}
@@ -97,6 +126,7 @@ describe("EntriesTable view action", () => {
     render(
       <EntriesTable
         shipments={[shipment]}
+        visibleColumnKeys={DEFAULT_VISIBLE_ENTRY_COLUMN_KEYS}
         onRowClick={onRowClick}
         onDelete={vi.fn()}
         onViewRow={onViewRow}
@@ -115,6 +145,7 @@ describe("EntriesTable view action", () => {
     render(
       <EntriesTable
         shipments={[shipment]}
+        visibleColumnKeys={DEFAULT_VISIBLE_ENTRY_COLUMN_KEYS}
         onRowClick={vi.fn()}
         onDelete={vi.fn()}
         onViewRow={vi.fn()}
@@ -130,6 +161,7 @@ describe("EntriesTable view action", () => {
     render(
       <EntriesTable
         shipments={[shipment]}
+        visibleColumnKeys={DEFAULT_VISIBLE_ENTRY_COLUMN_KEYS}
         onRowClick={vi.fn()}
         onDelete={vi.fn()}
         onViewRow={vi.fn()}
@@ -140,5 +172,61 @@ describe("EntriesTable view action", () => {
     );
 
     expect(screen.queryByRole("button", { name: "View" })).not.toBeInTheDocument();
+  });
+});
+
+describe("EntriesTable column visibility", () => {
+  it("renders only the columns listed in visibleColumnKeys, merging loaded_from/loaded_to into Route", () => {
+    render(
+      <EntriesTable
+        shipments={[shipment]}
+        visibleColumnKeys={DEFAULT_VISIBLE_ENTRY_COLUMN_KEYS}
+        onRowClick={vi.fn()}
+        onDelete={vi.fn()}
+        onViewRow={vi.fn()}
+        canEdit
+        canDelete
+      />,
+    );
+
+    expect(screen.getByText("Vehicle No")).toBeInTheDocument();
+    expect(screen.getByText("Route")).toBeInTheDocument();
+    expect(screen.queryByText("Driver")).not.toBeInTheDocument();
+    expect(screen.queryByText("RTKM")).not.toBeInTheDocument();
+  });
+
+  it("renders every field as its own column, including loaded_from and loaded_to separately, when visibleColumnKeys omits the merged Route pair adjacency", () => {
+    render(
+      <EntriesTable
+        shipments={[shipment]}
+        visibleColumnKeys={["vehicle_no", "driver_name", "rtkm", "loaded_from"]}
+        onRowClick={vi.fn()}
+        onDelete={vi.fn()}
+        onViewRow={vi.fn()}
+        canEdit
+        canDelete
+      />,
+    );
+
+    expect(screen.getByText("Driver")).toBeInTheDocument();
+    expect(screen.getByText("RTKM")).toBeInTheDocument();
+    expect(screen.getByText("Loaded From")).toBeInTheDocument();
+    expect(screen.queryByText("Route")).not.toBeInTheDocument();
+  });
+
+  it("renders the full 31-column set without error when every column is selected", () => {
+    render(
+      <EntriesTable
+        shipments={[shipment]}
+        visibleColumnKeys={EXPORT_COLUMN_KEYS}
+        onRowClick={vi.fn()}
+        onDelete={vi.fn()}
+        onViewRow={vi.fn()}
+        canEdit
+        canDelete
+      />,
+    );
+
+    expect(screen.getByText("Entry By")).toBeInTheDocument();
   });
 });

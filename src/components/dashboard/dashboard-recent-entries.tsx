@@ -8,6 +8,7 @@ import { fetchRtkmForRoute } from "@/lib/actions/fetch-rtkm-for-route";
 import { buildDefaultEntryFormValues } from "@/lib/constants/entry-form-defaults";
 import { toShipmentFormInput } from "@/lib/entries/import-dedup";
 import { USER_ROLE_ADMIN, USER_ROLE_USER, type UserRole } from "@/lib/constants/auth";
+import { DEFAULT_VISIBLE_ENTRY_COLUMN_KEYS } from "@/lib/constants/entries-filter";
 import type { ShipmentFormInput, ShipmentRow } from "@/lib/actions/save-shipment";
 
 const DASHBOARD_RECENT_ENTRIES_CAN_DELETE = false;
@@ -56,6 +57,7 @@ export function DashboardRecentEntries({
     <>
       <EntriesTable
         shipments={shipments}
+        visibleColumnKeys={DEFAULT_VISIBLE_ENTRY_COLUMN_KEYS}
         onRowClick={openEditEntry}
         onDelete={() => {}}
         onViewRow={() => {}}

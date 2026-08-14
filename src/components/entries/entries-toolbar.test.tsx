@@ -3,7 +3,9 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { EntriesToolbar } from "./entries-toolbar";
 import { ENTRIES_STATUS_FILTER_ALL } from "@/lib/entries/filter-entries";
+import type { ColumnFilter } from "@/lib/entries/filter-entries";
 import { TABLE_ROW_DENSITY } from "@/lib/constants/table-density";
+import { DEFAULT_VISIBLE_ENTRY_COLUMN_KEYS } from "@/lib/constants/entries-filter";
 
 function renderToolbar(overrides: Partial<React.ComponentProps<typeof EntriesToolbar>> = {}) {
   const props = {
@@ -17,6 +19,10 @@ function renderToolbar(overrides: Partial<React.ComponentProps<typeof EntriesToo
     onRowDensityChange: vi.fn(),
     isExportFilterActive: false,
     onClearExportFilter: vi.fn(),
+    visibleColumnKeys: DEFAULT_VISIBLE_ENTRY_COLUMN_KEYS,
+    onVisibleColumnKeysChange: vi.fn(),
+    columnFilters: [] as ColumnFilter[],
+    onColumnFiltersChange: vi.fn(),
     ...overrides,
   };
   render(<EntriesToolbar {...props} />);
@@ -82,5 +88,54 @@ describe("EntriesToolbar", () => {
     await user.click(screen.getByRole("button", { name: /clear export filter/i }));
 
     expect(props.onClearExportFilter).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("EntriesToolbar column visibility", () => {
+  it("renders a Columns trigger that opens the column visibility popover", async () => {
+    const user = userEvent.setup();
+    renderToolbar();
+
+    await user.click(screen.getByRole("button", { name: "Columns" }));
+
+    expect(screen.getByText("Visible columns")).toBeInTheDocument();
+  });
+});
+
+describe("EntriesToolbar generic column filter", () => {
+  it("renders a column picker and, once a text column is chosen, a value input", async () => {
+    const user = userEvent.setup();
+    renderToolbar();
+
+    await user.click(screen.getByRole("combobox", { name: "Choose a column" }));
+    await user.click(screen.getByRole("option", { name: "Driver" }));
+
+    expect(screen.getByPlaceholderText("Value")).toBeInTheDocument();
+  });
+
+  it("calls onColumnFiltersChange with a new text ColumnFilter when Add filter is clicked", async () => {
+    const user = userEvent.setup();
+    const props = renderToolbar();
+
+    await user.click(screen.getByRole("combobox", { name: "Choose a column" }));
+    await user.click(screen.getByRole("option", { name: "Driver" }));
+    await user.type(screen.getByPlaceholderText("Value"), "Ram");
+    await user.click(screen.getByRole("button", { name: "Add filter" }));
+
+    expect(props.onColumnFiltersChange).toHaveBeenCalledWith([
+      { columnKey: "driver_name", type: "text", value: "Ram" },
+    ]);
+  });
+
+  it("renders an existing column filter as a removable chip and calls onColumnFiltersChange without it on remove", async () => {
+    const user = userEvent.setup();
+    const existingFilter: ColumnFilter = { columnKey: "driver_name", type: "text", value: "Ram" };
+    const props = renderToolbar({ columnFilters: [existingFilter] });
+
+    expect(screen.getByText(/Driver: Ram/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Remove filter" }));
+
+    expect(props.onColumnFiltersChange).toHaveBeenCalledWith([]);
   });
 });

@@ -49,3 +49,22 @@ describe("EXPORT_COLUMNS", () => {
     expect(DEFAULT_SELECTED_EXPORT_COLUMN_KEYS).toEqual(EXPORT_COLUMN_KEYS);
   });
 });
+
+describe("EXPORT_COLUMNS filterType", () => {
+  it("marks the four status columns as enum filters", () => {
+    const enumKeys = EXPORT_COLUMNS.filter((c) => c.filterType === "enum").map((c) => c.key);
+    expect(enumKeys.sort()).toEqual(
+      ["challan_status", "payment_status", "toll_payment_status", "toll_status"].sort(),
+    );
+  });
+
+  it("marks date_of_loading as a date-range filter", () => {
+    const dateKeys = EXPORT_COLUMNS.filter((c) => c.filterType === "date-range").map((c) => c.key);
+    expect(dateKeys).toEqual(["date_of_loading"]);
+  });
+
+  it("marks every other column as a text filter", () => {
+    const textKeys = EXPORT_COLUMNS.filter((c) => c.filterType === "text").map((c) => c.key);
+    expect(textKeys).toHaveLength(31 - 4 - 1);
+  });
+});

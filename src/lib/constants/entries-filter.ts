@@ -1,5 +1,6 @@
 import { BILLING_STATUS, BILLING_STATUS_LABEL } from "@/lib/constants/status";
 import { ENTRIES_STATUS_FILTER_ALL, type EntriesStatusFilterValue } from "@/lib/entries/filter-entries";
+import type { ExportColumnKey } from "@/lib/constants/export-columns";
 
 export const ENTRIES_FILTER_STATUS_OPTIONS: { value: EntriesStatusFilterValue; label: string }[] = [
   { value: ENTRIES_STATUS_FILTER_ALL, label: "All" },
@@ -49,3 +50,27 @@ export const IMPORT_DIALOG_WARNING_INVALID_NUMBERS = (
   `${entries.length} row${entries.length === 1 ? "" : "s"} had a non-numeric value, defaulted to 0 — ${entries
     .map(({ row, field }) => `Row ${row}: ${field}`)
     .join(", ")}`;
+
+export const ENTRIES_VISIBLE_COLUMNS_STORAGE_KEY = "entries-visible-columns";
+
+export const DEFAULT_VISIBLE_ENTRY_COLUMN_KEYS: ExportColumnKey[] = [
+  "vehicle_no",
+  "date_of_loading",
+  "loaded_from",
+  "loaded_to",
+  "vehicle_qnt",
+  "bill_amount",
+  "payment_status",
+  "toll_status",
+];
+
+export const COLUMNS_POPOVER_TRIGGER_LABEL = "Columns";
+export const COLUMNS_POPOVER_TITLE = "Visible columns";
+export const COLUMNS_POPOVER_SEARCH_PLACEHOLDER = "Filter columns...";
+
+export const COLUMN_FILTER_ADD_LABEL = "Filter by column";
+export const COLUMN_FILTER_COLUMN_SELECT_PLACEHOLDER = "Choose a column";
+export const COLUMN_FILTER_VALUE_PLACEHOLDER = "Value";
+export const COLUMN_FILTER_APPLY_LABEL = "Add filter";
+export const COLUMN_FILTER_REMOVE_LABEL = "Remove filter";
+export const COLUMN_FILTER_EXCLUDED_KEYS: ExportColumnKey[] = ["sr_no", "payment_status", "toll_status"];
