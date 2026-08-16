@@ -9,7 +9,10 @@ vi.mock("@/lib/actions/update-doc-cell", () => ({
 vi.mock("@/lib/actions/update-doc-row-ignore-age", () => ({
   updateDocRowIgnoreAge: vi.fn().mockResolvedValue({ success: true }),
 }));
-vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
+vi.mock("@/lib/actions/add-doc-row", () => ({ addDocRow: vi.fn().mockResolvedValue({ success: true, rowId: "new" }) }));
+vi.mock("@/lib/actions/add-doc-column", () => ({ addDocColumn: vi.fn().mockResolvedValue({ success: true, columnId: "new" }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
 const dscPartition: DocPartition = {
   id: "p1",
@@ -72,5 +75,18 @@ describe("DocumentsTable", () => {
 
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
     expect(screen.getByText("Director A")).toBeInTheDocument();
+  });
+
+  it("renders the Add Row / Add Column toolbar when editable", () => {
+    render(<DocumentsTable partition={dscPartition} warnDays={30} editable />);
+
+    expect(screen.getByRole("button", { name: /add row/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /add column/i })).toBeInTheDocument();
+  });
+
+  it("does not render the toolbar when not editable", () => {
+    render(<DocumentsTable partition={dscPartition} warnDays={30} editable={false} />);
+
+    expect(screen.queryByRole("button", { name: /add row/i })).not.toBeInTheDocument();
   });
 });

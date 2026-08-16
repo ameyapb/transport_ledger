@@ -3,6 +3,7 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DocumentCell } from "./document-cell";
 import { IgnoreAgeCell } from "./ignore-age-cell";
+import { DocumentsTableToolbar } from "./documents-table-toolbar";
 import type { DocPartition } from "@/lib/supabase/queries/documents";
 
 const IGNORE_AGE_COLUMN_LABEL = "Ignore Age";
@@ -26,6 +27,7 @@ export function DocumentsTable({ partition, warnDays, editable }: DocumentsTable
 
   return (
     <div className="border border-border bg-card">
+      {editable && <DocumentsTableToolbar partitionId={partition.id} />}
       <div className="overflow-x-auto">
         <Table>
           <TableHeader>
