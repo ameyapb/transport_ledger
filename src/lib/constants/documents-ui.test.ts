@@ -20,9 +20,15 @@ describe("DOCUMENT_STATUS_BADGE_VARIANT", () => {
 });
 
 describe("formatDocumentAlertBannerCopy", () => {
-  it("formats both counts and the warn-days window", () => {
+  it("uses expired-forward copy when expiredCount is greater than zero", () => {
     expect(formatDocumentAlertBannerCopy(2, 3, 30)).toBe(
-      "⚠ 2 expired · 3 renewing within 30 days, vehicle documents/insurance need attention",
+      "2 expired, 3 renewing within 30 days, vehicle documents and insurance need attention",
+    );
+  });
+
+  it("uses warning-only copy when expiredCount is zero and warningCount is greater than zero", () => {
+    expect(formatDocumentAlertBannerCopy(0, 5, 30)).toBe(
+      "5 renewing within 30 days, vehicle documents and insurance need attention",
     );
   });
 });

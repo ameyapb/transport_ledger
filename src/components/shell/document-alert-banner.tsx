@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import {
   DOCUMENT_ALERT_DISMISSED_STORAGE_KEY,
   formatDocumentAlertBannerCopy,
@@ -53,9 +55,19 @@ export function DocumentAlertBanner({ expiredCount, warningCount, warnDays }: Do
     setIsDismissed(true);
   }
 
+  const isExpiredSeverity = expiredCount > 0;
+
   return (
-    <div className="flex items-center justify-between gap-4 border-b border-border bg-destructive/10 px-6.5 py-2.5 text-[13px] text-destructive">
-      <span>{formatDocumentAlertBannerCopy(expiredCount, warningCount, warnDays)}</span>
+    <div
+      className={cn(
+        "flex items-center justify-between gap-4 border-b border-border px-6.5 py-2.5 text-[13px]",
+        isExpiredSeverity ? "bg-destructive/10 text-destructive" : "bg-warning/10 text-warning",
+      )}
+    >
+      <span className="flex items-center gap-2">
+        <AlertTriangle className="size-4 shrink-0" />
+        {formatDocumentAlertBannerCopy(expiredCount, warningCount, warnDays)}
+      </span>
       <div className="flex shrink-0 items-center gap-2">
         <Button asChild variant="outline" size="sm">
           <Link href="/documents">View Documents</Link>

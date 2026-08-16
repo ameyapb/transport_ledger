@@ -67,4 +67,17 @@ describe("DocumentAlertBanner", () => {
       JSON.stringify({ expiredCount: 1, warningCount: 4 }),
     );
   });
+
+  it("renders with destructive styling when expiredCount is greater than zero", () => {
+    render(<DocumentAlertBanner expiredCount={2} warningCount={0} warnDays={30} />);
+    const banner = screen.getByText(/expired/i).closest("div[class*='border-b']");
+    expect(banner?.className).toContain("bg-destructive/10");
+  });
+
+  it("renders with warning styling when expiredCount is zero and only warnings exist", () => {
+    render(<DocumentAlertBanner expiredCount={0} warningCount={5} warnDays={30} />);
+    const banner = screen.getByText(/renewing/i).closest("div[class*='border-b']");
+    expect(banner?.className).toContain("bg-warning/10");
+    expect(banner?.className).not.toContain("bg-destructive");
+  });
 });
