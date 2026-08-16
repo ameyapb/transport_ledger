@@ -46,3 +46,10 @@ export const DOC_VISIBLE_COLUMNS_STORAGE_KEY_PREFIX = "docs-visible-columns";
 export const DOC_COLUMNS_POPOVER_TRIGGER_LABEL = "Columns";
 export const DOC_COLUMNS_POPOVER_TITLE = "Visible columns";
 export const DOC_COLUMNS_POPOVER_SELECT_ALL_LABEL = "Select all";
+
+export const DOC_MANAGE_COLUMNS_BUTTON_LABEL = "Manage Columns";
+export const DOC_MANAGE_PARTITIONS_BUTTON_LABEL = "Manage Partitions";
+export const DOC_MANAGE_COLUMNS_DIALOG_TITLE = "Manage columns";
+export const DOC_MANAGE_PARTITIONS_DIALOG_TITLE = "Manage partitions";
+export const DOC_MANAGE_DIALOG_CLOSE_LABEL = "Close";
+export const DOC_MANAGE_DIALOG_EMPTY_MESSAGE = "Nothing to manage yet.";
