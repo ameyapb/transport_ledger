@@ -38,3 +38,6 @@ export const DELETE_DOC_ROW_ACTION_LOG_LABEL = "delete_doc_row";
 
 export const DELETE_DOC_COLUMN_ERROR_WRITE_FAILED = "Could not delete the column. Please try again.";
 export const DELETE_DOC_COLUMN_ACTION_LOG_LABEL = "delete_doc_column";
+
+export const DELETE_DOC_PARTITION_ERROR_WRITE_FAILED = "Could not delete the partition. Please try again.";
+export const DELETE_DOC_PARTITION_ACTION_LOG_LABEL = "delete_doc_partition";
