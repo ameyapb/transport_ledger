@@ -5,6 +5,7 @@ import { DocumentCell } from "./document-cell";
 import { IgnoreAgeCell } from "./ignore-age-cell";
 import { DocumentsTableToolbar } from "./documents-table-toolbar";
 import { DeleteDocRowButton } from "./delete-doc-row-button";
+import { DeleteDocColumnButton } from "./delete-doc-column-button";
 import { bucketExpiryStatus } from "@/lib/documents/expiry-status";
 import { bucketVehicleAgeStatus } from "@/lib/documents/vehicle-age-status";
 import { formatVehicleAge } from "@/lib/documents/format-vehicle-age";
@@ -61,7 +62,10 @@ export function DocumentsTable({ partition, warnDays, editable, isAdmin }: Docum
                   key={column.id}
                   className="sticky top-0 z-10 bg-card py-2.75 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase"
                 >
-                  {column.label}
+                  <div className="flex items-center justify-between gap-2">
+                    <span>{column.label}</span>
+                    {isAdmin && <DeleteDocColumnButton columnId={column.id} columnLabel={column.label} />}
+                  </div>
                 </TableHead>
               ))}
               {hasAgeColumn && (
