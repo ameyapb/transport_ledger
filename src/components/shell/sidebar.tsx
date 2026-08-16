@@ -15,6 +15,7 @@ import { NAV_ITEMS, SETTINGS_NAV_ITEM } from "@/lib/constants/nav";
 import { cn } from "@/lib/utils";
 import { signOut } from "@/app/login/sign-out-action";
 import { USER_ROLE_ADMIN, type CurrentProfile } from "@/lib/constants/auth";
+import { Badge } from "@/components/ui/badge";
 
 const NAV_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   "/dashboard": LayoutDashboard,
@@ -26,9 +27,12 @@ const NAV_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
 
 type SidebarProps = {
   currentUserRole: CurrentProfile["role"] | null;
+  documentAlertCount?: number;
 };
 
-export function Sidebar({ currentUserRole }: SidebarProps) {
+const DOCUMENTS_NAV_HREF = "/documents";
+
+export function Sidebar({ currentUserRole, documentAlertCount }: SidebarProps) {
   const pathname = usePathname();
   const canManageSettings = currentUserRole === USER_ROLE_ADMIN;
 
@@ -44,6 +48,8 @@ export function Sidebar({ currentUserRole }: SidebarProps) {
         {NAV_ITEMS.map((item) => {
           const Icon = NAV_ICONS[item.href];
           const isActive = pathname === item.href;
+          const showDocumentBadge =
+            item.href === DOCUMENTS_NAV_HREF && documentAlertCount !== undefined && documentAlertCount > 0;
           return (
             <Link
               key={item.href}
@@ -57,6 +63,11 @@ export function Sidebar({ currentUserRole }: SidebarProps) {
             >
               {Icon && <Icon className={cn("size-4 shrink-0", isActive && "text-primary")} />}
               <span className="max-[900px]:hidden">{item.label}</span>
+              {showDocumentBadge && (
+                <Badge variant="expired" className="max-[900px]:hidden">
+                  {documentAlertCount}
+                </Badge>
+              )}
             </Link>
           );
         })}

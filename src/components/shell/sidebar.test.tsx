@@ -51,4 +51,25 @@ describe("Sidebar", () => {
 
     expect(screen.getByRole("button", { name: /log out/i })).toBeInTheDocument();
   });
+
+  it("shows a count badge on the Documents nav item when documentAlertCount is positive", () => {
+    render(<Sidebar currentUserRole="admin" documentAlertCount={7} />);
+
+    const documentsLink = screen.getByRole("link", { name: /documents/i });
+    expect(documentsLink).toHaveTextContent("7");
+  });
+
+  it("hides the Documents nav badge when documentAlertCount is zero", () => {
+    render(<Sidebar currentUserRole="admin" documentAlertCount={0} />);
+
+    const documentsLink = screen.getByRole("link", { name: /documents/i });
+    expect(documentsLink).not.toHaveTextContent(/\d/);
+  });
+
+  it("hides the Documents nav badge when documentAlertCount is omitted", () => {
+    render(<Sidebar currentUserRole="admin" />);
+
+    const documentsLink = screen.getByRole("link", { name: /documents/i });
+    expect(documentsLink).not.toHaveTextContent(/\d/);
+  });
 });

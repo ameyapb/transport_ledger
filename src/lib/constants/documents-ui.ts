@@ -15,3 +15,9 @@ export const DOCUMENT_STATUS_LABEL: Record<DocumentDateStatus, string> = {
   ok: "OK",
   none: "",
 };
+
+export const DOCUMENT_ALERT_DISMISSED_STORAGE_KEY = "manifest-ledger:document-alert-dismissed";
+
+export function formatDocumentAlertBannerCopy(expiredCount: number, warningCount: number, warnDays: number): string {
+  return `⚠ ${expiredCount} expired · ${warningCount} renewing within ${warnDays} days, vehicle documents/insurance need attention`;
+}
