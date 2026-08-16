@@ -41,3 +41,8 @@ export const DELETE_DOC_COLUMN_ACTION_LOG_LABEL = "delete_doc_column";
 
 export const DELETE_DOC_PARTITION_ERROR_WRITE_FAILED = "Could not delete the partition. Please try again.";
 export const DELETE_DOC_PARTITION_ACTION_LOG_LABEL = "delete_doc_partition";
+
+export const DOC_VISIBLE_COLUMNS_STORAGE_KEY_PREFIX = "docs-visible-columns";
+export const DOC_COLUMNS_POPOVER_TRIGGER_LABEL = "Columns";
+export const DOC_COLUMNS_POPOVER_TITLE = "Visible columns";
+export const DOC_COLUMNS_POPOVER_SELECT_ALL_LABEL = "Select all";
