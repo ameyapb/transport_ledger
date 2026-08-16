@@ -19,7 +19,7 @@ export const DOC_NEW_PARTITION_DEFAULT_COLUMN_TYPE: DocColumnTypeValue = "text";
 export const ADD_DOC_COLUMN_ERROR_BLANK_LABEL = "Column label cannot be blank.";
 export const ADD_DOC_COLUMN_ERROR_INVALID_TYPE = "Column type must be text, number, or date.";
 export const ADD_DOC_COLUMN_ERROR_EMPTY_KEY =
-  "This label doesn't contain any letters or number. Choose a different label.";
+  "This label doesn't contain any letters or numbers. Choose a different label.";
 export const ADD_DOC_COLUMN_ERROR_WRITE_FAILED = "Could not add the column. Please try again.";
 export const ADD_DOC_COLUMN_ACTION_LOG_LABEL = "add_doc_column";
 export function buildAddDocColumnDuplicateError(label: string): string {
