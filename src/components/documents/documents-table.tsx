@@ -11,6 +11,8 @@ import { bucketVehicleAgeStatus } from "@/lib/documents/vehicle-age-status";
 import { formatVehicleAge } from "@/lib/documents/format-vehicle-age";
 import type { DocPartition, DocRow } from "@/lib/supabase/queries/documents";
 import { cn } from "@/lib/utils";
+import { useLocalStorageState } from "@/lib/hooks/use-local-storage-state";
+import { DOC_VISIBLE_COLUMNS_STORAGE_KEY_PREFIX } from "@/lib/constants/documents";
 
 const IGNORE_AGE_COLUMN_LABEL = "Ignore Age";
 const FALLBACK_ROW_LABEL = "this row";
@@ -49,15 +51,28 @@ function resolveRowSeverity(partition: DocPartition, row: DocRow, warnDays: numb
 
 export function DocumentsTable({ partition, warnDays, editable, isAdmin }: DocumentsTableProps) {
   const hasAgeColumn = partition.ageColumn !== null;
+  const allColumnKeys = partition.columns.map((column) => column.key);
+  const [visibleColumnKeys, setVisibleColumnKeys] = useLocalStorageState<string[]>(
+    `${DOC_VISIBLE_COLUMNS_STORAGE_KEY_PREFIX}:${partition.id}`,
+    allColumnKeys,
+  );
+  const visibleColumns = partition.columns.filter((column) => visibleColumnKeys.includes(column.key));
 
   return (
     <div className="border border-border bg-card">
-      {editable && <DocumentsTableToolbar partitionId={partition.id} />}
+      {editable && (
+        <DocumentsTableToolbar
+          partitionId={partition.id}
+          columns={partition.columns}
+          visibleColumnKeys={visibleColumnKeys}
+          onVisibleColumnKeysChange={setVisibleColumnKeys}
+        />
+      )}
       <div className="overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow className="border-b-border-strong hover:bg-transparent">
-              {partition.columns.map((column) => (
+              {visibleColumns.map((column) => (
                 <TableHead
                   key={column.id}
                   className="sticky top-0 z-10 bg-card py-2.75 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase"
@@ -93,7 +108,7 @@ export function DocumentsTable({ partition, warnDays, editable, isAdmin }: Docum
                     severity === "warning" && "shadow-[inset_3px_0_0_var(--warning)]",
                   )}
                 >
-                  {partition.columns.map((column) => (
+                  {visibleColumns.map((column) => (
                     <TableCell key={column.id}>
                       <DocumentCell
                         row={row}

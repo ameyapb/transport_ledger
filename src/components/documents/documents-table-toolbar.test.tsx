@@ -15,6 +15,8 @@ const mockToastSuccess = vi.fn();
 const mockToastError = vi.fn();
 vi.mock("sonner", () => ({ toast: { success: (...args: unknown[]) => mockToastSuccess(...args), error: (...args: unknown[]) => mockToastError(...args) } }));
 
+const columns = [{ id: "c1", key: "srNo", label: "SR", type: "text" as const, sortOrder: 1 }];
+
 describe("DocumentsTableToolbar", () => {
   beforeEach(() => {
     mockAddDocColumn.mockReset();
@@ -25,7 +27,14 @@ describe("DocumentsTableToolbar", () => {
   });
 
   it("renders Add Row and Add Column buttons", () => {
-    render(<DocumentsTableToolbar partitionId="p1" />);
+    render(
+      <DocumentsTableToolbar
+        partitionId="p1"
+        columns={columns}
+        visibleColumnKeys={["srNo"]}
+        onVisibleColumnKeysChange={vi.fn()}
+      />,
+    );
 
     expect(screen.getByRole("button", { name: /add row/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /add column/i })).toBeInTheDocument();
@@ -34,7 +43,14 @@ describe("DocumentsTableToolbar", () => {
   it("calls addDocRow and refreshes on Add Row click", async () => {
     mockAddDocRow.mockResolvedValue({ success: true, rowId: "r1" });
     const user = userEvent.setup();
-    render(<DocumentsTableToolbar partitionId="p1" />);
+    render(
+      <DocumentsTableToolbar
+        partitionId="p1"
+        columns={columns}
+        visibleColumnKeys={["srNo"]}
+        onVisibleColumnKeysChange={vi.fn()}
+      />,
+    );
 
     await user.click(screen.getByRole("button", { name: /add row/i }));
 
@@ -46,7 +62,14 @@ describe("DocumentsTableToolbar", () => {
   it("shows an error toast and does not refresh when Add Row fails", async () => {
     mockAddDocRow.mockResolvedValue({ success: false, error: "boom" });
     const user = userEvent.setup();
-    render(<DocumentsTableToolbar partitionId="p1" />);
+    render(
+      <DocumentsTableToolbar
+        partitionId="p1"
+        columns={columns}
+        visibleColumnKeys={["srNo"]}
+        onVisibleColumnKeysChange={vi.fn()}
+      />,
+    );
 
     await user.click(screen.getByRole("button", { name: /add row/i }));
 
@@ -56,7 +79,14 @@ describe("DocumentsTableToolbar", () => {
 
   it("expands an inline label + type form when Add Column is clicked", async () => {
     const user = userEvent.setup();
-    render(<DocumentsTableToolbar partitionId="p1" />);
+    render(
+      <DocumentsTableToolbar
+        partitionId="p1"
+        columns={columns}
+        visibleColumnKeys={["srNo"]}
+        onVisibleColumnKeysChange={vi.fn()}
+      />,
+    );
 
     await user.click(screen.getByRole("button", { name: /add column/i }));
 
@@ -66,7 +96,14 @@ describe("DocumentsTableToolbar", () => {
   it("submits the inline form, refreshes, and collapses back to the button on success", async () => {
     mockAddDocColumn.mockResolvedValue({ success: true, columnId: "c1" });
     const user = userEvent.setup();
-    render(<DocumentsTableToolbar partitionId="p1" />);
+    render(
+      <DocumentsTableToolbar
+        partitionId="p1"
+        columns={columns}
+        visibleColumnKeys={["srNo"]}
+        onVisibleColumnKeysChange={vi.fn()}
+      />,
+    );
 
     await user.click(screen.getByRole("button", { name: /add column/i }));
     await user.type(screen.getByLabelText(/column label/i), "Policy No");
@@ -81,12 +118,32 @@ describe("DocumentsTableToolbar", () => {
 
   it("collapses the inline form without submitting when Cancel is clicked", async () => {
     const user = userEvent.setup();
-    render(<DocumentsTableToolbar partitionId="p1" />);
+    render(
+      <DocumentsTableToolbar
+        partitionId="p1"
+        columns={columns}
+        visibleColumnKeys={["srNo"]}
+        onVisibleColumnKeysChange={vi.fn()}
+      />,
+    );
 
     await user.click(screen.getByRole("button", { name: /add column/i }));
     await user.click(screen.getByRole("button", { name: /cancel/i }));
 
     expect(screen.queryByLabelText(/column label/i)).not.toBeInTheDocument();
     expect(mockAddDocColumn).not.toHaveBeenCalled();
+  });
+
+  it("renders the Columns visibility popover trigger", () => {
+    render(
+      <DocumentsTableToolbar
+        partitionId="p1"
+        columns={columns}
+        visibleColumnKeys={["srNo"]}
+        onVisibleColumnKeysChange={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: /^columns$/i })).toBeInTheDocument();
   });
 });

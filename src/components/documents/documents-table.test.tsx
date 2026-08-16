@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { DocumentsTable } from "./documents-table";
 import type { DocPartition } from "@/lib/supabase/queries/documents";
@@ -139,5 +140,22 @@ describe("DocumentsTable", () => {
     render(<DocumentsTable partition={vehiclePartition} warnDays={30} editable isAdmin={false} />);
 
     expect(screen.getByText(/years?, \d+ months? old|years? old|months? old/)).toBeInTheDocument();
+  });
+
+  it("renders a Columns visibility trigger when editable", () => {
+    render(<DocumentsTable partition={dscPartition} warnDays={30} editable isAdmin={false} />);
+
+    expect(screen.getByRole("button", { name: /columns/i })).toBeInTheDocument();
+  });
+
+  it("hides a column's header and cells after unchecking it in the Columns popover", async () => {
+    const user = userEvent.setup();
+    render(<DocumentsTable partition={dscPartition} warnDays={30} editable isAdmin={false} />);
+
+    await user.click(screen.getByRole("button", { name: /columns/i }));
+    await user.click(screen.getByRole("checkbox", { name: "Name" }));
+
+    expect(screen.queryByRole("columnheader", { name: "Name" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Director A")).not.toBeInTheDocument();
   });
 });

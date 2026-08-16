@@ -10,6 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { addDocColumn } from "@/lib/actions/add-doc-column";
 import { addDocRow } from "@/lib/actions/add-doc-row";
 import { DOC_COLUMN_TYPES, type DocColumnTypeValue } from "@/lib/constants/documents";
+import { DocColumnVisibilityPopover } from "./doc-column-visibility-popover";
+import type { DocColumn } from "@/lib/supabase/queries/documents";
 
 const DOC_COLUMN_TYPE_LABELS: Record<DocColumnTypeValue, string> = {
   text: "Text",
@@ -23,9 +25,17 @@ const DEFAULT_COLUMN_TYPE: DocColumnTypeValue = "text";
 
 type DocumentsTableToolbarProps = {
   partitionId: string;
+  columns: DocColumn[];
+  visibleColumnKeys: string[];
+  onVisibleColumnKeysChange: (keys: string[]) => void;
 };
 
-export function DocumentsTableToolbar({ partitionId }: DocumentsTableToolbarProps) {
+export function DocumentsTableToolbar({
+  partitionId,
+  columns,
+  visibleColumnKeys,
+  onVisibleColumnKeysChange,
+}: DocumentsTableToolbarProps) {
   const router = useRouter();
   const [isAddColumnFormOpen, setIsAddColumnFormOpen] = useState(false);
   const [columnLabel, setColumnLabel] = useState("");
@@ -68,6 +78,13 @@ export function DocumentsTableToolbar({ partitionId }: DocumentsTableToolbarProp
       <Button type="button" variant="outline" size="sm" onClick={handleAddRow}>
         + Add Row
       </Button>
+
+      <DocColumnVisibilityPopover
+        partitionId={partitionId}
+        columns={columns}
+        visibleColumnKeys={visibleColumnKeys}
+        onVisibleColumnKeysChange={onVisibleColumnKeysChange}
+      />
 
       {isAddColumnFormOpen ? (
         <div className="flex items-center gap-2">
