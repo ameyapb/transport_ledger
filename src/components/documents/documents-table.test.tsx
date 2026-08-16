@@ -102,4 +102,25 @@ describe("DocumentsTable", () => {
 
     expect(screen.queryByRole("button", { name: /^delete/i })).not.toBeInTheDocument();
   });
+
+  it("applies an expired severity stripe to a row with an expired date cell", () => {
+    render(<DocumentsTable partition={dscPartition} warnDays={30} editable isAdmin={false} />);
+
+    const expiredRow = screen.getByDisplayValue("Director B").closest("tr");
+    expect(expiredRow?.className).toContain("shadow-[inset_3px_0_0_var(--destructive)]");
+  });
+
+  it("does not apply a severity stripe to a row with only ok-status date cells", () => {
+    render(<DocumentsTable partition={dscPartition} warnDays={30} editable isAdmin={false} />);
+
+    const okRow = screen.getByDisplayValue("Director A").closest("tr");
+    expect(okRow?.className).not.toContain("shadow-[inset_3px_0_0_var(--destructive)]");
+    expect(okRow?.className).not.toContain("shadow-[inset_3px_0_0_var(--warning)]");
+  });
+
+  it("shows the formatted vehicle age under the row label for a partition with an age column", () => {
+    render(<DocumentsTable partition={vehiclePartition} warnDays={30} editable isAdmin={false} />);
+
+    expect(screen.getByText(/years?, \d+ months? old|years? old|months? old/)).toBeInTheDocument();
+  });
 });

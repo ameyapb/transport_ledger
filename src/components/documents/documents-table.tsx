@@ -5,7 +5,11 @@ import { DocumentCell } from "./document-cell";
 import { IgnoreAgeCell } from "./ignore-age-cell";
 import { DocumentsTableToolbar } from "./documents-table-toolbar";
 import { DeleteDocRowButton } from "./delete-doc-row-button";
-import type { DocPartition } from "@/lib/supabase/queries/documents";
+import { bucketExpiryStatus } from "@/lib/documents/expiry-status";
+import { bucketVehicleAgeStatus } from "@/lib/documents/vehicle-age-status";
+import { formatVehicleAge } from "@/lib/documents/format-vehicle-age";
+import type { DocPartition, DocRow } from "@/lib/supabase/queries/documents";
+import { cn } from "@/lib/utils";
 
 const IGNORE_AGE_COLUMN_LABEL = "Ignore Age";
 const FALLBACK_ROW_LABEL = "this row";
@@ -22,6 +26,24 @@ function resolveRowLabel(partition: DocPartition, rowValues: Record<string, stri
   if (!firstTextColumn) return FALLBACK_ROW_LABEL;
   const value = rowValues[firstTextColumn.key];
   return value && value.trim().length > 0 ? value : FALLBACK_ROW_LABEL;
+}
+
+function resolveRowSeverity(partition: DocPartition, row: DocRow, warnDays: number): "expired" | "warning" | null {
+  const dateColumns = partition.columns.filter((column) => column.type === "date");
+  let worst: "expired" | "warning" | null = null;
+
+  for (const column of dateColumns) {
+    const value = row.values[column.key] ?? "";
+    const status =
+      column.key === partition.ageColumn
+        ? bucketVehicleAgeStatus(value, row.ignoreAge)
+        : bucketExpiryStatus(value, warnDays);
+
+    if (status === "expired") return "expired";
+    if (status === "warning") worst = "warning";
+  }
+
+  return worst;
 }
 
 export function DocumentsTable({ partition, warnDays, editable, isAdmin }: DocumentsTableProps) {
@@ -55,32 +77,48 @@ export function DocumentsTable({ partition, warnDays, editable, isAdmin }: Docum
             </TableRow>
           </TableHeader>
           <TableBody>
-            {partition.rows.map((row) => (
-              <TableRow key={row.id} className="border-b-border hover:bg-white/3">
-                {partition.columns.map((column) => (
-                  <TableCell key={column.id}>
-                    <DocumentCell
-                      row={row}
-                      column={column}
-                      isAgeColumn={column.key === partition.ageColumn}
-                      warnDays={warnDays}
-                      editable={editable}
-                      rowLabel={resolveRowLabel(partition, row.values)}
-                    />
-                  </TableCell>
-                ))}
-                {hasAgeColumn && (
-                  <TableCell>
-                    <IgnoreAgeCell row={row} editable={editable} />
-                  </TableCell>
-                )}
-                {isAdmin && (
-                  <TableCell>
-                    <DeleteDocRowButton rowId={row.id} rowLabel={resolveRowLabel(partition, row.values)} />
-                  </TableCell>
-                )}
-              </TableRow>
-            ))}
+            {partition.rows.map((row) => {
+              const severity = resolveRowSeverity(partition, row, warnDays);
+              const firstTextColumn = partition.columns.find((column) => column.type === "text");
+              return (
+                <TableRow
+                  key={row.id}
+                  className={cn(
+                    "border-b-border hover:bg-white/3",
+                    severity === "expired" && "shadow-[inset_3px_0_0_var(--destructive)]",
+                    severity === "warning" && "shadow-[inset_3px_0_0_var(--warning)]",
+                  )}
+                >
+                  {partition.columns.map((column) => (
+                    <TableCell key={column.id}>
+                      <DocumentCell
+                        row={row}
+                        column={column}
+                        isAgeColumn={column.key === partition.ageColumn}
+                        warnDays={warnDays}
+                        editable={editable}
+                        rowLabel={resolveRowLabel(partition, row.values)}
+                      />
+                      {hasAgeColumn && column === firstTextColumn && (
+                        <div className="mt-0.5 text-[11px] text-muted-foreground">
+                          {formatVehicleAge(row.values[partition.ageColumn ?? ""] ?? "")}
+                        </div>
+                      )}
+                    </TableCell>
+                  ))}
+                  {hasAgeColumn && (
+                    <TableCell>
+                      <IgnoreAgeCell row={row} editable={editable} />
+                    </TableCell>
+                  )}
+                  {isAdmin && (
+                    <TableCell>
+                      <DeleteDocRowButton rowId={row.id} rowLabel={resolveRowLabel(partition, row.values)} />
+                    </TableCell>
+                  )}
+                </TableRow>
+              );
+            })}
           </TableBody>
         </Table>
       </div>

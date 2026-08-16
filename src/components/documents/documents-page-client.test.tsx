@@ -41,6 +41,20 @@ const partitions: DocPartition[] = [
   },
 ];
 
+const partitionsWithAlerts: DocPartition[] = [
+  {
+    id: "p1",
+    name: "DSC",
+    sortOrder: 1,
+    ageColumn: null,
+    columns: [
+      { id: "c1", key: "name", label: "Name", type: "text", sortOrder: 1 },
+      { id: "c2", key: "expiryDate", label: "Expiry Date", type: "date", sortOrder: 2 },
+    ],
+    rows: [{ id: "r1", values: { name: "Director A", expiryDate: "2020-01-01" }, ignoreAge: false }],
+  },
+];
+
 describe("DocumentsPageClient", () => {
   it("renders one tab per partition with a row-count badge", () => {
     render(<DocumentsPageClient partitions={partitions} warnDays={30} editable isAdmin={false} />);
@@ -76,5 +90,18 @@ describe("DocumentsPageClient", () => {
     render(<DocumentsPageClient partitions={partitions} warnDays={30} editable={false} isAdmin={false} />);
 
     expect(screen.queryByRole("button", { name: /add partition/i })).not.toBeInTheDocument();
+  });
+
+  it("renders the status summary strip with correct counts for the active partition", () => {
+    render(<DocumentsPageClient partitions={partitionsWithAlerts} warnDays={30} editable isAdmin={false} />);
+
+    expect(screen.getAllByText("Expired").length).toBeGreaterThan(0);
+    expect(screen.getByText("Current, no action needed")).toBeInTheDocument();
+  });
+
+  it("shows an expired count on the rail item for a partition with an expired row", () => {
+    render(<DocumentsPageClient partitions={partitionsWithAlerts} warnDays={30} editable isAdmin={false} />);
+
+    expect(screen.getByText("1 expired")).toBeInTheDocument();
   });
 });
