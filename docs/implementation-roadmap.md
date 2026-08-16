@@ -135,11 +135,11 @@
 - Role gating: `admin`/`user` get live editable cells; `other` renders every cell as static plain text with zero inputs or checkboxes (verified live).
 - Fixed an SSR/hydration bug found during manual verification: status badges depend on "today," which can tick between server render and client hydration, so badges now compute client-side only, after mount. **Complete**, full test suite passing (506 tests), `tsc` clean, `npm run lint` has only the same pre-existing errors noted in prior phases, unrelated to this change. Manually verified live across all 3 roles via a headless-browser smoke test: partition tabs, expiry/age badges, Ignore Age persistence, and the `warnDays = 0` fix all confirmed against the real Supabase-backed app.
 
-### Sub-plan 3 — Extensibility (Add Row / Add Column / Add Partition)
+### Sub-plan 3 — Extensibility (Add Row / Add Column / Add Partition) ([design](superpowers/specs/2026-08-16-phase4-subplan3-documents-extensibility-design.md), [plan](superpowers/plans/2026-08-16-phase4-subplan3-documents-extensibility.md))
 - Add Row: appends a blank row with all current partition columns present.
 - Add Column: label + type (text/number/date), key auto-slugified from the label, duplicate-key names rejected via toast, existing rows backfilled blank for the new key.
 - Add Partition: creates a new named section starting with a single "Name" text column, extensible via Add Column from there.
-- Soft-delete + role-gated delete (Admin only) for doc rows, same pattern established in Phase 2.
+- Soft-delete + role-gated delete (Admin only) for doc rows, same pattern established in Phase 2. **Complete**, full test suite passing (554 tests), `tsc` clean, `next build` clean.
 
 ### Sub-plan 4 — App-wide alert banner + nav badge
 - Aggregation across every partition's date/age statuses into a single expired-count + warning-count pair.
@@ -171,6 +171,8 @@
 ## Phase 6 — Trash (Unified)
 
 **Goal:** One Trash view across every soft-deleted source built in Phases 1, 4, 5.
+
+**Note:** Phase 4 sub-plan 3 makes Documents rows soft-deletable (`deleted_at`) before this phase's unified Trash view exists. Real soft-deleted `doc_rows` will already be in the database by the time Trash is built — the same situation Phase 1 created for trashed shipments — so Trash's initial build must account for that existing data, not just the shape of a future source.
 
 - Unified Trash view: entries, Statement of Bills rows, Documents rows — tagged by source, sorted by `deletedAt` descending.
 - Multi-select bulk Restore / Delete Permanently, plus single-row actions.
