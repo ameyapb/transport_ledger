@@ -37,6 +37,7 @@ A real, hosted re-implementation of the Manifest Ledger POC (a trucking/tanker t
 - Before writing calls against any external API/SDK, read the exact versioned docs — API surfaces change between versions.
 - Keep the project's CLAUDE.md (or equivalent) updated in the same change whenever architecture changes, a coding rule is added/modified, or a workflow step changes.
 - Pre-production only: work directly on `master` — do not create git worktrees or feature branches for skill-driven workflows (e.g. superpowers plans/execution). Worktrees add isolation overhead that isn't worth it while there's no production deployment or shared team branch to protect. Revisit this once the app has a real production deployment.
+- If an implementation plan has multiple phases/tasks, never execute all of them in one uninterrupted run (e.g. via a fresh-subagent-per-task workflow like superpowers:subagent-driven-development) unless explicitly told to. Default to implementing directly in-session, and check in before starting a new phase/task group rather than chaining through the whole plan unsupervised — the subagent-per-task-plus-reviewer process is slow and expensive for plans of any real size.
 
 ## Database Migrations
 

@@ -1,6 +1,19 @@
 # Phase 4 Sub-plan 3 — Documents Extensibility Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+>
+> **Execution note (added mid-plan):** Tasks 1-5 were executed via superpowers:subagent-driven-development (fresh implementer + reviewer subagent per task). That process was too slow for a plan this size, so per user instruction, execution switched to direct in-session implementation starting at Task 6 — no more per-task subagent dispatch. See CLAUDE.md's Process & Collaboration section for the resulting standing rule on multi-phase plans.
+
+**Status:**
+- Task 1 (slugifyColumnKey helper) — **DONE** (commit `f833202`)
+- Task 2 (Documents constants + isDocColumnKeyTaken query helper) — **DONE** (commits `f92c902`, fix `e74675c`)
+- Task 3 (addDocColumn server action) — **DONE** (commit `5b31b63`)
+- Task 4 (addDocRow server action) — **DONE** (commit `faecca1`)
+- Task 5 (addDocPartition + deleteDocRow server actions) — **DONE** (commit `260b2bc`)
+- Task 6 (DocumentsTableToolbar — Add Row + Add Column UI) — **TODO**
+- Task 7 (DeleteDocRowButton — role-gated delete-row UI) — **TODO**
+- Task 8 (AddDocPartitionControl + wire isAdmin through the page tree) — **TODO**
+- Task 9 (Roadmap note + final verification) — **TODO**
 
 **Goal:** Let Admin/User roles extend the Documents tab live — add a row to a partition, add a column to a partition, add an entirely new partition — and let Admin soft-delete a doc row, all with zero schema migrations.
 
@@ -64,7 +77,7 @@
 **Interfaces:**
 - Produces: `slugifyColumnKey(label: string): string` — used by Task 3 (`addDocColumn`).
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 import { describe, expect, it } from "vitest";
@@ -109,12 +122,12 @@ describe("slugifyColumnKey", () => {
 });
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `npx vitest run src/lib/documents/slugify-column-key.test.ts`
 Expected: FAIL with "Cannot find module './slugify-column-key'"
 
-- [ ] **Step 3: Write the implementation**
+- [x] **Step 3: Write the implementation**
 
 ```ts
 const NON_ALPHANUMERIC_RUN_PATTERN = /[^a-zA-Z0-9]+/;
@@ -141,12 +154,12 @@ export function slugifyColumnKey(label: string): string {
 }
 ```
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `npx vitest run src/lib/documents/slugify-column-key.test.ts`
 Expected: PASS, all 9 tests green
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/lib/documents/slugify-column-key.ts src/lib/documents/slugify-column-key.test.ts
@@ -166,7 +179,7 @@ git commit -m "feat: add slugifyColumnKey helper for Documents Add Column"
 - Consumes: `createSupabaseServerClient` from `@/lib/supabase/server`; `DOC_COLUMNS_TABLE` from `@/lib/constants/documents`.
 - Produces: `isDocColumnKeyTaken(partitionId: string, key: string): Promise<boolean>` — used by Task 3 (`addDocColumn`). Also produces the new constants below, used by Tasks 3-6.
 
-- [ ] **Step 1: Add new constants**
+- [x] **Step 1: Add new constants**
 
 Read the current contents of `src/lib/constants/documents.ts` first (already read above), then append:
 
@@ -199,7 +212,7 @@ export const DELETE_DOC_ROW_ERROR_WRITE_FAILED = "Could not delete the row. Plea
 export const DELETE_DOC_ROW_ACTION_LOG_LABEL = "delete_doc_row";
 ```
 
-- [ ] **Step 2: Add the query helper**
+- [x] **Step 2: Add the query helper**
 
 In `src/lib/supabase/queries/documents.ts`, add below the existing `getDocPartitionsWithData`:
 
@@ -222,7 +235,7 @@ export async function isDocColumnKeyTaken(partitionId: string, key: string): Pro
 }
 ```
 
-- [ ] **Step 3: Verify existing tests still pass**
+- [x] **Step 3: Verify existing tests still pass**
 
 Run: `npx vitest run src/lib/supabase src/lib/constants`
 Expected: PASS (no existing tests reference these files directly, so this should be a no-op check; the goal is to confirm nothing else imports these modules in a way that breaks on the additions)
@@ -230,7 +243,7 @@ Expected: PASS (no existing tests reference these files directly, so this should
 Run also: `npx tsc --noEmit`
 Expected: no new type errors
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add src/lib/constants/documents.ts src/lib/supabase/queries/documents.ts
@@ -249,7 +262,7 @@ git commit -m "feat: add Documents extensibility constants and isDocColumnKeyTak
 - Consumes: `getCurrentProfile` (`@/lib/auth/get-current-profile`), `hasRole` (`@/lib/auth/has-role`), `USER_ROLE_ADMIN`/`USER_ROLE_USER` (`@/lib/constants/auth`), `NOT_AUTHORIZED_ERROR` (`@/lib/constants/shipment`), `slugifyColumnKey` (Task 1), `isDocColumnKeyTaken` (Task 2), `DOC_COLUMNS_TABLE`/`DOC_COLUMN_TYPES`/`ADD_DOC_COLUMN_*` constants (Task 2).
 - Produces: `addDocColumn(input: { partitionId: string; label: string; type: string }): Promise<AddDocColumnResult>` where `AddDocColumnResult = { success: true; columnId: string } | { success: false; error: string }` — used by Task 6 (toolbar UI).
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 import { describe, expect, it, vi, beforeEach } from "vitest";
@@ -411,12 +424,12 @@ describe("addDocColumn", () => {
 });
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `npx vitest run src/lib/actions/add-doc-column.test.ts`
 Expected: FAIL with "Cannot find module './add-doc-column'"
 
-- [ ] **Step 3: Write the implementation**
+- [x] **Step 3: Write the implementation**
 
 ```ts
 "use server";
@@ -537,12 +550,12 @@ export async function addDocColumn({
 }
 ```
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `npx vitest run src/lib/actions/add-doc-column.test.ts`
 Expected: PASS, all tests green. If the mock chain shape doesn't line up with the implementation's actual call order, adjust the test mocks to match the real chained calls rather than changing the production code's Supabase call shape — the mocks are order-sensitive and must mirror `supabase.from(...).select(...).eq(...).is(...)` for the sort-order query and `supabase.from(...).select(...).eq(...).eq(...).is(...).maybeSingle()` for the duplicate check (routed through `isDocColumnKeyTaken`).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/lib/actions/add-doc-column.ts src/lib/actions/add-doc-column.test.ts
@@ -561,7 +574,7 @@ git commit -m "feat: add addDocColumn server action"
 - Consumes: `getCurrentProfile`, `hasRole`, `USER_ROLE_ADMIN`/`USER_ROLE_USER`, `NOT_AUTHORIZED_ERROR`, `DOC_ROWS_TABLE`, `ADD_DOC_ROW_*` constants (Task 2).
 - Produces: `addDocRow(input: { partitionId: string }): Promise<AddDocRowResult>` where `AddDocRowResult = { success: true; rowId: string } | { success: false; error: string }` — used by Task 6 (toolbar UI).
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 import { describe, expect, it, vi, beforeEach } from "vitest";
@@ -622,12 +635,12 @@ describe("addDocRow", () => {
 });
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `npx vitest run src/lib/actions/add-doc-row.test.ts`
 Expected: FAIL with "Cannot find module './add-doc-row'"
 
-- [ ] **Step 3: Write the implementation**
+- [x] **Step 3: Write the implementation**
 
 ```ts
 "use server";
@@ -687,12 +700,12 @@ export async function addDocRow({ partitionId }: { partitionId: string }): Promi
 }
 ```
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `npx vitest run src/lib/actions/add-doc-row.test.ts`
 Expected: PASS, all tests green
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/lib/actions/add-doc-row.ts src/lib/actions/add-doc-row.test.ts
@@ -713,7 +726,7 @@ git commit -m "feat: add addDocRow server action"
 - Consumes: same auth/constants imports as prior tasks, plus `DOC_PARTITIONS_TABLE`, `DOC_COLUMNS_TABLE`, `DOC_ROWS_TABLE`, `DOC_NEW_PARTITION_DEFAULT_COLUMN_*` constants (Task 2).
 - Produces: `addDocPartition(input: { name: string }): Promise<AddDocPartitionResult>` where `AddDocPartitionResult = { success: true; partitionId: string } | { success: false; error: string }`, and `deleteDocRow(input: { rowId: string }): Promise<DeleteDocRowResult>` where `DeleteDocRowResult = { success: true } | { success: false; error: string }` — both used by Task 6/7 (UI).
 
-- [ ] **Step 1: Write the failing tests for `addDocPartition`**
+- [x] **Step 1: Write the failing tests for `addDocPartition`**
 
 ```ts
 import { describe, expect, it, vi, beforeEach } from "vitest";
@@ -826,12 +839,12 @@ describe("addDocPartition", () => {
 });
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `npx vitest run src/lib/actions/add-doc-partition.test.ts`
 Expected: FAIL with "Cannot find module './add-doc-partition'"
 
-- [ ] **Step 3: Write the `addDocPartition` implementation**
+- [x] **Step 3: Write the `addDocPartition` implementation**
 
 ```ts
 "use server";
@@ -940,12 +953,12 @@ export async function addDocPartition({ name }: { name: string }): Promise<AddDo
 }
 ```
 
-- [ ] **Step 4: Run `addDocPartition` tests to verify they pass**
+- [x] **Step 4: Run `addDocPartition` tests to verify they pass**
 
 Run: `npx vitest run src/lib/actions/add-doc-partition.test.ts`
 Expected: PASS, all tests green
 
-- [ ] **Step 5: Write the failing tests for `deleteDocRow`**
+- [x] **Step 5: Write the failing tests for `deleteDocRow`**
 
 ```ts
 import { describe, expect, it, vi, beforeEach } from "vitest";
@@ -1005,12 +1018,12 @@ describe("deleteDocRow", () => {
 });
 ```
 
-- [ ] **Step 6: Run `deleteDocRow` tests to verify they fail**
+- [x] **Step 6: Run `deleteDocRow` tests to verify they fail**
 
 Run: `npx vitest run src/lib/actions/delete-doc-row.test.ts`
 Expected: FAIL with "Cannot find module './delete-doc-row'"
 
-- [ ] **Step 7: Write the `deleteDocRow` implementation**
+- [x] **Step 7: Write the `deleteDocRow` implementation**
 
 ```ts
 "use server";
@@ -1056,12 +1069,12 @@ export async function deleteDocRow({ rowId }: { rowId: string }): Promise<Delete
 }
 ```
 
-- [ ] **Step 8: Run `deleteDocRow` tests to verify they pass**
+- [x] **Step 8: Run `deleteDocRow` tests to verify they pass**
 
 Run: `npx vitest run src/lib/actions/delete-doc-row.test.ts`
 Expected: PASS, all tests green
 
-- [ ] **Step 9: Commit**
+- [x] **Step 9: Commit**
 
 ```bash
 git add src/lib/actions/add-doc-partition.ts src/lib/actions/add-doc-partition.test.ts src/lib/actions/delete-doc-row.ts src/lib/actions/delete-doc-row.test.ts
