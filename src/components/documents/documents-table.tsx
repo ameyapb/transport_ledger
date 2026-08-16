@@ -4,6 +4,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { DocumentCell } from "./document-cell";
 import { IgnoreAgeCell } from "./ignore-age-cell";
 import { DocumentsTableToolbar } from "./documents-table-toolbar";
+import { DeleteDocRowButton } from "./delete-doc-row-button";
 import type { DocPartition } from "@/lib/supabase/queries/documents";
 
 const IGNORE_AGE_COLUMN_LABEL = "Ignore Age";
@@ -13,6 +14,7 @@ type DocumentsTableProps = {
   partition: DocPartition;
   warnDays: number;
   editable: boolean;
+  isAdmin: boolean;
 };
 
 function resolveRowLabel(partition: DocPartition, rowValues: Record<string, string>): string {
@@ -22,7 +24,7 @@ function resolveRowLabel(partition: DocPartition, rowValues: Record<string, stri
   return value && value.trim().length > 0 ? value : FALLBACK_ROW_LABEL;
 }
 
-export function DocumentsTable({ partition, warnDays, editable }: DocumentsTableProps) {
+export function DocumentsTable({ partition, warnDays, editable, isAdmin }: DocumentsTableProps) {
   const hasAgeColumn = partition.ageColumn !== null;
 
   return (
@@ -45,6 +47,11 @@ export function DocumentsTable({ partition, warnDays, editable }: DocumentsTable
                   {IGNORE_AGE_COLUMN_LABEL}
                 </TableHead>
               )}
+              {isAdmin && (
+                <TableHead className="sticky top-0 z-10 bg-card py-2.75 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+                  <span className="sr-only">Actions</span>
+                </TableHead>
+              )}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -65,6 +72,11 @@ export function DocumentsTable({ partition, warnDays, editable }: DocumentsTable
                 {hasAgeColumn && (
                   <TableCell>
                     <IgnoreAgeCell row={row} editable={editable} />
+                  </TableCell>
+                )}
+                {isAdmin && (
+                  <TableCell>
+                    <DeleteDocRowButton rowId={row.id} rowLabel={resolveRowLabel(partition, row.values)} />
                   </TableCell>
                 )}
               </TableRow>

@@ -11,6 +11,7 @@ vi.mock("@/lib/actions/update-doc-row-ignore-age", () => ({
 }));
 vi.mock("@/lib/actions/add-doc-row", () => ({ addDocRow: vi.fn().mockResolvedValue({ success: true, rowId: "new" }) }));
 vi.mock("@/lib/actions/add-doc-column", () => ({ addDocColumn: vi.fn().mockResolvedValue({ success: true, columnId: "new" }) }));
+vi.mock("@/lib/actions/delete-doc-row", () => ({ deleteDocRow: vi.fn().mockResolvedValue({ success: true }) }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
@@ -46,47 +47,59 @@ describe("DocumentsTable", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("renders one header column per doc_columns entry, in sort order", () => {
-    render(<DocumentsTable partition={dscPartition} warnDays={30} editable />);
+    render(<DocumentsTable partition={dscPartition} warnDays={30} editable isAdmin={false} />);
 
     const headers = screen.getAllByRole("columnheader").map((header) => header.textContent);
     expect(headers).toEqual(["SR", "Name", "Expiry Date"]);
   });
 
   it("renders one row per doc_rows entry", () => {
-    render(<DocumentsTable partition={dscPartition} warnDays={30} editable />);
+    render(<DocumentsTable partition={dscPartition} warnDays={30} editable isAdmin={false} />);
 
     expect(screen.getAllByRole("row")).toHaveLength(3); // 1 header + 2 data rows
   });
 
   it("does not render an Ignore Age column when the partition has no age_column", () => {
-    render(<DocumentsTable partition={dscPartition} warnDays={30} editable />);
+    render(<DocumentsTable partition={dscPartition} warnDays={30} editable isAdmin={false} />);
 
     expect(screen.queryByText("Ignore Age")).not.toBeInTheDocument();
   });
 
   it("renders a pinned Ignore Age column when the partition has an age_column", () => {
-    render(<DocumentsTable partition={vehiclePartition} warnDays={30} editable />);
+    render(<DocumentsTable partition={vehiclePartition} warnDays={30} editable isAdmin={false} />);
 
     expect(screen.getByText("Ignore Age")).toBeInTheDocument();
   });
 
   it("renders every cell as static text, with no inputs, when not editable", () => {
-    render(<DocumentsTable partition={dscPartition} warnDays={30} editable={false} />);
+    render(<DocumentsTable partition={dscPartition} warnDays={30} editable={false} isAdmin={false} />);
 
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
     expect(screen.getByText("Director A")).toBeInTheDocument();
   });
 
   it("renders the Add Row / Add Column toolbar when editable", () => {
-    render(<DocumentsTable partition={dscPartition} warnDays={30} editable />);
+    render(<DocumentsTable partition={dscPartition} warnDays={30} editable isAdmin={false} />);
 
     expect(screen.getByRole("button", { name: /add row/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /add column/i })).toBeInTheDocument();
   });
 
   it("does not render the toolbar when not editable", () => {
-    render(<DocumentsTable partition={dscPartition} warnDays={30} editable={false} />);
+    render(<DocumentsTable partition={dscPartition} warnDays={30} editable={false} isAdmin={false} />);
 
     expect(screen.queryByRole("button", { name: /add row/i })).not.toBeInTheDocument();
+  });
+
+  it("renders a delete-row button per row when isAdmin is true", () => {
+    render(<DocumentsTable partition={dscPartition} warnDays={30} editable isAdmin />);
+
+    expect(screen.getAllByRole("button", { name: /^delete/i })).toHaveLength(dscPartition.rows.length);
+  });
+
+  it("does not render delete-row buttons when isAdmin is false", () => {
+    render(<DocumentsTable partition={dscPartition} warnDays={30} editable isAdmin={false} />);
+
+    expect(screen.queryByRole("button", { name: /^delete/i })).not.toBeInTheDocument();
   });
 });
