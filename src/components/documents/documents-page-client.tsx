@@ -4,12 +4,15 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { FileText } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
 import { PanelSectionCard } from "@/components/entries/panel-section-card";
 import { DocumentsTable } from "./documents-table";
 import { AddDocPartitionControl } from "./add-doc-partition-control";
-import { DeleteDocPartitionButton } from "./delete-doc-partition-button";
+import { ManageEntitiesDialog } from "./manage-entities-dialog";
 import { DocumentStatusSummary } from "./document-status-summary";
 import { computePartitionStatusCounts } from "@/lib/documents/partition-status-counts";
+import { deleteDocPartition } from "@/lib/actions/delete-doc-partition";
+import { DOC_MANAGE_PARTITIONS_BUTTON_LABEL, DOC_MANAGE_PARTITIONS_DIALOG_TITLE } from "@/lib/constants/documents";
 import type { DocPartition } from "@/lib/supabase/queries/documents";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +26,7 @@ type DocumentsPageClientProps = {
 export function DocumentsPageClient({ partitions, warnDays, editable, isAdmin }: DocumentsPageClientProps) {
   const router = useRouter();
   const [activePartitionId, setActivePartitionId] = useState(partitions[0]?.id ?? "");
+  const [isManagePartitionsDialogOpen, setIsManagePartitionsDialogOpen] = useState(false);
 
   function handlePartitionCreated(partitionId: string) {
     setActivePartitionId(partitionId);
@@ -72,13 +76,6 @@ export function DocumentsPageClient({ partitions, warnDays, editable, isAdmin }:
                     >
                       {partition.rows.length}
                     </span>
-                    {isAdmin && (
-                      <DeleteDocPartitionButton
-                        partitionId={partition.id}
-                        partitionLabel={partition.name}
-                        onDeleted={() => handlePartitionDeleted(partition.id)}
-                      />
-                    )}
                   </div>
                 </div>
                 {(partitionCounts.expiredCount > 0 || partitionCounts.warningCount > 0) && (
@@ -96,7 +93,28 @@ export function DocumentsPageClient({ partitions, warnDays, editable, isAdmin }:
           })}
         </TabsList>
         {editable && <AddDocPartitionControl onCreated={handlePartitionCreated} />}
+        {isAdmin && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => setIsManagePartitionsDialogOpen(true)}
+          >
+            {DOC_MANAGE_PARTITIONS_BUTTON_LABEL}
+          </Button>
+        )}
       </div>
+      {isAdmin && (
+        <ManageEntitiesDialog
+          open={isManagePartitionsDialogOpen}
+          onOpenChange={setIsManagePartitionsDialogOpen}
+          title={DOC_MANAGE_PARTITIONS_DIALOG_TITLE}
+          entities={partitions.map((partition) => ({ id: partition.id, label: partition.name }))}
+          entityNoun="partition"
+          onDelete={(partitionId) => deleteDocPartition({ partitionId })}
+          onDeleted={handlePartitionDeleted}
+        />
+      )}
 
       {partitions.map((partition) => {
         const counts = computePartitionStatusCounts(partition, warnDays);

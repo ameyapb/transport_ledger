@@ -108,17 +108,34 @@ describe("DocumentsPageClient", () => {
     expect(screen.getByText("1 expired")).toBeInTheDocument();
   });
 
-  it("renders a delete-partition button per rail item when isAdmin is true", () => {
+  it("does not render a delete icon on rail items, even when isAdmin is true", () => {
     render(<DocumentsPageClient partitions={partitions} warnDays={30} editable isAdmin />);
 
-    expect(screen.getByRole("button", { name: /delete vehicle documents/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /delete dsc/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /delete vehicle documents/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /delete dsc/i })).not.toBeInTheDocument();
   });
 
-  it("does not render delete-partition buttons when isAdmin is false", () => {
+  it("renders the Manage Partitions button when isAdmin is true", () => {
+    render(<DocumentsPageClient partitions={partitions} warnDays={30} editable isAdmin />);
+
+    expect(screen.getByRole("button", { name: /manage partitions/i })).toBeInTheDocument();
+  });
+
+  it("does not render the Manage Partitions button when isAdmin is false", () => {
     render(<DocumentsPageClient partitions={partitions} warnDays={30} editable isAdmin={false} />);
 
-    expect(screen.queryByRole("button", { name: /delete vehicle documents/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /manage partitions/i })).not.toBeInTheDocument();
+  });
+
+  it("opens the Manage Partitions dialog listing every partition by name", async () => {
+    const user = userEvent.setup();
+    render(<DocumentsPageClient partitions={partitions} warnDays={30} editable isAdmin />);
+
+    await user.click(screen.getByRole("button", { name: /manage partitions/i }));
+
+    expect(screen.getByText("Manage partitions")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /delete vehicle documents/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /delete dsc/i })).toBeInTheDocument();
   });
 
   it("reassigns the active tab to the first remaining partition after deleting the currently active one", async () => {
@@ -126,6 +143,7 @@ describe("DocumentsPageClient", () => {
     render(<DocumentsPageClient partitions={partitions} warnDays={30} editable isAdmin />);
 
     // "Vehicle Documents" (partitions[0]) is active by default (see "defaults to showing the first partition's table").
+    await user.click(screen.getByRole("button", { name: /manage partitions/i }));
     await user.click(screen.getByRole("button", { name: /delete vehicle documents/i }));
     await user.click(screen.getByRole("button", { name: /^delete$/i }));
 
