@@ -107,18 +107,22 @@ describe("DocumentsTable", () => {
     expect(screen.queryByRole("button", { name: /^delete (1|2)$/i })).not.toBeInTheDocument();
   });
 
-  it("renders a delete-column button per column header when isAdmin is true", () => {
+  it("does not render a delete icon in column headers, even when isAdmin is true", () => {
     render(<DocumentsTable partition={dscPartition} warnDays={30} editable isAdmin />);
 
-    expect(screen.getAllByRole("button", { name: /^delete (sr|name|expiry date)$/i })).toHaveLength(
-      dscPartition.columns.length,
-    );
+    expect(screen.queryByRole("button", { name: /^delete (sr|name|expiry date)$/i })).not.toBeInTheDocument();
   });
 
-  it("does not render delete-column buttons when isAdmin is false", () => {
+  it("renders the Manage Columns button in the toolbar when isAdmin is true", () => {
+    render(<DocumentsTable partition={dscPartition} warnDays={30} editable isAdmin />);
+
+    expect(screen.getByRole("button", { name: /manage columns/i })).toBeInTheDocument();
+  });
+
+  it("does not render the Manage Columns button when isAdmin is false", () => {
     render(<DocumentsTable partition={dscPartition} warnDays={30} editable isAdmin={false} />);
 
-    expect(screen.queryByRole("button", { name: /^delete (sr|name|expiry date)$/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /manage columns/i })).not.toBeInTheDocument();
   });
 
   it("applies an expired severity stripe to a row with an expired date cell", () => {

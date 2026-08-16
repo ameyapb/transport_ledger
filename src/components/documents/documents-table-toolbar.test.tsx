@@ -7,6 +7,9 @@ const mockAddDocColumn = vi.fn();
 const mockAddDocRow = vi.fn();
 vi.mock("@/lib/actions/add-doc-column", () => ({ addDocColumn: (...args: unknown[]) => mockAddDocColumn(...args) }));
 vi.mock("@/lib/actions/add-doc-row", () => ({ addDocRow: (...args: unknown[]) => mockAddDocRow(...args) }));
+vi.mock("@/lib/actions/delete-doc-column", () => ({
+  deleteDocColumn: vi.fn().mockResolvedValue({ success: true }),
+}));
 
 const mockRefresh = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: mockRefresh }) }));
@@ -33,6 +36,7 @@ describe("DocumentsTableToolbar", () => {
         columns={columns}
         visibleColumnKeys={["srNo"]}
         onVisibleColumnKeysChange={vi.fn()}
+        isAdmin={false}
       />,
     );
 
@@ -49,6 +53,7 @@ describe("DocumentsTableToolbar", () => {
         columns={columns}
         visibleColumnKeys={["srNo"]}
         onVisibleColumnKeysChange={vi.fn()}
+        isAdmin={false}
       />,
     );
 
@@ -68,6 +73,7 @@ describe("DocumentsTableToolbar", () => {
         columns={columns}
         visibleColumnKeys={["srNo"]}
         onVisibleColumnKeysChange={vi.fn()}
+        isAdmin={false}
       />,
     );
 
@@ -85,6 +91,7 @@ describe("DocumentsTableToolbar", () => {
         columns={columns}
         visibleColumnKeys={["srNo"]}
         onVisibleColumnKeysChange={vi.fn()}
+        isAdmin={false}
       />,
     );
 
@@ -102,6 +109,7 @@ describe("DocumentsTableToolbar", () => {
         columns={columns}
         visibleColumnKeys={["srNo"]}
         onVisibleColumnKeysChange={vi.fn()}
+        isAdmin={false}
       />,
     );
 
@@ -124,6 +132,7 @@ describe("DocumentsTableToolbar", () => {
         columns={columns}
         visibleColumnKeys={["srNo"]}
         onVisibleColumnKeysChange={vi.fn()}
+        isAdmin={false}
       />,
     );
 
@@ -141,9 +150,42 @@ describe("DocumentsTableToolbar", () => {
         columns={columns}
         visibleColumnKeys={["srNo"]}
         onVisibleColumnKeysChange={vi.fn()}
+        isAdmin={false}
       />,
     );
 
     expect(screen.getByRole("button", { name: /^columns$/i })).toBeInTheDocument();
+  });
+
+  it("does not render the Manage Columns button when isAdmin is false", () => {
+    render(
+      <DocumentsTableToolbar
+        partitionId="p1"
+        columns={columns}
+        visibleColumnKeys={["srNo"]}
+        onVisibleColumnKeysChange={vi.fn()}
+        isAdmin={false}
+      />,
+    );
+
+    expect(screen.queryByRole("button", { name: /manage columns/i })).not.toBeInTheDocument();
+  });
+
+  it("opens the Manage Columns dialog listing the current columns when isAdmin is true", async () => {
+    const user = userEvent.setup();
+    render(
+      <DocumentsTableToolbar
+        partitionId="p1"
+        columns={columns}
+        visibleColumnKeys={["srNo"]}
+        onVisibleColumnKeysChange={vi.fn()}
+        isAdmin
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: /manage columns/i }));
+
+    expect(screen.getByText("Manage columns")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /delete sr/i })).toBeInTheDocument();
   });
 });
