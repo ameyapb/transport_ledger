@@ -10,10 +10,10 @@
 - Task 3 (addDocColumn server action) — **DONE** (commit `5b31b63`)
 - Task 4 (addDocRow server action) — **DONE** (commit `faecca1`)
 - Task 5 (addDocPartition + deleteDocRow server actions) — **DONE** (commit `260b2bc`)
-- Task 6 (DocumentsTableToolbar — Add Row + Add Column UI) — **TODO**
-- Task 7 (DeleteDocRowButton — role-gated delete-row UI) — **TODO**
-- Task 8 (AddDocPartitionControl + wire isAdmin through the page tree) — **TODO**
-- Task 9 (Roadmap note + final verification) — **TODO**
+- Task 6 (DocumentsTableToolbar — Add Row + Add Column UI) — **DONE** (commit `00af027`)
+- Task 7 (DeleteDocRowButton — role-gated delete-row UI) — **DONE** (commit `444d8d3`)
+- Task 8 (AddDocPartitionControl + wire isAdmin through the page tree) — **DONE** (commit `ea19c03`)
+- Task 9 (Roadmap note + final verification) — **DONE** (commit `7de9fcd`)
 
 **Goal:** Let Admin/User roles extend the Documents tab live — add a row to a partition, add a column to a partition, add an entirely new partition — and let Admin soft-delete a doc row, all with zero schema migrations.
 
@@ -1095,7 +1095,7 @@ git commit -m "feat: add addDocPartition and deleteDocRow server actions"
 - Consumes: `addDocColumn` (Task 3), `addDocRow` (Task 4), `DOC_COLUMN_TYPES` (Task 2), shadcn `Button`/`Input`/`Select`/`SelectTrigger`/`SelectContent`/`SelectItem`/`SelectValue`, `toast` from `sonner`, `useRouter` from `next/navigation`.
 - Produces: `DocumentsTableToolbar` component with props `{ partitionId: string }`, rendered by `DocumentsTable` only when `editable` — used by Task 6's own modification of `documents-table.tsx`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```tsx
 import { render, screen, waitFor } from "@testing-library/react";
@@ -1192,12 +1192,12 @@ describe("DocumentsTableToolbar", () => {
 });
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `npx vitest run src/components/documents/documents-table-toolbar.test.tsx`
 Expected: FAIL with "Cannot find module './documents-table-toolbar'"
 
-- [ ] **Step 3: Write the implementation**
+- [x] **Step 3: Write the implementation**
 
 ```tsx
 "use client";
@@ -1314,12 +1314,12 @@ export function DocumentsTableToolbar({ partitionId }: DocumentsTableToolbarProp
 }
 ```
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `npx vitest run src/components/documents/documents-table-toolbar.test.tsx`
 Expected: PASS, all tests green
 
-- [ ] **Step 5: Wire the toolbar into `DocumentsTable`**
+- [x] **Step 5: Wire the toolbar into `DocumentsTable`**
 
 Modify `src/components/documents/documents-table.tsx`: add an `editable` gate around a new `DocumentsTableToolbar`, wrapping the existing `<div className="border border-border bg-card">` content. Add the import and render it as the first child inside that wrapper, above `<div className="overflow-x-auto">`:
 
@@ -1334,7 +1334,7 @@ import { DocumentsTableToolbar } from "./documents-table-toolbar";
       <div className="overflow-x-auto">
 ```
 
-- [ ] **Step 6: Extend `documents-table.test.tsx`**
+- [x] **Step 6: Extend `documents-table.test.tsx`**
 
 Add to `src/components/documents/documents-table.test.tsx`, alongside the existing mocks near the top:
 
@@ -1361,12 +1361,12 @@ And add these test cases inside the existing `describe("DocumentsTable", ...)` b
   });
 ```
 
-- [ ] **Step 7: Run the full Documents component test suite**
+- [x] **Step 7: Run the full Documents component test suite**
 
 Run: `npx vitest run src/components/documents`
 Expected: PASS, all tests green (including previously-existing tests)
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add src/components/documents/documents-table-toolbar.tsx src/components/documents/documents-table-toolbar.test.tsx src/components/documents/documents-table.tsx src/components/documents/documents-table.test.tsx
@@ -1387,7 +1387,7 @@ git commit -m "feat: add Add Row / Add Column toolbar to DocumentsTable"
 - Consumes: `deleteDocRow` (Task 5), `ConfirmDeleteDialog` (`@/components/shared/confirm-delete-dialog`), `resolveRowLabel` logic already in `documents-table.tsx` (passed in as a `rowLabel` string prop, matching the pattern `DocumentCell` already uses), `useRouter`, `toast`, `lucide-react` `Trash2` icon.
 - Produces: `DeleteDocRowButton` component with props `{ rowId: string; rowLabel: string }` — used by Task 7's modification of `documents-table.tsx`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```tsx
 import { render, screen, waitFor } from "@testing-library/react";
@@ -1459,12 +1459,12 @@ describe("DeleteDocRowButton", () => {
 });
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `npx vitest run src/components/documents/delete-doc-row-button.test.tsx`
 Expected: FAIL with "Cannot find module './delete-doc-row-button'"
 
-- [ ] **Step 3: Write the implementation**
+- [x] **Step 3: Write the implementation**
 
 ```tsx
 "use client";
@@ -1518,12 +1518,12 @@ export function DeleteDocRowButton({ rowId, rowLabel }: DeleteDocRowButtonProps)
 }
 ```
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `npx vitest run src/components/documents/delete-doc-row-button.test.tsx`
 Expected: PASS, all tests green
 
-- [ ] **Step 5: Wire `DeleteDocRowButton` into `DocumentsTable`**
+- [x] **Step 5: Wire `DeleteDocRowButton` into `DocumentsTable`**
 
 Modify `src/components/documents/documents-table.tsx`. Add `isAdmin: boolean` to `DocumentsTableProps`, add the import, add a trailing header cell and trailing row cell gated on `isAdmin`:
 
@@ -1564,7 +1564,7 @@ In the body row, after the existing `hasAgeColumn` cell block:
                 )}
 ```
 
-- [ ] **Step 6: Extend `documents-table.test.tsx` for `isAdmin`**
+- [x] **Step 6: Extend `documents-table.test.tsx` for `isAdmin`**
 
 Add `vi.mock("@/lib/actions/delete-doc-row", () => ({ deleteDocRow: vi.fn().mockResolvedValue({ success: true }) }));` to the mocks, add `isAdmin={false}` (or omit, defaulting per test) to every existing `<DocumentsTable ... />` render call so the props stay explicit, and add:
 
@@ -1584,12 +1584,12 @@ Add `vi.mock("@/lib/actions/delete-doc-row", () => ({ deleteDocRow: vi.fn().mock
 
 Update every pre-existing `render(<DocumentsTable .../>)` call in this file to pass `isAdmin={false}` explicitly (required prop, no default) so the earlier tests keep compiling and passing.
 
-- [ ] **Step 7: Run the full Documents component test suite**
+- [x] **Step 7: Run the full Documents component test suite**
 
 Run: `npx vitest run src/components/documents`
 Expected: PASS, all tests green
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add src/components/documents/delete-doc-row-button.tsx src/components/documents/delete-doc-row-button.test.tsx src/components/documents/documents-table.tsx src/components/documents/documents-table.test.tsx
@@ -1612,7 +1612,7 @@ git commit -m "feat: add role-gated delete-row button to DocumentsTable"
 - Consumes: `addDocPartition` (Task 5), `useRouter`, `toast`, shadcn `Button`/`Input`.
 - Produces: `AddDocPartitionControl` component with props `{ onCreated: (partitionId: string) => void }` — consumed by `DocumentsPageClient`.
 
-- [ ] **Step 1: Write the failing tests for `AddDocPartitionControl`**
+- [x] **Step 1: Write the failing tests for `AddDocPartitionControl`**
 
 ```tsx
 import { render, screen, waitFor } from "@testing-library/react";
@@ -1699,12 +1699,12 @@ describe("AddDocPartitionControl", () => {
 });
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `npx vitest run src/components/documents/add-doc-partition-control.test.tsx`
 Expected: FAIL with "Cannot find module './add-doc-partition-control'"
 
-- [ ] **Step 3: Write the implementation**
+- [x] **Step 3: Write the implementation**
 
 ```tsx
 "use client";
@@ -1783,12 +1783,12 @@ export function AddDocPartitionControl({ onCreated }: AddDocPartitionControlProp
 }
 ```
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `npx vitest run src/components/documents/add-doc-partition-control.test.tsx`
 Expected: PASS, all tests green
 
-- [ ] **Step 5: Wire `AddDocPartitionControl` and `isAdmin` into `DocumentsPageClient`**
+- [x] **Step 5: Wire `AddDocPartitionControl` and `isAdmin` into `DocumentsPageClient`**
 
 Read the current full file (already read above) and rewrite `src/components/documents/documents-page-client.tsx`:
 
@@ -1871,7 +1871,7 @@ export function DocumentsPageClient({ partitions, warnDays, editable, isAdmin }:
 }
 ```
 
-- [ ] **Step 6: Wire `isAdmin` into `page.tsx`**
+- [x] **Step 6: Wire `isAdmin` into `page.tsx`**
 
 Modify `src/app/(shell)/documents/page.tsx`:
 
@@ -1907,7 +1907,7 @@ export default async function DocumentsPage() {
 }
 ```
 
-- [ ] **Step 7: Extend `documents-page-client.test.tsx` and `documents-page.test.tsx`**
+- [x] **Step 7: Extend `documents-page-client.test.tsx` and `documents-page.test.tsx`**
 
 In `src/components/documents/documents-page-client.test.tsx`, add mocks for the new action and router, pass `isAdmin` to every render call, and add:
 
@@ -1939,7 +1939,7 @@ Update all pre-existing `<DocumentsPageClient .../>` calls in this file to pass 
 
 In `src/app/(shell)/documents/documents-page.test.tsx`, add the same four action mocks plus the `next/navigation` mock alongside the existing ones at the top of the file (mirroring `documents-page-client.test.tsx`'s additions), so `page.tsx`'s now-deeper client tree still resolves under test.
 
-- [ ] **Step 8: Run the full test suite and typecheck**
+- [x] **Step 8: Run the full test suite and typecheck**
 
 Run: `npx vitest run`
 Expected: PASS, full suite green, no regressions
@@ -1947,7 +1947,7 @@ Expected: PASS, full suite green, no regressions
 Run: `npx tsc --noEmit`
 Expected: clean, no new errors beyond the 2 pre-existing unrelated lint errors already tracked in the roadmap (this is a typecheck, not lint, so those shouldn't even surface here)
 
-- [ ] **Step 9: Commit**
+- [x] **Step 9: Commit**
 
 ```bash
 git add src/components/documents/add-doc-partition-control.tsx src/components/documents/add-doc-partition-control.test.tsx src/components/documents/documents-page-client.tsx src/components/documents/documents-page-client.test.tsx "src/app/(shell)/documents/page.tsx" "src/app/(shell)/documents/documents-page.test.tsx"
@@ -1964,7 +1964,7 @@ git commit -m "feat: add AddDocPartitionControl and thread isAdmin through Docum
 **Interfaces:**
 - None — documentation-only task.
 
-- [ ] **Step 1: Add the Phase 6 roadmap note**
+- [x] **Step 1: Add the Phase 6 roadmap note**
 
 In `docs/implementation-roadmap.md`, under the `## Phase 6 — Trash (Unified)` section (currently starting at line 171), add a bullet after the `**Goal:**` line documenting that Phase 4 sub-plan 3 introduces real soft-deleted `doc_rows` before any Trash UI exists to see or restore them — the same situation Phase 1 already created for trashed shipments, so Trash's initial build must account for data that already exists, not just the shape of a future source:
 
@@ -1988,7 +1988,7 @@ Also update the `### Sub-plan 3 — Extensibility` bullet list under Phase 4 (ar
 - Soft-delete + role-gated delete (Admin only) for doc rows, same pattern established in Phase 2. **Complete**, full test suite passing (N tests), `tsc` clean.
 ```
 
-- [ ] **Step 2: Run the full verification pass**
+- [x] **Step 2: Run the full verification pass**
 
 Run: `npx vitest run`
 Expected: PASS, full suite green
@@ -2001,7 +2001,7 @@ Expected: clean build, no new errors
 
 Fill in the actual passing test count from the `vitest run` summary into the roadmap bullet from Step 1.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add docs/implementation-roadmap.md
