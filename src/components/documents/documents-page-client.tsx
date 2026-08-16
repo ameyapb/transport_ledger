@@ -7,6 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PanelSectionCard } from "@/components/entries/panel-section-card";
 import { DocumentsTable } from "./documents-table";
 import { AddDocPartitionControl } from "./add-doc-partition-control";
+import { DeleteDocPartitionButton } from "./delete-doc-partition-button";
 import { DocumentStatusSummary } from "./document-status-summary";
 import { computePartitionStatusCounts } from "@/lib/documents/partition-status-counts";
 import type { DocPartition } from "@/lib/supabase/queries/documents";
@@ -26,6 +27,13 @@ export function DocumentsPageClient({ partitions, warnDays, editable, isAdmin }:
   function handlePartitionCreated(partitionId: string) {
     setActivePartitionId(partitionId);
     router.refresh();
+  }
+
+  function handlePartitionDeleted(deletedPartitionId: string) {
+    const remainingPartitions = partitions.filter((partition) => partition.id !== deletedPartitionId);
+    if (activePartitionId === deletedPartitionId) {
+      setActivePartitionId(remainingPartitions[0]?.id ?? "");
+    }
   }
 
   return (
@@ -52,17 +60,26 @@ export function DocumentsPageClient({ partitions, warnDays, editable, isAdmin }:
                   "dark:data-[state=active]:border-l-primary dark:data-[state=active]:bg-primary/9",
                 )}
               >
-                <div className="flex w-full items-center justify-between">
+                <div className="flex w-full items-center justify-between gap-2">
                   <span className="truncate">{partition.name}</span>
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "rounded-full bg-muted px-2 py-0.5 font-mono text-[11px] text-muted-foreground",
-                      activePartitionId === partition.id && "bg-primary/15 text-primary",
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "rounded-full bg-muted px-2 py-0.5 font-mono text-[11px] text-muted-foreground",
+                        activePartitionId === partition.id && "bg-primary/15 text-primary",
+                      )}
+                    >
+                      {partition.rows.length}
+                    </span>
+                    {isAdmin && (
+                      <DeleteDocPartitionButton
+                        partitionId={partition.id}
+                        partitionLabel={partition.name}
+                        onDeleted={() => handlePartitionDeleted(partition.id)}
+                      />
                     )}
-                  >
-                    {partition.rows.length}
-                  </span>
+                  </div>
                 </div>
                 {(partitionCounts.expiredCount > 0 || partitionCounts.warningCount > 0) && (
                   <div className="flex w-full gap-2 font-mono text-[10.5px]">

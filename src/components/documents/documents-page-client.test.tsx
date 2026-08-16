@@ -16,6 +16,9 @@ vi.mock("@/lib/actions/add-doc-partition", () => ({
 vi.mock("@/lib/actions/add-doc-row", () => ({ addDocRow: vi.fn().mockResolvedValue({ success: true, rowId: "new" }) }));
 vi.mock("@/lib/actions/add-doc-column", () => ({ addDocColumn: vi.fn().mockResolvedValue({ success: true, columnId: "new" }) }));
 vi.mock("@/lib/actions/delete-doc-row", () => ({ deleteDocRow: vi.fn().mockResolvedValue({ success: true }) }));
+vi.mock("@/lib/actions/delete-doc-partition", () => ({
+  deleteDocPartition: vi.fn().mockResolvedValue({ success: true }),
+}));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
@@ -103,5 +106,29 @@ describe("DocumentsPageClient", () => {
     render(<DocumentsPageClient partitions={partitionsWithAlerts} warnDays={30} editable isAdmin={false} />);
 
     expect(screen.getByText("1 expired")).toBeInTheDocument();
+  });
+
+  it("renders a delete-partition button per rail item when isAdmin is true", () => {
+    render(<DocumentsPageClient partitions={partitions} warnDays={30} editable isAdmin />);
+
+    expect(screen.getByRole("button", { name: /delete vehicle documents/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /delete dsc/i })).toBeInTheDocument();
+  });
+
+  it("does not render delete-partition buttons when isAdmin is false", () => {
+    render(<DocumentsPageClient partitions={partitions} warnDays={30} editable isAdmin={false} />);
+
+    expect(screen.queryByRole("button", { name: /delete vehicle documents/i })).not.toBeInTheDocument();
+  });
+
+  it("reassigns the active tab to the first remaining partition after deleting the currently active one", async () => {
+    const user = userEvent.setup();
+    render(<DocumentsPageClient partitions={partitions} warnDays={30} editable isAdmin />);
+
+    // "Vehicle Documents" (partitions[0]) is active by default (see "defaults to showing the first partition's table").
+    await user.click(screen.getByRole("button", { name: /delete vehicle documents/i }));
+    await user.click(screen.getByRole("button", { name: /^delete$/i }));
+
+    expect(await screen.findByDisplayValue("Director A")).toBeInTheDocument();
   });
 });
