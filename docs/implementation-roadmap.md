@@ -141,10 +141,11 @@
 - Add Partition: creates a new named section starting with a single "Name" text column, extensible via Add Column from there.
 - Soft-delete + role-gated delete (Admin only) for doc rows, same pattern established in Phase 2. **Complete**, full test suite passing (554 tests), `tsc` clean, `next build` clean.
 
-### Sub-plan 4 — App-wide alert banner + nav badge
-- Aggregation across every partition's date/age statuses into a single expired-count + warning-count pair.
-- Dismissible banner (§7.4, session-only dismiss) rendered in the shell layout, visible below the header regardless of which tab is active.
-- Documents nav badge shows the same total count.
+### Sub-plan 4 — App-wide alert banner + nav badge ([plan](superpowers/plans/2026-08-16-phase4-subplan4-alert-banner-nav-badge.md))
+- `computeDocumentAlertCounts` aggregates every partition's date/age statuses (reusing `bucketExpiryStatus`/`bucketVehicleAgeStatus` as-is, no duplicated bucketing logic) into a single expired-count + warning-count pair.
+- Dismissible `DocumentAlertBanner` (§7.4, session-only dismiss via `sessionStorage`, keyed on the exact `{expiredCount, warningCount}` pair so a new expiry after dismissal un-hides it) rendered in the shell layout, visible below the header regardless of which tab is active.
+- Documents nav badge shows the same total count (`expiredCount + warningCount`), hidden when zero.
+- **Complete**, full test suite passing (570 tests), `tsc` clean, `npm run lint` has only the same pre-existing `react-hooks/set-state-in-effect` errors noted in prior phases (now 4, with the new banner's mount-detection effect mirroring `document-cell.tsx`'s existing pattern, not a new class of issue), no new lint errors introduced. Live browser verification deferred to the user (no test credentials available in this environment to get past `/login`).
 
 **Exit criteria:** Documents tab fully usable, alert banner working app-wide even though other tabs are already live.
 

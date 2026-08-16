@@ -38,6 +38,17 @@ A real, hosted re-implementation of the Manifest Ledger POC (a trucking/tanker t
 - Keep the project's CLAUDE.md (or equivalent) updated in the same change whenever architecture changes, a coding rule is added/modified, or a workflow step changes.
 - Pre-production only: work directly on `master` — do not create git worktrees or feature branches for skill-driven workflows (e.g. superpowers plans/execution). Worktrees add isolation overhead that isn't worth it while there's no production deployment or shared team branch to protect. Revisit this once the app has a real production deployment.
 - If an implementation plan has multiple phases/tasks, never execute all of them in one uninterrupted run (e.g. via a fresh-subagent-per-task workflow like superpowers:subagent-driven-development) unless explicitly told to. Default to implementing directly in-session, and check in before starting a new phase/task group rather than chaining through the whole plan unsupervised — the subagent-per-task-plus-reviewer process is slow and expensive for plans of any real size.
+- Token budget constraint: the user is on a metered/limited Claude plan, not a high-token plan — treat context window usage as a real cost, not a free resource. This shapes how implementation plans must be phased (see below).
+
+### Phase sizing for implementation plans
+
+The user runs one phase per chat session — a phase is not "done" when the plan says so, it's done when it fits in one session without the context window filling up mid-phase (which causes hallucination/degraded output as earlier context gets compressed). When writing or reviewing an implementation plan (superpowers:writing-plans or otherwise), size each phase against this budget, not against a "clean feature boundary" alone:
+
+- A phase should be completable — code changes, its own tests written and passing, and a check-in — inside a single session's effective context. As a rule of thumb, a phase should touch a small, bounded set of files (roughly 5-8 files touched/created is a reasonable ceiling; fewer for files that are large or unfamiliar) and implement one coherent unit of behavior, not several.
+- If a "natural" phase (e.g. everything under one roadmap milestone) would require reading/editing many files, holding a lot of schema or cross-file context at once, or bundling multiple unrelated concerns, split it into sub-phases before implementation starts, not mid-implementation. Splitting mid-phase after the context is already full is the failure mode this rule exists to prevent.
+- Prefer splitting along natural checkpoints (e.g. "schema + server actions" as phase A, "UI wired to those actions" as phase B) over splitting arbitrarily by file count alone — but when a milestone is large, a checkpoint-based split into more, smaller phases beats one big phase every time.
+- When proposing a plan, call out the phase boundaries explicitly and flag any phase that looks likely to run long (large migration, many call sites, unfamiliar external API) so it can be split further before work starts, not discovered mid-session.
+- Prefer direct, concise implementation over exploratory back-and-forth within a phase — re-reading files, long research digressions, or re-deriving already-established context all burn the same budget as the actual code change.
 
 ## Database Migrations
 
