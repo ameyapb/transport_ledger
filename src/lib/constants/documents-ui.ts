@@ -2,10 +2,10 @@ import type { DocumentDateStatus } from "@/lib/documents/expiry-status";
 
 export const DOC_CELL_DEBOUNCE_MS = 500;
 
-export const DOCUMENT_STATUS_BADGE_VARIANT: Record<DocumentDateStatus, "expired" | "warning" | undefined> = {
+export const DOCUMENT_STATUS_BADGE_VARIANT: Record<DocumentDateStatus, "expired" | "warning" | "ok" | undefined> = {
   expired: "expired",
   warning: "warning",
-  ok: undefined,
+  ok: "ok",
   none: undefined,
 };
 
