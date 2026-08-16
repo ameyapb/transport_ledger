@@ -18,7 +18,14 @@ vi.mock("@/lib/actions/update-doc-cell", () => ({
 vi.mock("@/lib/actions/update-doc-row-ignore-age", () => ({
   updateDocRowIgnoreAge: vi.fn().mockResolvedValue({ success: true }),
 }));
-vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
+vi.mock("@/lib/actions/add-doc-partition", () => ({
+  addDocPartition: vi.fn().mockResolvedValue({ success: true, partitionId: "new-p" }),
+}));
+vi.mock("@/lib/actions/add-doc-row", () => ({ addDocRow: vi.fn().mockResolvedValue({ success: true, rowId: "new" }) }));
+vi.mock("@/lib/actions/add-doc-column", () => ({ addDocColumn: vi.fn().mockResolvedValue({ success: true, columnId: "new" }) }));
+vi.mock("@/lib/actions/delete-doc-row", () => ({ deleteDocRow: vi.fn().mockResolvedValue({ success: true }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
 describe("DocumentsPage", () => {
   beforeEach(() => {

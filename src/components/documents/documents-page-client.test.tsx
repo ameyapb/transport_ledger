@@ -10,7 +10,14 @@ vi.mock("@/lib/actions/update-doc-cell", () => ({
 vi.mock("@/lib/actions/update-doc-row-ignore-age", () => ({
   updateDocRowIgnoreAge: vi.fn().mockResolvedValue({ success: true }),
 }));
-vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
+vi.mock("@/lib/actions/add-doc-partition", () => ({
+  addDocPartition: vi.fn().mockResolvedValue({ success: true, partitionId: "new-p" }),
+}));
+vi.mock("@/lib/actions/add-doc-row", () => ({ addDocRow: vi.fn().mockResolvedValue({ success: true, rowId: "new" }) }));
+vi.mock("@/lib/actions/add-doc-column", () => ({ addDocColumn: vi.fn().mockResolvedValue({ success: true, columnId: "new" }) }));
+vi.mock("@/lib/actions/delete-doc-row", () => ({ deleteDocRow: vi.fn().mockResolvedValue({ success: true }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
 const partitions: DocPartition[] = [
   {
@@ -36,7 +43,7 @@ const partitions: DocPartition[] = [
 
 describe("DocumentsPageClient", () => {
   it("renders one tab per partition with a row-count badge", () => {
-    render(<DocumentsPageClient partitions={partitions} warnDays={30} editable />);
+    render(<DocumentsPageClient partitions={partitions} warnDays={30} editable isAdmin={false} />);
 
     expect(screen.getByRole("tab", { name: /Vehicle Documents/ })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: /DSC/ })).toBeInTheDocument();
@@ -45,17 +52,29 @@ describe("DocumentsPageClient", () => {
   });
 
   it("defaults to showing the first partition's table", () => {
-    render(<DocumentsPageClient partitions={partitions} warnDays={30} editable />);
+    render(<DocumentsPageClient partitions={partitions} warnDays={30} editable isAdmin={false} />);
 
     expect(screen.getByDisplayValue("MH04KF8754")).toBeInTheDocument();
   });
 
   it("switches the visible table when a different tab is clicked", async () => {
     const user = userEvent.setup();
-    render(<DocumentsPageClient partitions={partitions} warnDays={30} editable />);
+    render(<DocumentsPageClient partitions={partitions} warnDays={30} editable isAdmin={false} />);
 
     await user.click(screen.getByRole("tab", { name: /DSC/ }));
 
     expect(screen.getByDisplayValue("Director A")).toBeInTheDocument();
+  });
+
+  it("renders the Add Partition control when editable", () => {
+    render(<DocumentsPageClient partitions={partitions} warnDays={30} editable isAdmin={false} />);
+
+    expect(screen.getByRole("button", { name: /add partition/i })).toBeInTheDocument();
+  });
+
+  it("does not render the Add Partition control when not editable", () => {
+    render(<DocumentsPageClient partitions={partitions} warnDays={30} editable={false} isAdmin={false} />);
+
+    expect(screen.queryByRole("button", { name: /add partition/i })).not.toBeInTheDocument();
   });
 });

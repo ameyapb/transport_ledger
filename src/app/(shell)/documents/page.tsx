@@ -13,6 +13,7 @@ export default async function DocumentsPage() {
   ]);
 
   const editable = hasRole(profile, DOC_CELL_EDIT_ALLOWED_ROLES);
+  const isAdmin = hasRole(profile, [USER_ROLE_ADMIN]);
 
   return (
     <div className="flex flex-col gap-5.5 px-9 pt-7 pb-10">
@@ -22,7 +23,7 @@ export default async function DocumentsPage() {
           Track expiry and renewal dates for vehicle documents, insurance, and other business records
         </p>
       </div>
-      <DocumentsPageClient partitions={partitions} warnDays={warnDays} editable={editable} />
+      <DocumentsPageClient partitions={partitions} warnDays={warnDays} editable={editable} isAdmin={isAdmin} />
     </div>
   );
 }
