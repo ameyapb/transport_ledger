@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { CellSaveIndicator } from "./cell-save-indicator";
 import { useDocCellAutosave } from "@/hooks/use-doc-cell-autosave";
 import { bucketExpiryStatus } from "@/lib/documents/expiry-status";
 import { bucketVehicleAgeStatus } from "@/lib/documents/vehicle-age-status";
@@ -57,17 +58,21 @@ export function DocumentCell({ row, column, isAgeColumn, warnDays, editable, row
           onChange={(event) => commitNow(event.target.value)}
         />
         {badgeVariant && <Badge variant={badgeVariant}>{DOCUMENT_STATUS_LABEL[dateStatus]}</Badge>}
+        <CellSaveIndicator status={status} />
       </div>
     );
   }
 
   return (
-    <Input
-      type={column.type === "number" ? "number" : "text"}
-      aria-label={column.label}
-      value={value}
-      className={cn("h-8", status === "error" && "border-destructive")}
-      onChange={(event) => onChange(event.target.value)}
-    />
+    <div className="flex items-center gap-2">
+      <Input
+        type={column.type === "number" ? "number" : "text"}
+        aria-label={column.label}
+        value={value}
+        className={cn("h-8 w-full", status === "error" && "border-destructive")}
+        onChange={(event) => onChange(event.target.value)}
+      />
+      <CellSaveIndicator status={status} />
+    </div>
   );
 }

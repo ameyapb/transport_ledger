@@ -136,4 +136,22 @@ describe("DocumentCell", () => {
       value: "2027-01-01",
     });
   });
+
+  it("shows a Saved indicator after a date cell autosave completes", async () => {
+    render(
+      <DocumentCell
+        row={buildRow({ fitness: "" })}
+        column={dateColumn}
+        isAgeColumn={false}
+        warnDays={30}
+        editable
+        rowLabel="MH04KF8754"
+      />,
+    );
+
+    const input = screen.getByLabelText("Fitness");
+    fireEvent.change(input, { target: { value: "2027-01-01" } });
+
+    expect(await screen.findByText("Saved")).toBeInTheDocument();
+  });
 });
