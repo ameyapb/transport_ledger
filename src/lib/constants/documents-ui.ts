@@ -2,6 +2,8 @@ import type { DocumentDateStatus } from "@/lib/documents/expiry-status";
 
 export const DOC_CELL_DEBOUNCE_MS = 500;
 
+export const NEWLY_ADDED_DOC_ROW_CLASS_NAME = "bg-primary/10 shadow-[inset_3px_0_0_var(--primary)]";
+
 export const DOCUMENT_STATUS_BADGE_VARIANT: Record<DocumentDateStatus, "expired" | "warning" | "ok" | undefined> = {
   expired: "expired",
   warning: "warning",

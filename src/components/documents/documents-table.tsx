@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DocumentCell } from "./document-cell";
 import { IgnoreAgeCell } from "./ignore-age-cell";
@@ -12,6 +13,7 @@ import type { DocPartition, DocRow } from "@/lib/supabase/queries/documents";
 import { cn } from "@/lib/utils";
 import { useLocalStorageState } from "@/lib/hooks/use-local-storage-state";
 import { DOC_VISIBLE_COLUMNS_STORAGE_KEY_PREFIX } from "@/lib/constants/documents";
+import { NEWLY_ADDED_DOC_ROW_CLASS_NAME } from "@/lib/constants/documents-ui";
 
 const IGNORE_AGE_COLUMN_LABEL = "Ignore Age";
 const FALLBACK_ROW_LABEL = "this row";
@@ -28,6 +30,14 @@ function resolveRowLabel(partition: DocPartition, rowValues: Record<string, stri
   if (!firstTextColumn) return FALLBACK_ROW_LABEL;
   const value = rowValues[firstTextColumn.key];
   return value && value.trim().length > 0 ? value : FALLBACK_ROW_LABEL;
+}
+
+function sortRowsWithNewlyAddedFirst(rows: DocRow[], newlyAddedRowIds: string[]): DocRow[] {
+  const rowsById = new Map(rows.map((row) => [row.id, row]));
+  const newlyAddedRows = newlyAddedRowIds.map((id) => rowsById.get(id)).filter((row): row is DocRow => row !== undefined);
+  const newlyAddedRowIdSet = new Set(newlyAddedRowIds);
+  const remainingRows = rows.filter((row) => !newlyAddedRowIdSet.has(row.id));
+  return [...newlyAddedRows, ...remainingRows];
 }
 
 function resolveRowSeverity(partition: DocPartition, row: DocRow, warnDays: number): "expired" | "warning" | null {
@@ -56,6 +66,12 @@ export function DocumentsTable({ partition, warnDays, editable, isAdmin }: Docum
     allColumnKeys,
   );
   const visibleColumns = partition.columns.filter((column) => visibleColumnKeys.includes(column.key));
+  const [newlyAddedRowIds, setNewlyAddedRowIds] = useState<string[]>([]);
+  const orderedRows = sortRowsWithNewlyAddedFirst(partition.rows, newlyAddedRowIds);
+
+  function handleRowAdded(rowId: string) {
+    setNewlyAddedRowIds((currentIds) => [rowId, ...currentIds]);
+  }
 
   return (
     <div className="border border-border bg-card">
@@ -66,6 +82,7 @@ export function DocumentsTable({ partition, warnDays, editable, isAdmin }: Docum
           visibleColumnKeys={visibleColumnKeys}
           onVisibleColumnKeysChange={setVisibleColumnKeys}
           isAdmin={isAdmin}
+          onRowAdded={handleRowAdded}
         />
       )}
       <div className="overflow-x-auto">
@@ -93,8 +110,9 @@ export function DocumentsTable({ partition, warnDays, editable, isAdmin }: Docum
             </TableRow>
           </TableHeader>
           <TableBody>
-            {partition.rows.map((row) => {
+            {orderedRows.map((row) => {
               const severity = resolveRowSeverity(partition, row, warnDays);
+              const isNewlyAdded = newlyAddedRowIds.includes(row.id);
               const firstTextColumn = partition.columns.find((column) => column.type === "text");
               return (
                 <TableRow
@@ -103,6 +121,7 @@ export function DocumentsTable({ partition, warnDays, editable, isAdmin }: Docum
                     "border-b-border hover:bg-white/3",
                     severity === "expired" && "shadow-[inset_3px_0_0_var(--destructive)]",
                     severity === "warning" && "shadow-[inset_3px_0_0_var(--warning)]",
+                    isNewlyAdded && NEWLY_ADDED_DOC_ROW_CLASS_NAME,
                   )}
                 >
                   {visibleColumns.map((column) => (

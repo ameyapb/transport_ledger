@@ -46,6 +46,7 @@ export const DOC_VISIBLE_COLUMNS_STORAGE_KEY_PREFIX = "docs-visible-columns";
 export const DOC_COLUMNS_POPOVER_TRIGGER_LABEL = "Columns";
 export const DOC_COLUMNS_POPOVER_TITLE = "Visible columns";
 export const DOC_COLUMNS_POPOVER_SELECT_ALL_LABEL = "Select all";
+export const DOC_COLUMNS_POPOVER_ADD_COLUMN_LABEL = "Add column…";
 
 export const DOC_MANAGE_COLUMNS_BUTTON_LABEL = "Manage Columns";
 export const DOC_MANAGE_PARTITIONS_BUTTON_LABEL = "Manage Partitions";
