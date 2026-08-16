@@ -81,3 +81,20 @@ export async function getDocPartitionsWithData(): Promise<{ partitions: DocParti
 
   return { partitions, warnDays };
 }
+
+export async function isDocColumnKeyTaken(partitionId: string, key: string): Promise<boolean> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from(DOC_COLUMNS_TABLE)
+    .select("id")
+    .eq("partition_id", partitionId)
+    .eq("key", key)
+    .is("deleted_at", null)
+    .maybeSingle();
+
+  if (error) {
+    return false;
+  }
+
+  return data !== null;
+}

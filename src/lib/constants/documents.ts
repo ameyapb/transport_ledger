@@ -8,3 +8,30 @@ export const SET_DOC_ROW_VALUE_RPC = "set_doc_row_value";
 
 export const UPDATE_DOC_CELL_ACTION_LOG_LABEL = "update_doc_cell";
 export const UPDATE_DOC_ROW_IGNORE_AGE_ACTION_LOG_LABEL = "update_doc_row_ignore_age";
+
+export const DOC_COLUMN_TYPES = ["text", "number", "date"] as const;
+export type DocColumnTypeValue = (typeof DOC_COLUMN_TYPES)[number];
+
+export const DOC_NEW_PARTITION_DEFAULT_COLUMN_KEY = "name";
+export const DOC_NEW_PARTITION_DEFAULT_COLUMN_LABEL = "Name";
+export const DOC_NEW_PARTITION_DEFAULT_COLUMN_TYPE: DocColumnTypeValue = "text";
+
+export const ADD_DOC_COLUMN_ERROR_BLANK_LABEL = "Column label cannot be blank.";
+export const ADD_DOC_COLUMN_ERROR_INVALID_TYPE = "Column type must be text, number, or date.";
+export const ADD_DOC_COLUMN_ERROR_EMPTY_KEY =
+  "This label doesn't contain any letters or number. Choose a different label.";
+export const ADD_DOC_COLUMN_ERROR_WRITE_FAILED = "Could not add the column. Please try again.";
+export const ADD_DOC_COLUMN_ACTION_LOG_LABEL = "add_doc_column";
+export function buildAddDocColumnDuplicateError(label: string): string {
+  return `A column named "${label}" already exists in this partition.`;
+}
+
+export const ADD_DOC_ROW_ERROR_WRITE_FAILED = "Could not add the row. Please try again.";
+export const ADD_DOC_ROW_ACTION_LOG_LABEL = "add_doc_row";
+
+export const ADD_DOC_PARTITION_ERROR_BLANK_NAME = "Partition name cannot be blank.";
+export const ADD_DOC_PARTITION_ERROR_WRITE_FAILED = "Could not add the partition. Please try again.";
+export const ADD_DOC_PARTITION_ACTION_LOG_LABEL = "add_doc_partition";
+
+export const DELETE_DOC_ROW_ERROR_WRITE_FAILED = "Could not delete the row. Please try again.";
+export const DELETE_DOC_ROW_ACTION_LOG_LABEL = "delete_doc_row";
