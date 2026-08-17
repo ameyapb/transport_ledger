@@ -28,3 +28,12 @@ export function formatDocumentAlertBannerCopy(expiredCount: number, warningCount
   }
   return `${warningCount} renewing within ${warnDays} days, ${DOCUMENT_ALERT_BANNER_SUFFIX}`;
 }
+
+export const DOC_STATUS_FILTER_LABELS = {
+  all: "All",
+  expired: "Expired",
+  warning: "Warning",
+  ok: "OK",
+} as const;
+
+export type DocStatusFilterValue = keyof typeof DOC_STATUS_FILTER_LABELS;
