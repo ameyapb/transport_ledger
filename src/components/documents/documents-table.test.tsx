@@ -82,6 +82,53 @@ describe("DocumentsTable", () => {
     expect(screen.getByText("Director A")).toBeInTheDocument();
   });
 
+  it("renders every row as static text, no inputs, before any row is clicked", () => {
+    render(<DocumentsTable partition={dscPartition} warnDays={30} editable isAdmin={false} />);
+
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    expect(screen.getByText("Director A")).toBeInTheDocument();
+  });
+
+  it("enters edit mode for a row when its data cell is clicked", async () => {
+    const user = userEvent.setup();
+    render(<DocumentsTable partition={dscPartition} warnDays={30} editable isAdmin={false} />);
+
+    await user.click(screen.getByText("Director A"));
+
+    expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("Director A");
+  });
+
+  it("only one row is in edit mode at a time", async () => {
+    const user = userEvent.setup();
+    render(<DocumentsTable partition={dscPartition} warnDays={30} editable isAdmin={false} />);
+
+    await user.click(screen.getByText("Director A"));
+    await user.click(screen.getByText("Director B"));
+
+    expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("Director B");
+    expect(screen.getByText("Director A")).toBeInTheDocument();
+  });
+
+  it("exits edit mode when Escape is pressed", async () => {
+    const user = userEvent.setup();
+    render(<DocumentsTable partition={dscPartition} warnDays={30} editable isAdmin={false} />);
+
+    await user.click(screen.getByText("Director A"));
+    await user.keyboard("{Escape}");
+
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    expect(screen.getByText("Director A")).toBeInTheDocument();
+  });
+
+  it("does not enter edit mode when the Ignore Age checkbox is clicked", async () => {
+    const user = userEvent.setup();
+    render(<DocumentsTable partition={vehiclePartition} warnDays={30} editable isAdmin={false} />);
+
+    await user.click(screen.getByRole("checkbox", { name: "Ignore Age" }));
+
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+  });
+
   it("renders the Add Row and Columns toolbar when editable", () => {
     render(<DocumentsTable partition={dscPartition} warnDays={30} editable isAdmin={false} />);
 
@@ -134,14 +181,14 @@ describe("DocumentsTable", () => {
   it("applies an expired severity stripe to a row with an expired date cell", () => {
     render(<DocumentsTable partition={dscPartition} warnDays={30} editable isAdmin={false} />);
 
-    const expiredRow = screen.getByDisplayValue("Director B").closest("tr");
+    const expiredRow = screen.getByText("Director B").closest("tr");
     expect(expiredRow?.className).toContain("shadow-[inset_3px_0_0_var(--destructive)]");
   });
 
   it("does not apply a severity stripe to a row with only ok-status date cells", () => {
     render(<DocumentsTable partition={dscPartition} warnDays={30} editable isAdmin={false} />);
 
-    const okRow = screen.getByDisplayValue("Director A").closest("tr");
+    const okRow = screen.getByText("Director A").closest("tr");
     expect(okRow?.className).not.toContain("shadow-[inset_3px_0_0_var(--destructive)]");
     expect(okRow?.className).not.toContain("shadow-[inset_3px_0_0_var(--warning)]");
   });
@@ -200,8 +247,31 @@ describe("DocumentsTable", () => {
 
     await vi.waitFor(() => {
       const dataRows = screen.getAllByRole("row").slice(1);
-      expect(within(dataRows[0]).getByRole("textbox", { name: "SR" })).toHaveValue("1");
-      expect(within(dataRows[1]).getByRole("textbox", { name: "SR" })).toHaveValue("2");
+      expect(within(dataRows[0]).getByText("1")).toBeInTheDocument();
+      expect(within(dataRows[1]).getByText("2")).toBeInTheDocument();
     });
+  });
+
+  it("keeps a newly added row pinned to the top and highlighted after entering and leaving edit mode", async () => {
+    const { addDocRow } = await import("@/lib/actions/add-doc-row");
+    vi.mocked(addDocRow).mockResolvedValue({ success: true, rowId: "r2" });
+    const user = userEvent.setup();
+    render(<DocumentsTable partition={dscPartition} warnDays={30} editable isAdmin={false} />);
+
+    await user.click(screen.getByRole("button", { name: /add row/i }));
+    await user.type(screen.getByRole("textbox", { name: "SR" }), "9");
+    await user.click(screen.getByRole("button", { name: /^add row$/i }));
+
+    await vi.waitFor(() => {
+      const dataRows = screen.getAllByRole("row").slice(1);
+      expect(dataRows[0].className).toContain("bg-primary/10");
+    });
+
+    const pinnedRow = screen.getAllByRole("row").slice(1)[0];
+    await user.click(pinnedRow);
+    await user.keyboard("{Escape}");
+
+    const rowAfterEdit = screen.getAllByRole("row").slice(1)[0];
+    expect(rowAfterEdit.className).toContain("bg-primary/10");
   });
 });

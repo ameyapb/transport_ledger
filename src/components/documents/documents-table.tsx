@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DocumentCell } from "./document-cell";
 import { IgnoreAgeCell } from "./ignore-age-cell";
@@ -67,14 +67,33 @@ export function DocumentsTable({ partition, warnDays, editable, isAdmin }: Docum
   );
   const visibleColumns = partition.columns.filter((column) => visibleColumnKeys.includes(column.key));
   const [newlyAddedRowIds, setNewlyAddedRowIds] = useState<string[]>([]);
+  const [editingRowId, setEditingRowId] = useState<string | null>(null);
+  const tableContainerRef = useRef<HTMLDivElement>(null);
   const orderedRows = sortRowsWithNewlyAddedFirst(partition.rows, newlyAddedRowIds);
 
   function handleRowAdded(rowId: string) {
     setNewlyAddedRowIds((currentIds) => [rowId, ...currentIds]);
   }
 
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (tableContainerRef.current && !tableContainerRef.current.contains(event.target as Node)) {
+        setEditingRowId(null);
+      }
+    }
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setEditingRowId(null);
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
+
   return (
-    <div className="border border-border bg-card">
+    <div ref={tableContainerRef} className="border border-border bg-card">
       {editable && (
         <DocumentsTableToolbar
           partitionId={partition.id}
@@ -113,12 +132,15 @@ export function DocumentsTable({ partition, warnDays, editable, isAdmin }: Docum
             {orderedRows.map((row) => {
               const severity = resolveRowSeverity(partition, row, warnDays);
               const isNewlyAdded = newlyAddedRowIds.includes(row.id);
+              const isRowEditing = editable && editingRowId === row.id;
               const firstTextColumn = partition.columns.find((column) => column.type === "text");
               return (
                 <TableRow
                   key={row.id}
+                  onClick={() => editable && setEditingRowId(row.id)}
                   className={cn(
                     "border-b-border hover:bg-white/3",
+                    editable && "cursor-pointer",
                     severity === "expired" && "shadow-[inset_3px_0_0_var(--destructive)]",
                     severity === "warning" && "shadow-[inset_3px_0_0_var(--warning)]",
                     isNewlyAdded && NEWLY_ADDED_DOC_ROW_CLASS_NAME,
@@ -132,6 +154,7 @@ export function DocumentsTable({ partition, warnDays, editable, isAdmin }: Docum
                         isAgeColumn={column.key === partition.ageColumn}
                         warnDays={warnDays}
                         editable={editable}
+                        isRowEditing={isRowEditing}
                         rowLabel={resolveRowLabel(partition, row.values)}
                       />
                       {hasAgeColumn && column === firstTextColumn && (
@@ -142,12 +165,12 @@ export function DocumentsTable({ partition, warnDays, editable, isAdmin }: Docum
                     </TableCell>
                   ))}
                   {hasAgeColumn && (
-                    <TableCell>
-                      <IgnoreAgeCell row={row} editable={editable} />
+                    <TableCell onClick={(event) => event.stopPropagation()}>
+                      <IgnoreAgeCell row={row} editable={editable} isRowEditing={isRowEditing} />
                     </TableCell>
                   )}
                   {isAdmin && (
-                    <TableCell>
+                    <TableCell onClick={(event) => event.stopPropagation()}>
                       <DeleteDocRowButton rowId={row.id} rowLabel={resolveRowLabel(partition, row.values)} />
                     </TableCell>
                   )}
