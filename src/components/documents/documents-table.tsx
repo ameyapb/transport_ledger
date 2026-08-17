@@ -6,9 +6,8 @@ import { DocumentCell } from "./document-cell";
 import { IgnoreAgeCell } from "./ignore-age-cell";
 import { DocumentsTableToolbar } from "./documents-table-toolbar";
 import { DeleteDocRowButton } from "./delete-doc-row-button";
-import { bucketExpiryStatus } from "@/lib/documents/expiry-status";
-import { bucketVehicleAgeStatus } from "@/lib/documents/vehicle-age-status";
 import { formatVehicleAge } from "@/lib/documents/format-vehicle-age";
+import { resolveRowSeverity } from "@/lib/documents/row-severity";
 import type { DocPartition, DocRow } from "@/lib/supabase/queries/documents";
 import { cn } from "@/lib/utils";
 import { useLocalStorageState } from "@/lib/hooks/use-local-storage-state";
@@ -38,24 +37,6 @@ function sortRowsWithNewlyAddedFirst(rows: DocRow[], newlyAddedRowIds: string[])
   const newlyAddedRowIdSet = new Set(newlyAddedRowIds);
   const remainingRows = rows.filter((row) => !newlyAddedRowIdSet.has(row.id));
   return [...newlyAddedRows, ...remainingRows];
-}
-
-function resolveRowSeverity(partition: DocPartition, row: DocRow, warnDays: number): "expired" | "warning" | null {
-  const dateColumns = partition.columns.filter((column) => column.type === "date");
-  let worst: "expired" | "warning" | null = null;
-
-  for (const column of dateColumns) {
-    const value = row.values[column.key] ?? "";
-    const status =
-      column.key === partition.ageColumn
-        ? bucketVehicleAgeStatus(value, row.ignoreAge)
-        : bucketExpiryStatus(value, warnDays);
-
-    if (status === "expired") return "expired";
-    if (status === "warning") worst = "warning";
-  }
-
-  return worst;
 }
 
 export function DocumentsTable({ partition, warnDays, editable, isAdmin }: DocumentsTableProps) {
