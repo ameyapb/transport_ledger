@@ -147,6 +147,9 @@
 - Documents nav badge shows the same total count (`expiredCount + warningCount`), hidden when zero.
 - **Complete**, full test suite passing (570 tests), `tsc` clean, `npm run lint` has only the same pre-existing `react-hooks/set-state-in-effect` errors noted in prior phases (now 4, with the new banner's mount-detection effect mirroring `document-cell.tsx`'s existing pattern, not a new class of issue), no new lint errors introduced. Live browser verification deferred to the user (no test credentials available in this environment to get past `/login`).
 
+### Sub-plan 5 — UX redesign: Add Row dialog, row view/edit mode, status filters + sticky column ([design](superpowers/specs/2026-08-17-documents-ux-redesign-design.md), [plan](superpowers/plans/2026-08-17-documents-ux-redesign.md))
+- Phase 1 (Add Row dialog): `addDocRow` now takes an initial `values` map instead of always inserting a blank row; `AddDocRowDialog` collects one typed input per column before the row is created, replacing the old splice-a-blank-row-then-edit-in-place flow. **Complete**, full test suite passing (641 tests), `tsc` clean, `npm run lint` has only the same 2 pre-existing errors noted in prior phases (`use-entry-form.ts`, `use-local-storage-state.ts`). Live browser verification not performed in this environment (no browser-automation tool available); dev credentials exist in `.env.local` for manual verification by the user.
+
 **Exit criteria:** Documents tab fully usable, alert banner working app-wide even though other tabs are already live.
 
 ---
