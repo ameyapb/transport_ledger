@@ -29,6 +29,10 @@ export function buildAddDocColumnDuplicateError(label: string): string {
 export const ADD_DOC_ROW_ERROR_WRITE_FAILED = "Could not add the row. Please try again.";
 export const ADD_DOC_ROW_ACTION_LOG_LABEL = "add_doc_row";
 
+export const ADD_DOC_ROW_DIALOG_TITLE = "Add row";
+export const ADD_DOC_ROW_DIALOG_SUBMIT_LABEL = "Add row";
+export const ADD_DOC_ROW_DIALOG_CANCEL_LABEL = "Cancel";
+
 export const ADD_DOC_PARTITION_ERROR_BLANK_NAME = "Partition name cannot be blank.";
 export const ADD_DOC_PARTITION_ERROR_WRITE_FAILED = "Could not add the partition. Please try again.";
 export const ADD_DOC_PARTITION_ACTION_LOG_LABEL = "add_doc_partition";
