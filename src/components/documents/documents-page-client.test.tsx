@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { DocumentsPageClient } from "./documents-page-client";
@@ -58,6 +58,25 @@ const partitionsWithAlerts: DocPartition[] = [
   },
 ];
 
+const partitionsWithAlertsInInactiveTab: DocPartition[] = [
+  {
+    id: "p1",
+    name: "Vehicle Documents",
+    sortOrder: 1,
+    ageColumn: null,
+    columns: [{ id: "c1", key: "name", label: "Name", type: "text", sortOrder: 1 }],
+    rows: [{ id: "r1", values: { name: "Truck A" }, ignoreAge: false }],
+  },
+  {
+    id: "p2",
+    name: "DSC",
+    sortOrder: 2,
+    ageColumn: null,
+    columns: [{ id: "c2", key: "expiryDate", label: "Expiry Date", type: "date", sortOrder: 1 }],
+    rows: [{ id: "r2", values: { expiryDate: "2020-01-01" }, ignoreAge: false }],
+  },
+];
+
 describe("DocumentsPageClient", () => {
   it("renders one tab per partition with a row-count badge", () => {
     render(<DocumentsPageClient partitions={partitions} warnDays={30} editable isAdmin={false} />);
@@ -95,11 +114,23 @@ describe("DocumentsPageClient", () => {
     expect(screen.queryByRole("button", { name: /add partition/i })).not.toBeInTheDocument();
   });
 
-  it("renders the status summary strip with correct counts for the active partition", () => {
+  it("renders the status summary strip with counts across all partitions", () => {
     render(<DocumentsPageClient partitions={partitionsWithAlerts} warnDays={30} editable isAdmin={false} />);
 
     expect(screen.getAllByText("Expired").length).toBeGreaterThan(0);
     expect(screen.getByText("Current, no action needed")).toBeInTheDocument();
+  });
+
+  it("keeps the status summary counting every partition, not just the active tab", () => {
+    render(
+      <DocumentsPageClient partitions={partitionsWithAlertsInInactiveTab} warnDays={30} editable isAdmin={false} />,
+    );
+
+    // Vehicle Documents (the default active tab) has zero alerts on its own,
+    // but the DSC partition's expired row must still be reflected in the page-level summary.
+    const expiredTile = screen.getByText("Expired").parentElement;
+    expect(expiredTile).not.toBeNull();
+    expect(within(expiredTile as HTMLElement).getByText("1")).toBeInTheDocument();
   });
 
   it("shows an expired count on the rail item for a partition with an expired row", () => {

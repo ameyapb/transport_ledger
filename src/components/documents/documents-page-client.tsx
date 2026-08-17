@@ -11,6 +11,7 @@ import { AddDocPartitionControl } from "./add-doc-partition-control";
 import { ManageEntitiesDialog } from "./manage-entities-dialog";
 import { DocumentStatusSummary } from "./document-status-summary";
 import { computePartitionStatusCounts } from "@/lib/documents/partition-status-counts";
+import { computeDocumentAlertCounts } from "@/lib/documents/document-alert-counts";
 import { deleteDocPartition } from "@/lib/actions/delete-doc-partition";
 import { DOC_MANAGE_PARTITIONS_BUTTON_LABEL, DOC_MANAGE_PARTITIONS_DIALOG_TITLE } from "@/lib/constants/documents";
 import type { DocPartition } from "@/lib/supabase/queries/documents";
@@ -39,6 +40,8 @@ export function DocumentsPageClient({ partitions, warnDays, editable, isAdmin }:
       setActivePartitionId(remainingPartitions[0]?.id ?? "");
     }
   }
+
+  const documentAlertCounts = computeDocumentAlertCounts(partitions, warnDays);
 
   return (
     <Tabs
@@ -116,21 +119,20 @@ export function DocumentsPageClient({ partitions, warnDays, editable, isAdmin }:
         />
       )}
 
-      {partitions.map((partition) => {
-        const counts = computePartitionStatusCounts(partition, warnDays);
-        return (
+      <div className="min-w-0 flex-1">
+        <DocumentStatusSummary
+          expiredCount={documentAlertCounts.expiredCount}
+          warningCount={documentAlertCounts.warningCount}
+          okCount={documentAlertCounts.okCount}
+        />
+        {partitions.map((partition) => (
           <TabsContent key={partition.id} value={partition.id} className="min-w-0">
-            <DocumentStatusSummary
-              expiredCount={counts.expiredCount}
-              warningCount={counts.warningCount}
-              okCount={counts.okCount}
-            />
             <PanelSectionCard icon={FileText} title={partition.name} meta={`${partition.rows.length} rows`}>
               <DocumentsTable partition={partition} warnDays={warnDays} editable={editable} isAdmin={isAdmin} />
             </PanelSectionCard>
           </TabsContent>
-        );
-      })}
+        ))}
+      </div>
     </Tabs>
   );
 }

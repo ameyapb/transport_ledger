@@ -27,7 +27,7 @@ describe("computeDocumentAlertCounts", () => {
   });
 
   it("returns zero counts for no partitions", () => {
-    expect(computeDocumentAlertCounts([], 30)).toEqual({ expiredCount: 0, warningCount: 0 });
+    expect(computeDocumentAlertCounts([], 30)).toEqual({ expiredCount: 0, warningCount: 0, okCount: 0 });
   });
 
   it("returns zero counts when no date columns are expired or warning", () => {
@@ -38,7 +38,7 @@ describe("computeDocumentAlertCounts", () => {
       }),
     ];
 
-    expect(computeDocumentAlertCounts(partitions, 30)).toEqual({ expiredCount: 0, warningCount: 0 });
+    expect(computeDocumentAlertCounts(partitions, 30)).toEqual({ expiredCount: 0, warningCount: 0, okCount: 1 });
   });
 
   it("counts expired and warning across multiple partitions and non-age date columns", () => {
@@ -62,7 +62,7 @@ describe("computeDocumentAlertCounts", () => {
 
     // insurance_expiry 2026-08-01 -> expired; puc_expiry 2026-08-20 -> warning (5 days out, warnDays 30)
     // fitness_expiry 2026-08-14 -> expired
-    expect(computeDocumentAlertCounts(partitions, 30)).toEqual({ expiredCount: 2, warningCount: 1 });
+    expect(computeDocumentAlertCounts(partitions, 30)).toEqual({ expiredCount: 2, warningCount: 1, okCount: 0 });
   });
 
   it("uses bucketVehicleAgeStatus for the ageColumn and skips it when ignoreAge is true", () => {
@@ -77,7 +77,7 @@ describe("computeDocumentAlertCounts", () => {
       }),
     ];
 
-    expect(computeDocumentAlertCounts(partitions, 30)).toEqual({ expiredCount: 1, warningCount: 0 });
+    expect(computeDocumentAlertCounts(partitions, 30)).toEqual({ expiredCount: 1, warningCount: 0, okCount: 0 });
   });
 
   it("ignores non-date columns entirely", () => {
@@ -88,7 +88,7 @@ describe("computeDocumentAlertCounts", () => {
       }),
     ];
 
-    expect(computeDocumentAlertCounts(partitions, 30)).toEqual({ expiredCount: 0, warningCount: 0 });
+    expect(computeDocumentAlertCounts(partitions, 30)).toEqual({ expiredCount: 0, warningCount: 0, okCount: 0 });
   });
 
   it("contributes nothing for an empty or invalid date value", () => {
@@ -102,7 +102,7 @@ describe("computeDocumentAlertCounts", () => {
       }),
     ];
 
-    expect(computeDocumentAlertCounts(partitions, 30)).toEqual({ expiredCount: 0, warningCount: 0 });
+    expect(computeDocumentAlertCounts(partitions, 30)).toEqual({ expiredCount: 0, warningCount: 0, okCount: 0 });
   });
 
   it("disables the warning bucket when warnDays is 0, still counting expired", () => {
@@ -116,6 +116,6 @@ describe("computeDocumentAlertCounts", () => {
       }),
     ];
 
-    expect(computeDocumentAlertCounts(partitions, 0)).toEqual({ expiredCount: 1, warningCount: 0 });
+    expect(computeDocumentAlertCounts(partitions, 0)).toEqual({ expiredCount: 1, warningCount: 0, okCount: 1 });
   });
 });
