@@ -15,7 +15,13 @@ const DOC_ROW_WRITE_ALLOWED_ROLES = [USER_ROLE_ADMIN, USER_ROLE_USER] as const;
 
 export type AddDocRowResult = { success: true; rowId: string } | { success: false; error: string };
 
-export async function addDocRow({ partitionId }: { partitionId: string }): Promise<AddDocRowResult> {
+export async function addDocRow({
+  partitionId,
+  values,
+}: {
+  partitionId: string;
+  values: Record<string, string>;
+}): Promise<AddDocRowResult> {
   const profile = await getCurrentProfile();
   if (!hasRole(profile, DOC_ROW_WRITE_ALLOWED_ROLES)) {
     return { success: false, error: NOT_AUTHORIZED_ERROR };
@@ -24,7 +30,7 @@ export async function addDocRow({ partitionId }: { partitionId: string }): Promi
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from(DOC_ROWS_TABLE)
-    .insert({ partition_id: partitionId, values: {} })
+    .insert({ partition_id: partitionId, values })
     .select("id")
     .single();
 

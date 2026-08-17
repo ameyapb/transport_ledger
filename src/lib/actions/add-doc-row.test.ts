@@ -29,27 +29,36 @@ describe("addDocRow", () => {
     mockGetCurrentProfile.mockResolvedValue({ id: "user-1", role: USER_ROLE_OTHER });
     const { addDocRow } = await import("./add-doc-row");
 
-    const result = await addDocRow({ partitionId: "p1" });
+    const result = await addDocRow({ partitionId: "p1", values: {} });
 
     expect(result).toEqual({ success: false, error: "You are not authorized to perform this action." });
     expect(mockFrom).not.toHaveBeenCalled();
   });
 
-  it("inserts a blank row for the given partition on success", async () => {
+  it("inserts a row with the given values for the given partition on success", async () => {
     mockSingle.mockResolvedValue({ data: { id: "new-row-id" }, error: null });
     const { addDocRow } = await import("./add-doc-row");
 
-    const result = await addDocRow({ partitionId: "p1" });
+    const result = await addDocRow({ partitionId: "p1", values: { srNo: "1", name: "Director A" } });
+
+    expect(mockInsert).toHaveBeenCalledWith({ partition_id: "p1", values: { srNo: "1", name: "Director A" } });
+    expect(result).toEqual({ success: true, rowId: "new-row-id" });
+  });
+
+  it("inserts a row with empty values when no fields were filled in", async () => {
+    mockSingle.mockResolvedValue({ data: { id: "new-row-id" }, error: null });
+    const { addDocRow } = await import("./add-doc-row");
+
+    await addDocRow({ partitionId: "p1", values: {} });
 
     expect(mockInsert).toHaveBeenCalledWith({ partition_id: "p1", values: {} });
-    expect(result).toEqual({ success: true, rowId: "new-row-id" });
   });
 
   it("returns a write-failed error when the insert fails", async () => {
     mockSingle.mockResolvedValue({ data: null, error: { message: "boom" } });
     const { addDocRow } = await import("./add-doc-row");
 
-    const result = await addDocRow({ partitionId: "p1" });
+    const result = await addDocRow({ partitionId: "p1", values: {} });
 
     expect(result).toEqual({ success: false, error: "Could not add the row. Please try again." });
   });
