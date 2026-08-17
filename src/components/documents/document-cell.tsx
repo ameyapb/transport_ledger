@@ -17,10 +17,11 @@ type DocumentCellProps = {
   isAgeColumn: boolean;
   warnDays: number;
   editable: boolean;
+  isRowEditing: boolean;
   rowLabel: string;
 };
 
-export function DocumentCell({ row, column, isAgeColumn, warnDays, editable, rowLabel }: DocumentCellProps) {
+export function DocumentCell({ row, column, isAgeColumn, warnDays, editable, isRowEditing, rowLabel }: DocumentCellProps) {
   const initialValue = row.values[column.key] ?? "";
   const { value, status, onChange, commitNow } = useDocCellAutosave({
     rowId: row.id,
@@ -36,18 +37,26 @@ export function DocumentCell({ row, column, isAgeColumn, warnDays, editable, row
   const [hasMounted, setHasMounted] = useState(false);
   useEffect(() => setHasMounted(true), []);
 
-  if (!editable) {
-    return <span className="text-[13px]">{initialValue}</span>;
-  }
-
-  if (column.type === "date") {
-    const dateStatus = hasMounted
+  const dateStatus =
+    column.type === "date" && hasMounted
       ? isAgeColumn
         ? bucketVehicleAgeStatus(value, row.ignoreAge)
         : bucketExpiryStatus(value, warnDays)
       : "none";
-    const badgeVariant = DOCUMENT_STATUS_BADGE_VARIANT[dateStatus];
+  const badgeVariant = DOCUMENT_STATUS_BADGE_VARIANT[dateStatus];
 
+  if (!editable || !isRowEditing) {
+    return (
+      <div className="flex items-center gap-2">
+        <span className="text-[13px]">{initialValue}</span>
+        {editable && column.type === "date" && badgeVariant && (
+          <Badge variant={badgeVariant}>{DOCUMENT_STATUS_LABEL[dateStatus]}</Badge>
+        )}
+      </div>
+    );
+  }
+
+  if (column.type === "date") {
     return (
       <div className="flex items-center gap-2">
         <Input

@@ -31,6 +31,7 @@ describe("DocumentCell", () => {
         isAgeColumn={false}
         warnDays={30}
         editable
+        isRowEditing
         rowLabel="MH04KF8754"
       />,
     );
@@ -46,6 +47,7 @@ describe("DocumentCell", () => {
         isAgeColumn={false}
         warnDays={30}
         editable
+        isRowEditing
         rowLabel="MH04KF8754"
       />,
     );
@@ -62,6 +64,7 @@ describe("DocumentCell", () => {
         isAgeColumn
         warnDays={30}
         editable
+        isRowEditing
         rowLabel="MH04KF8754"
       />,
     );
@@ -77,6 +80,7 @@ describe("DocumentCell", () => {
         isAgeColumn
         warnDays={30}
         editable
+        isRowEditing
         rowLabel="MH04KF8754"
       />,
     );
@@ -92,6 +96,7 @@ describe("DocumentCell", () => {
         isAgeColumn={false}
         warnDays={30}
         editable
+        isRowEditing
         rowLabel="MH04KF8754"
       />,
     );
@@ -107,6 +112,7 @@ describe("DocumentCell", () => {
         isAgeColumn={false}
         warnDays={30}
         editable={false}
+        isRowEditing={false}
         rowLabel="MH04KF8754"
       />,
     );
@@ -123,6 +129,7 @@ describe("DocumentCell", () => {
         isAgeColumn={false}
         warnDays={30}
         editable
+        isRowEditing
         rowLabel="MH04KF8754"
       />,
     );
@@ -145,6 +152,7 @@ describe("DocumentCell", () => {
         isAgeColumn={false}
         warnDays={30}
         editable
+        isRowEditing
         rowLabel="MH04KF8754"
       />,
     );
@@ -153,5 +161,39 @@ describe("DocumentCell", () => {
     fireEvent.change(input, { target: { value: "2027-01-01" } });
 
     expect(await screen.findByText("Saved")).toBeInTheDocument();
+  });
+
+  it("renders plain text with a status badge, no input, when isRowEditing is false", () => {
+    render(
+      <DocumentCell
+        row={buildRow({ fitness: "2020-01-01" })}
+        column={dateColumn}
+        isAgeColumn={false}
+        warnDays={30}
+        editable
+        isRowEditing={false}
+        rowLabel="MH04KF8754"
+      />,
+    );
+
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    expect(screen.getByText("2020-01-01")).toBeInTheDocument();
+    expect(screen.getByText("Expired")).toBeInTheDocument();
+  });
+
+  it("renders static text with no input regardless of isRowEditing when editable is false", () => {
+    render(
+      <DocumentCell
+        row={buildRow({ fitness: "2020-01-01" })}
+        column={dateColumn}
+        isAgeColumn={false}
+        warnDays={30}
+        editable={false}
+        isRowEditing
+        rowLabel="MH04KF8754"
+      />,
+    );
+
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   });
 });
