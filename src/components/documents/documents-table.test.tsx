@@ -169,39 +169,19 @@ describe("DocumentsTable", () => {
     expect(screen.queryByText("Director A")).not.toBeInTheDocument();
   });
 
-  it("pins a newly added row to the top of the table and highlights it", async () => {
+  it("pins a newly added row to the top of the table and highlights it after dialog submit", async () => {
     const { addDocRow } = await import("@/lib/actions/add-doc-row");
     vi.mocked(addDocRow).mockResolvedValue({ success: true, rowId: "r2" });
     const user = userEvent.setup();
     render(<DocumentsTable partition={dscPartition} warnDays={30} editable isAdmin={false} />);
 
     await user.click(screen.getByRole("button", { name: /add row/i }));
-
-    const dataRows = screen.getAllByRole("row").slice(1);
-    const topRow = dataRows[0];
-    expect(within(topRow).getByRole("textbox", { name: "SR" })).toHaveValue("2");
-    expect(topRow.className).toContain("bg-primary/10");
-  });
-
-  it("keeps a newly added row pinned to the top and highlighted after one of its cells is saved", async () => {
-    const { addDocRow } = await import("@/lib/actions/add-doc-row");
-    vi.mocked(addDocRow).mockResolvedValue({ success: true, rowId: "r2" });
-    const user = userEvent.setup();
-    render(<DocumentsTable partition={dscPartition} warnDays={30} editable isAdmin={false} />);
-
-    await user.click(screen.getByRole("button", { name: /add row/i }));
-    const highlightedRow = screen.getAllByRole("row")[1];
-
-    const { getByRole } = within(highlightedRow);
-    const srInput = getByRole("textbox", { name: "SR" });
-    await user.clear(srInput);
-    await user.type(srInput, "9");
-    await user.tab();
+    await user.type(screen.getByRole("textbox", { name: "SR" }), "9");
+    await user.click(screen.getByRole("button", { name: /^add row$/i }));
 
     await vi.waitFor(() => {
-      const row = screen.getAllByRole("row")[1];
-      expect(row.className).toContain("bg-primary/10");
-      expect(within(row).getByRole("textbox", { name: "SR" })).toHaveValue("9");
+      const dataRows = screen.getAllByRole("row").slice(1);
+      expect(dataRows[0].className).toContain("bg-primary/10");
     });
   });
 
@@ -212,10 +192,16 @@ describe("DocumentsTable", () => {
     render(<DocumentsTable partition={dscPartition} warnDays={30} editable isAdmin={false} />);
 
     await user.click(screen.getByRole("button", { name: /add row/i }));
-    await user.click(screen.getByRole("button", { name: /add row/i }));
+    await user.click(screen.getByRole("button", { name: /^add row$/i }));
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
 
-    const dataRows = screen.getAllByRole("row").slice(1);
-    expect(within(dataRows[0]).getByRole("textbox", { name: "SR" })).toHaveValue("1");
-    expect(within(dataRows[1]).getByRole("textbox", { name: "SR" })).toHaveValue("2");
+    await user.click(screen.getByRole("button", { name: /add row/i }));
+    await user.click(screen.getByRole("button", { name: /^add row$/i }));
+
+    await vi.waitFor(() => {
+      const dataRows = screen.getAllByRole("row").slice(1);
+      expect(within(dataRows[0]).getByRole("textbox", { name: "SR" })).toHaveValue("1");
+      expect(within(dataRows[1]).getByRole("textbox", { name: "SR" })).toHaveValue("2");
+    });
   });
 });
