@@ -20,18 +20,18 @@ describe("IgnoreAgeCell", () => {
   });
 
   it("renders checked when the row's ignoreAge is true", () => {
-    render(<IgnoreAgeCell row={buildRow(true)} editable />);
+    render(<IgnoreAgeCell row={buildRow(true)} editable isRowEditing />);
     expect(screen.getByRole("checkbox")).toBeChecked();
   });
 
   it("renders unchecked when the row's ignoreAge is false", () => {
-    render(<IgnoreAgeCell row={buildRow(false)} editable />);
+    render(<IgnoreAgeCell row={buildRow(false)} editable isRowEditing />);
     expect(screen.getByRole("checkbox")).not.toBeChecked();
   });
 
   it("saves immediately on toggle, no debounce", async () => {
     const user = userEvent.setup();
-    render(<IgnoreAgeCell row={buildRow(false)} editable />);
+    render(<IgnoreAgeCell row={buildRow(false)} editable isRowEditing />);
 
     await user.click(screen.getByRole("checkbox"));
 
@@ -39,7 +39,21 @@ describe("IgnoreAgeCell", () => {
   });
 
   it("renders no interactive checkbox when not editable", () => {
-    render(<IgnoreAgeCell row={buildRow(true)} editable={false} />);
+    render(<IgnoreAgeCell row={buildRow(true)} editable={false} isRowEditing={false} />);
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+  });
+
+  it("renders a disabled checkbox reflecting the current value when isRowEditing is false", () => {
+    render(<IgnoreAgeCell row={buildRow(true)} editable isRowEditing={false} />);
+
+    const checkbox = screen.getByRole("checkbox", { name: "Ignore Age" });
+    expect(checkbox).toBeDisabled();
+    expect(checkbox).toBeChecked();
+  });
+
+  it("renders an interactive checkbox when isRowEditing is true", () => {
+    render(<IgnoreAgeCell row={buildRow(false)} editable isRowEditing />);
+
+    expect(screen.getByRole("checkbox", { name: "Ignore Age" })).toBeEnabled();
   });
 });

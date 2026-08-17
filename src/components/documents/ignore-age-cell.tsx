@@ -11,9 +11,10 @@ const IGNORE_AGE_SAVE_ERROR_TOAST = "Could not save the Ignore Age setting for t
 type IgnoreAgeCellProps = {
   row: DocRow;
   editable: boolean;
+  isRowEditing: boolean;
 };
 
-export function IgnoreAgeCell({ row, editable }: IgnoreAgeCellProps) {
+export function IgnoreAgeCell({ row, editable, isRowEditing }: IgnoreAgeCellProps) {
   const [ignoreAge, setIgnoreAge] = useState(row.ignoreAge);
 
   if (!editable) {
@@ -29,5 +30,12 @@ export function IgnoreAgeCell({ row, editable }: IgnoreAgeCellProps) {
     }
   }
 
-  return <Checkbox checked={ignoreAge} onCheckedChange={handleCheckedChange} aria-label="Ignore Age" />;
+  return (
+    <Checkbox
+      checked={ignoreAge}
+      onCheckedChange={handleCheckedChange}
+      disabled={!isRowEditing}
+      aria-label="Ignore Age"
+    />
+  );
 }
