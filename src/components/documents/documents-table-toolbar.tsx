@@ -1,17 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { addDocRow } from "@/lib/actions/add-doc-row";
+import { AddDocRowDialog } from "./add-doc-row-dialog";
 import { deleteDocColumn } from "@/lib/actions/delete-doc-column";
 import { DOC_MANAGE_COLUMNS_DIALOG_TITLE } from "@/lib/constants/documents";
 import { DocColumnVisibilityPopover } from "./doc-column-visibility-popover";
 import { ManageEntitiesDialog } from "./manage-entities-dialog";
+import { Button } from "@/components/ui/button";
 import type { DocColumn } from "@/lib/supabase/queries/documents";
-
-const ADD_ROW_SUCCESS_MESSAGE = "Row added";
 
 type DocumentsTableToolbarProps = {
   partitionId: string;
@@ -30,24 +26,13 @@ export function DocumentsTableToolbar({
   isAdmin,
   onRowAdded,
 }: DocumentsTableToolbarProps) {
-  const router = useRouter();
   const [isManageColumnsDialogOpen, setIsManageColumnsDialogOpen] = useState(false);
-
-  async function handleAddRow() {
-    const result = await addDocRow({ partitionId });
-    if (!result.success) {
-      toast.error(result.error);
-      return;
-    }
-    onRowAdded(result.rowId);
-    toast.success(ADD_ROW_SUCCESS_MESSAGE);
-    router.refresh();
-  }
+  const [isAddRowDialogOpen, setIsAddRowDialogOpen] = useState(false);
 
   return (
     <>
       <div className="flex items-center gap-2 border-b border-border bg-card px-4 py-2.5">
-        <Button type="button" variant="outline" size="sm" onClick={handleAddRow}>
+        <Button type="button" variant="outline" size="sm" onClick={() => setIsAddRowDialogOpen(true)}>
           + Add Row
         </Button>
 
@@ -62,6 +47,13 @@ export function DocumentsTableToolbar({
           />
         </div>
       </div>
+      <AddDocRowDialog
+        open={isAddRowDialogOpen}
+        partitionId={partitionId}
+        columns={columns}
+        onOpenChange={setIsAddRowDialogOpen}
+        onRowAdded={onRowAdded}
+      />
       {isAdmin && (
         <ManageEntitiesDialog
           open={isManageColumnsDialogOpen}

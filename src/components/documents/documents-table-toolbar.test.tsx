@@ -43,7 +43,26 @@ describe("DocumentsTableToolbar", () => {
     expect(screen.getByRole("button", { name: /^columns$/i })).toBeInTheDocument();
   });
 
-  it("calls addDocRow, notifies onRowAdded, and refreshes on Add Row click", async () => {
+  it("opens the Add Row dialog on Add Row click, without calling addDocRow yet", async () => {
+    const user = userEvent.setup();
+    render(
+      <DocumentsTableToolbar
+        partitionId="p1"
+        columns={columns}
+        visibleColumnKeys={["srNo"]}
+        onVisibleColumnKeysChange={vi.fn()}
+        isAdmin={false}
+        onRowAdded={vi.fn()}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: /add row/i }));
+
+    expect(screen.getByRole("textbox", { name: "SR" })).toBeInTheDocument();
+    expect(mockAddDocRow).not.toHaveBeenCalled();
+  });
+
+  it("calls addDocRow with filled values, notifies onRowAdded, and closes the dialog on submit", async () => {
     mockAddDocRow.mockResolvedValue({ success: true, rowId: "r1" });
     const onRowAdded = vi.fn();
     const user = userEvent.setup();
@@ -59,33 +78,13 @@ describe("DocumentsTableToolbar", () => {
     );
 
     await user.click(screen.getByRole("button", { name: /add row/i }));
+    await user.type(screen.getByRole("textbox", { name: "SR" }), "1");
+    await user.click(screen.getByRole("button", { name: /^add row$/i }));
 
-    await vi.waitFor(() => expect(mockAddDocRow).toHaveBeenCalledWith({ partitionId: "p1" }));
+    await vi.waitFor(() => expect(mockAddDocRow).toHaveBeenCalledWith({ partitionId: "p1", values: { srNo: "1" } }));
     expect(onRowAdded).toHaveBeenCalledWith("r1");
-    expect(mockRefresh).toHaveBeenCalled();
     expect(mockToastSuccess).toHaveBeenCalled();
-  });
-
-  it("shows an error toast and does not refresh or notify onRowAdded when Add Row fails", async () => {
-    mockAddDocRow.mockResolvedValue({ success: false, error: "boom" });
-    const onRowAdded = vi.fn();
-    const user = userEvent.setup();
-    render(
-      <DocumentsTableToolbar
-        partitionId="p1"
-        columns={columns}
-        visibleColumnKeys={["srNo"]}
-        onVisibleColumnKeysChange={vi.fn()}
-        isAdmin={false}
-        onRowAdded={onRowAdded}
-      />,
-    );
-
-    await user.click(screen.getByRole("button", { name: /add row/i }));
-
-    await vi.waitFor(() => expect(mockToastError).toHaveBeenCalledWith("boom"));
-    expect(mockRefresh).not.toHaveBeenCalled();
-    expect(onRowAdded).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(screen.queryByRole("textbox", { name: "SR" })).not.toBeInTheDocument());
   });
 
   it("does not render a Manage Columns button at rest when isAdmin is true", () => {
