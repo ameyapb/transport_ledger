@@ -5,6 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { DocumentCell } from "./document-cell";
 import { IgnoreAgeCell } from "./ignore-age-cell";
 import { DocumentsTableToolbar } from "./documents-table-toolbar";
+import { DocumentsStatusFilterChips } from "./documents-status-filter-chips";
 import { DeleteDocRowButton } from "./delete-doc-row-button";
 import { formatVehicleAge } from "@/lib/documents/format-vehicle-age";
 import { resolveRowSeverity } from "@/lib/documents/row-severity";
@@ -12,7 +13,7 @@ import type { DocPartition, DocRow } from "@/lib/supabase/queries/documents";
 import { cn } from "@/lib/utils";
 import { useLocalStorageState } from "@/lib/hooks/use-local-storage-state";
 import { DOC_VISIBLE_COLUMNS_STORAGE_KEY_PREFIX } from "@/lib/constants/documents";
-import { NEWLY_ADDED_DOC_ROW_CLASS_NAME } from "@/lib/constants/documents-ui";
+import { NEWLY_ADDED_DOC_ROW_CLASS_NAME, type DocStatusFilterValue } from "@/lib/constants/documents-ui";
 
 const IGNORE_AGE_COLUMN_LABEL = "Ignore Age";
 const FALLBACK_ROW_LABEL = "this row";
@@ -39,6 +40,21 @@ function sortRowsWithNewlyAddedFirst(rows: DocRow[], newlyAddedRowIds: string[])
   return [...newlyAddedRows, ...remainingRows];
 }
 
+function filterRowsBySeverity(
+  rows: DocRow[],
+  partition: DocPartition,
+  warnDays: number,
+  filter: DocStatusFilterValue,
+): DocRow[] {
+  if (filter === "all") return rows;
+  return rows.filter((row) => {
+    const severity = resolveRowSeverity(partition, row, warnDays);
+    if (filter === "expired") return severity === "expired";
+    if (filter === "warning") return severity === "warning";
+    return severity === null;
+  });
+}
+
 export function DocumentsTable({ partition, warnDays, editable, isAdmin }: DocumentsTableProps) {
   const hasAgeColumn = partition.ageColumn !== null;
   const allColumnKeys = partition.columns.map((column) => column.key);
@@ -49,8 +65,21 @@ export function DocumentsTable({ partition, warnDays, editable, isAdmin }: Docum
   const visibleColumns = partition.columns.filter((column) => visibleColumnKeys.includes(column.key));
   const [newlyAddedRowIds, setNewlyAddedRowIds] = useState<string[]>([]);
   const [editingRowId, setEditingRowId] = useState<string | null>(null);
+  const [statusFilter, setStatusFilter] = useState<DocStatusFilterValue>("all");
   const tableContainerRef = useRef<HTMLDivElement>(null);
-  const orderedRows = sortRowsWithNewlyAddedFirst(partition.rows, newlyAddedRowIds);
+  const identityColumnKey = partition.columns.find((column) => column.type === "text")?.key;
+  const severityCounts = partition.rows.reduce(
+    (counts, row) => {
+      const severity = resolveRowSeverity(partition, row, warnDays);
+      if (severity === "expired") counts.expired += 1;
+      else if (severity === "warning") counts.warning += 1;
+      else counts.ok += 1;
+      return counts;
+    },
+    { expired: 0, warning: 0, ok: 0 },
+  );
+  const filteredRows = filterRowsBySeverity(partition.rows, partition, warnDays, statusFilter);
+  const orderedRows = sortRowsWithNewlyAddedFirst(filteredRows, newlyAddedRowIds);
 
   function handleRowAdded(rowId: string) {
     setNewlyAddedRowIds((currentIds) => [rowId, ...currentIds]);
@@ -85,6 +114,9 @@ export function DocumentsTable({ partition, warnDays, editable, isAdmin }: Docum
           onRowAdded={handleRowAdded}
         />
       )}
+      <div className="border-b border-border bg-card px-4 py-2.5">
+        <DocumentsStatusFilterChips counts={severityCounts} activeFilter={statusFilter} onFilterChange={setStatusFilter} />
+      </div>
       <div className="overflow-x-auto">
         <Table>
           <TableHeader>
@@ -92,7 +124,10 @@ export function DocumentsTable({ partition, warnDays, editable, isAdmin }: Docum
               {visibleColumns.map((column) => (
                 <TableHead
                   key={column.id}
-                  className="sticky top-0 z-10 bg-card py-2.75 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase"
+                  className={cn(
+                    "sticky top-0 z-10 bg-card py-2.75 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase",
+                    column.key === identityColumnKey && "left-0 z-20",
+                  )}
                 >
                   {column.label}
                 </TableHead>
@@ -128,7 +163,10 @@ export function DocumentsTable({ partition, warnDays, editable, isAdmin }: Docum
                   )}
                 >
                   {visibleColumns.map((column) => (
-                    <TableCell key={column.id}>
+                    <TableCell
+                      key={column.id}
+                      className={cn(column.key === identityColumnKey && "sticky left-0 z-10 bg-card")}
+                    >
                       <DocumentCell
                         row={row}
                         column={column}

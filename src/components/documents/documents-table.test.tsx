@@ -274,4 +274,41 @@ describe("DocumentsTable", () => {
     const rowAfterEdit = screen.getAllByRole("row").slice(1)[0];
     expect(rowAfterEdit.className).toContain("bg-primary/10");
   });
+
+  it("renders status filter chips above the table", () => {
+    render(<DocumentsTable partition={dscPartition} warnDays={30} editable isAdmin={false} />);
+
+    expect(screen.getByRole("button", { name: /^all/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /expired/i })).toBeInTheDocument();
+  });
+
+  it("filters rows to only Expired-severity rows when the Expired chip is clicked", async () => {
+    const user = userEvent.setup();
+    render(<DocumentsTable partition={dscPartition} warnDays={30} editable isAdmin={false} />);
+
+    await user.click(screen.getByRole("button", { name: /expired/i }));
+
+    expect(screen.getByText("Director B")).toBeInTheDocument();
+    expect(screen.queryByText("Director A")).not.toBeInTheDocument();
+  });
+
+  it("shows all rows again when the All chip is clicked after filtering", async () => {
+    const user = userEvent.setup();
+    render(<DocumentsTable partition={dscPartition} warnDays={30} editable isAdmin={false} />);
+
+    await user.click(screen.getByRole("button", { name: /expired/i }));
+    await user.click(screen.getByRole("button", { name: /^all/i }));
+
+    expect(screen.getByText("Director A")).toBeInTheDocument();
+    expect(screen.getByText("Director B")).toBeInTheDocument();
+  });
+
+  it("applies sticky positioning to the identity column header", () => {
+    render(<DocumentsTable partition={dscPartition} warnDays={30} editable isAdmin={false} />);
+
+    const headers = screen.getAllByRole("columnheader");
+    const identityHeader = headers.find((header) => header.textContent === "SR");
+    expect(identityHeader?.className).toContain("sticky");
+    expect(identityHeader?.className).toContain("left-0");
+  });
 });
