@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { USER_ROLE_USER } from "@/lib/constants/auth";
 
@@ -53,7 +54,7 @@ describe("DocumentsPage", () => {
       const { default: DocumentsPage } = await import("./page");
       render(await DocumentsPage());
 
-      expect(screen.getByDisplayValue("MH04KF8754")).toBeInTheDocument();
+      expect(screen.getByText("MH04KF8754")).toBeInTheDocument();
     },
     15000,
   );
@@ -63,6 +64,9 @@ describe("DocumentsPage", () => {
     async () => {
       const { default: DocumentsPage } = await import("./page");
       render(await DocumentsPage());
+      const user = userEvent.setup();
+
+      await user.click(screen.getByText("MH04KF8754"));
 
       expect(screen.getByDisplayValue("MH04KF8754")).toBeInTheDocument();
     },

@@ -90,7 +90,7 @@ describe("DocumentsPageClient", () => {
   it("defaults to showing the first partition's table", () => {
     render(<DocumentsPageClient partitions={partitions} warnDays={30} editable isAdmin={false} />);
 
-    expect(screen.getByDisplayValue("MH04KF8754")).toBeInTheDocument();
+    expect(screen.getByText("MH04KF8754")).toBeInTheDocument();
   });
 
   it("switches the visible table when a different tab is clicked", async () => {
@@ -99,7 +99,7 @@ describe("DocumentsPageClient", () => {
 
     await user.click(screen.getByRole("tab", { name: /DSC/ }));
 
-    expect(screen.getByDisplayValue("Director A")).toBeInTheDocument();
+    expect(screen.getByText("Director A")).toBeInTheDocument();
   });
 
   it("renders the Add Partition control when editable", () => {
@@ -178,6 +178,6 @@ describe("DocumentsPageClient", () => {
     await user.click(screen.getByRole("button", { name: /delete vehicle documents/i }));
     await user.click(screen.getByRole("button", { name: /^delete$/i }));
 
-    expect(await screen.findByDisplayValue("Director A")).toBeInTheDocument();
+    expect(await screen.findByText("Director A")).toBeInTheDocument();
   });
 });
