@@ -35,6 +35,8 @@ describe("DocumentsTableToolbar", () => {
         visibleColumnKeys={["srNo"]}
         onVisibleColumnKeysChange={vi.fn()}
         isAdmin={false}
+        ageColumn={null}
+        warnDays={30}
         onRowAdded={vi.fn()}
       />,
     );
@@ -52,6 +54,8 @@ describe("DocumentsTableToolbar", () => {
         visibleColumnKeys={["srNo"]}
         onVisibleColumnKeysChange={vi.fn()}
         isAdmin={false}
+        ageColumn={null}
+        warnDays={30}
         onRowAdded={vi.fn()}
       />,
     );
@@ -73,6 +77,8 @@ describe("DocumentsTableToolbar", () => {
         visibleColumnKeys={["srNo"]}
         onVisibleColumnKeysChange={vi.fn()}
         isAdmin={false}
+        ageColumn={null}
+        warnDays={30}
         onRowAdded={onRowAdded}
       />,
     );
@@ -95,6 +101,8 @@ describe("DocumentsTableToolbar", () => {
         visibleColumnKeys={["srNo"]}
         onVisibleColumnKeysChange={vi.fn()}
         isAdmin
+        ageColumn={null}
+        warnDays={30}
         onRowAdded={vi.fn()}
       />,
     );
@@ -111,6 +119,8 @@ describe("DocumentsTableToolbar", () => {
         visibleColumnKeys={["srNo"]}
         onVisibleColumnKeysChange={vi.fn()}
         isAdmin
+        ageColumn={null}
+        warnDays={30}
         onRowAdded={vi.fn()}
       />,
     );

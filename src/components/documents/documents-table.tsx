@@ -111,6 +111,8 @@ export function DocumentsTable({ partition, warnDays, editable, isAdmin }: Docum
           visibleColumnKeys={visibleColumnKeys}
           onVisibleColumnKeysChange={setVisibleColumnKeys}
           isAdmin={isAdmin}
+          ageColumn={partition.ageColumn}
+          warnDays={warnDays}
           onRowAdded={handleRowAdded}
         />
       )}

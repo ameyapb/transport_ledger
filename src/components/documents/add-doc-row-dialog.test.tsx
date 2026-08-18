@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { AddDocRowDialog } from "./add-doc-row-dialog";
@@ -28,7 +28,15 @@ describe("AddDocRowDialog", () => {
 
   it("renders one labeled input per column, typed to match the column type", () => {
     render(
-      <AddDocRowDialog open partitionId="p1" columns={columns} onOpenChange={vi.fn()} onRowAdded={vi.fn()} />,
+      <AddDocRowDialog
+        open
+        partitionId="p1"
+        columns={columns}
+        ageColumn={null}
+        warnDays={30}
+        onOpenChange={vi.fn()}
+        onRowAdded={vi.fn()}
+      />,
     );
 
     expect(screen.getByRole("textbox", { name: "SR" })).toBeInTheDocument();
@@ -38,7 +46,15 @@ describe("AddDocRowDialog", () => {
 
   it("does not render any inputs when the dialog is closed", () => {
     render(
-      <AddDocRowDialog open={false} partitionId="p1" columns={columns} onOpenChange={vi.fn()} onRowAdded={vi.fn()} />,
+      <AddDocRowDialog
+        open={false}
+        partitionId="p1"
+        columns={columns}
+        ageColumn={null}
+        warnDays={30}
+        onOpenChange={vi.fn()}
+        onRowAdded={vi.fn()}
+      />,
     );
 
     expect(screen.queryByRole("textbox", { name: "SR" })).not.toBeInTheDocument();
@@ -50,7 +66,15 @@ describe("AddDocRowDialog", () => {
     const onOpenChange = vi.fn();
     const user = userEvent.setup();
     render(
-      <AddDocRowDialog open partitionId="p1" columns={columns} onOpenChange={onOpenChange} onRowAdded={onRowAdded} />,
+      <AddDocRowDialog
+        open
+        partitionId="p1"
+        columns={columns}
+        ageColumn={null}
+        warnDays={30}
+        onOpenChange={onOpenChange}
+        onRowAdded={onRowAdded}
+      />,
     );
 
     await user.type(screen.getByRole("textbox", { name: "SR" }), "5");
@@ -69,7 +93,15 @@ describe("AddDocRowDialog", () => {
     const onOpenChange = vi.fn();
     const user = userEvent.setup();
     render(
-      <AddDocRowDialog open partitionId="p1" columns={columns} onOpenChange={onOpenChange} onRowAdded={vi.fn()} />,
+      <AddDocRowDialog
+        open
+        partitionId="p1"
+        columns={columns}
+        ageColumn={null}
+        warnDays={30}
+        onOpenChange={onOpenChange}
+        onRowAdded={vi.fn()}
+      />,
     );
 
     await user.click(screen.getByRole("button", { name: /^add row$/i }));
@@ -82,12 +114,123 @@ describe("AddDocRowDialog", () => {
     const onOpenChange = vi.fn();
     const user = userEvent.setup();
     render(
-      <AddDocRowDialog open partitionId="p1" columns={columns} onOpenChange={onOpenChange} onRowAdded={vi.fn()} />,
+      <AddDocRowDialog
+        open
+        partitionId="p1"
+        columns={columns}
+        ageColumn={null}
+        warnDays={30}
+        onOpenChange={onOpenChange}
+        onRowAdded={vi.fn()}
+      />,
     );
 
     await user.click(screen.getByRole("button", { name: /cancel/i }));
 
     expect(mockAddDocRow).not.toHaveBeenCalled();
     expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("renders a live preview panel with one line per column, blank when the form is empty", () => {
+    render(
+      <AddDocRowDialog
+        open
+        partitionId="p1"
+        columns={columns}
+        ageColumn={null}
+        warnDays={30}
+        onOpenChange={vi.fn()}
+        onRowAdded={vi.fn()}
+      />,
+    );
+
+    const preview = screen.getByTestId("add-doc-row-preview");
+    expect(within(preview).getByText("SR")).toBeInTheDocument();
+    expect(within(preview).getByText("KL")).toBeInTheDocument();
+    expect(within(preview).getByText("Reg. Date / Age")).toBeInTheDocument();
+    expect(within(preview).queryByText("Expired")).not.toBeInTheDocument();
+    expect(within(preview).queryByText("Warning")).not.toBeInTheDocument();
+    expect(within(preview).queryByText("OK")).not.toBeInTheDocument();
+  });
+
+  it("shows a live Expired badge in the preview when a plain expiry date column is typed past due", async () => {
+    const user = userEvent.setup();
+    render(
+      <AddDocRowDialog
+        open
+        partitionId="p1"
+        columns={columns}
+        ageColumn={null}
+        warnDays={30}
+        onOpenChange={vi.fn()}
+        onRowAdded={vi.fn()}
+      />,
+    );
+
+    await user.type(screen.getByLabelText("Reg. Date / Age"), "2020-01-01");
+
+    const preview = screen.getByTestId("add-doc-row-preview");
+    expect(within(preview).getByText("Expired")).toBeInTheDocument();
+  });
+
+  it("shows no badge in the preview for a date far outside the warning window", async () => {
+    const user = userEvent.setup();
+    render(
+      <AddDocRowDialog
+        open
+        partitionId="p1"
+        columns={columns}
+        ageColumn={null}
+        warnDays={30}
+        onOpenChange={vi.fn()}
+        onRowAdded={vi.fn()}
+      />,
+    );
+
+    await user.type(screen.getByLabelText("Reg. Date / Age"), "2099-01-01");
+
+    const preview = screen.getByTestId("add-doc-row-preview");
+    expect(within(preview).queryByText("Expired")).not.toBeInTheDocument();
+    expect(within(preview).queryByText("Warning")).not.toBeInTheDocument();
+  });
+
+  it("uses the vehicle-age status, not plain expiry status, in the preview when the column matches ageColumn", async () => {
+    const user = userEvent.setup();
+    render(
+      <AddDocRowDialog
+        open
+        partitionId="p1"
+        columns={columns}
+        ageColumn="regDate"
+        warnDays={30}
+        onOpenChange={vi.fn()}
+        onRowAdded={vi.fn()}
+      />,
+    );
+
+    await user.type(screen.getByLabelText("Reg. Date / Age"), "2010-01-01");
+
+    const preview = screen.getByTestId("add-doc-row-preview");
+    expect(within(preview).getByText("Expired")).toBeInTheDocument();
+  });
+
+  it("shows the typed value as plain text with no badge in the preview for non-date columns", async () => {
+    const user = userEvent.setup();
+    render(
+      <AddDocRowDialog
+        open
+        partitionId="p1"
+        columns={columns}
+        ageColumn={null}
+        warnDays={30}
+        onOpenChange={vi.fn()}
+        onRowAdded={vi.fn()}
+      />,
+    );
+
+    await user.type(screen.getByRole("textbox", { name: "SR" }), "5");
+
+    const preview = screen.getByTestId("add-doc-row-preview");
+    expect(within(preview).getByText("5")).toBeInTheDocument();
   });
 });

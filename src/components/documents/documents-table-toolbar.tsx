@@ -15,6 +15,8 @@ type DocumentsTableToolbarProps = {
   visibleColumnKeys: string[];
   onVisibleColumnKeysChange: (keys: string[]) => void;
   isAdmin: boolean;
+  ageColumn: string | null;
+  warnDays: number;
   onRowAdded: (rowId: string) => void;
 };
 
@@ -24,6 +26,8 @@ export function DocumentsTableToolbar({
   visibleColumnKeys,
   onVisibleColumnKeysChange,
   isAdmin,
+  ageColumn,
+  warnDays,
   onRowAdded,
 }: DocumentsTableToolbarProps) {
   const [isManageColumnsDialogOpen, setIsManageColumnsDialogOpen] = useState(false);
@@ -51,6 +55,8 @@ export function DocumentsTableToolbar({
         open={isAddRowDialogOpen}
         partitionId={partitionId}
         columns={columns}
+        ageColumn={ageColumn}
+        warnDays={warnDays}
         onOpenChange={setIsAddRowDialogOpen}
         onRowAdded={onRowAdded}
       />
