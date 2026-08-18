@@ -105,13 +105,13 @@ describe("DocumentsPageClient", () => {
   it("renders the Add Partition control when editable", () => {
     render(<DocumentsPageClient partitions={partitions} warnDays={30} editable isAdmin={false} />);
 
-    expect(screen.getByRole("button", { name: /add partition/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /partition/i })).toBeInTheDocument();
   });
 
-  it("does not render the Add Partition control when not editable", () => {
+  it("does not render the Add Partition control when not editable and not admin", () => {
     render(<DocumentsPageClient partitions={partitions} warnDays={30} editable={false} isAdmin={false} />);
 
-    expect(screen.queryByRole("button", { name: /add partition/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /partition/i })).not.toBeInTheDocument();
   });
 
   it("renders the status summary strip with counts across all partitions", () => {
@@ -146,14 +146,17 @@ describe("DocumentsPageClient", () => {
     expect(screen.queryByRole("button", { name: /delete dsc/i })).not.toBeInTheDocument();
   });
 
-  it("renders the Manage Partitions button when isAdmin is true", () => {
-    render(<DocumentsPageClient partitions={partitions} warnDays={30} editable isAdmin />);
+  it("renders the partitions trigger when isAdmin is true, even if not editable", () => {
+    render(<DocumentsPageClient partitions={partitions} warnDays={30} editable={false} isAdmin />);
 
-    expect(screen.getByRole("button", { name: /manage partitions/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /partition/i })).toBeInTheDocument();
   });
 
-  it("does not render the Manage Partitions button when isAdmin is false", () => {
+  it("does not render the Manage Partitions action when isAdmin is false", async () => {
+    const user = userEvent.setup();
     render(<DocumentsPageClient partitions={partitions} warnDays={30} editable isAdmin={false} />);
+
+    await user.click(screen.getByRole("button", { name: /partition/i }));
 
     expect(screen.queryByRole("button", { name: /manage partitions/i })).not.toBeInTheDocument();
   });
@@ -162,6 +165,7 @@ describe("DocumentsPageClient", () => {
     const user = userEvent.setup();
     render(<DocumentsPageClient partitions={partitions} warnDays={30} editable isAdmin />);
 
+    await user.click(screen.getByRole("button", { name: /partition/i }));
     await user.click(screen.getByRole("button", { name: /manage partitions/i }));
 
     expect(screen.getByText("Manage partitions")).toBeInTheDocument();
@@ -174,6 +178,7 @@ describe("DocumentsPageClient", () => {
     render(<DocumentsPageClient partitions={partitions} warnDays={30} editable isAdmin />);
 
     // "Vehicle Documents" (partitions[0]) is active by default (see "defaults to showing the first partition's table").
+    await user.click(screen.getByRole("button", { name: /partition/i }));
     await user.click(screen.getByRole("button", { name: /manage partitions/i }));
     await user.click(screen.getByRole("button", { name: /delete vehicle documents/i }));
     await user.click(screen.getByRole("button", { name: /^delete$/i }));
