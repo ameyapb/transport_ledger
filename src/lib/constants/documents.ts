@@ -52,6 +52,9 @@ export const DOC_COLUMNS_POPOVER_TITLE = "Visible columns";
 export const DOC_COLUMNS_POPOVER_SELECT_ALL_LABEL = "Select all";
 export const DOC_COLUMNS_POPOVER_ADD_COLUMN_LABEL = "Add column…";
 
+export const DOC_PARTITIONS_POPOVER_TRIGGER_LABEL = "+ Partition";
+export const DOC_PARTITIONS_POPOVER_ADD_PARTITION_LABEL = "Add partition";
+
 export const DOC_MANAGE_COLUMNS_BUTTON_LABEL = "Manage Columns";
 export const DOC_MANAGE_PARTITIONS_BUTTON_LABEL = "Manage Partitions";
 export const DOC_MANAGE_COLUMNS_DIALOG_TITLE = "Manage columns";
