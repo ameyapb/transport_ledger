@@ -86,7 +86,7 @@ export function AddDocRowDialog({
           <DialogTitle>{ADD_DOC_ROW_DIALOG_TITLE}</DialogTitle>
         </DialogHeader>
         <div className="flex flex-col gap-4 md:flex-row">
-          <div className="grid max-h-[22rem] flex-1 grid-cols-2 gap-x-4 gap-y-3 overflow-y-auto py-2">
+          <div className="grid flex-1 grid-cols-2 gap-x-4 gap-y-3 py-2">
             {columns.map((column) => (
               <div key={column.id} className="flex flex-col gap-1.5">
                 <Label htmlFor={`add-doc-row-${column.id}`}>{column.label}</Label>
