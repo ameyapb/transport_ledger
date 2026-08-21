@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 import { StatementOfBillsSection } from "./statement-of-bills-section";
@@ -34,13 +34,14 @@ describe("StatementOfBillsSection", () => {
       />,
     );
 
-    expect(screen.getByText("Acme Traders")).toBeInTheDocument();
-    expect(screen.getByText("Beta Logistics")).toBeInTheDocument();
+    const onScreenTable = within(screen.getAllByRole("table")[0]);
+    expect(onScreenTable.getByText("Acme Traders")).toBeInTheDocument();
+    expect(onScreenTable.getByText("Beta Logistics")).toBeInTheDocument();
 
     fireEvent.change(screen.getByPlaceholderText(/search/i), { target: { value: "beta" } });
 
-    expect(screen.queryByText("Acme Traders")).not.toBeInTheDocument();
-    expect(screen.getByText("Beta Logistics")).toBeInTheDocument();
+    expect(onScreenTable.queryByText("Acme Traders")).not.toBeInTheDocument();
+    expect(onScreenTable.getByText("Beta Logistics")).toBeInTheDocument();
   });
 
   it("shows the Add Row button for admin and user roles, hides it for other", () => {
@@ -60,5 +61,19 @@ describe("StatementOfBillsSection", () => {
     await user.click(screen.getByRole("button", { name: /add row/i }));
 
     expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("opens the export dialog when Export is clicked", async () => {
+    const user = userEvent.setup();
+    render(<StatementOfBillsSection rows={[buildRow({ id: "a" })]} currentUserRole={null} />);
+
+    await user.click(screen.getByRole("button", { name: /export/i }));
+
+    expect(screen.getByText(/export statement of bills/i)).toBeInTheDocument();
+  });
+
+  it("shows the Export button even when the current user has no role", () => {
+    render(<StatementOfBillsSection rows={[buildRow({ id: "a" })]} currentUserRole={null} />);
+    expect(screen.getByRole("button", { name: /export/i })).toBeInTheDocument();
   });
 });
