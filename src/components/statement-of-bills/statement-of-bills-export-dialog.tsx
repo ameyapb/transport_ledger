@@ -13,7 +13,6 @@ import { exportStatementOfBillsXlsx } from "@/lib/actions/export-statement-of-bi
 import type { StatementOfBillFilterCriteria } from "@/lib/statement-of-bills/filter-statement-of-bills";
 import type { StatementOfBillColumnKey } from "@/lib/constants/statement-of-bills-columns";
 import {
-  EXPORT_STATEMENT_OF_BILLS_BUTTON_LABEL,
   EXPORT_STATEMENT_OF_BILLS_CANCEL_LABEL,
   EXPORT_STATEMENT_OF_BILLS_DIALOG_DESCRIPTION,
   EXPORT_STATEMENT_OF_BILLS_DIALOG_TITLE,

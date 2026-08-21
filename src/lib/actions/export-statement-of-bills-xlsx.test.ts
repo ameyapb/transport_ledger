@@ -12,7 +12,9 @@ describe("exportStatementOfBillsXlsx", () => {
     if (!result.success) return;
 
     const workbook = new ExcelJS.Workbook();
-    await workbook.xlsx.load(Buffer.from(result.base64, "base64"));
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const buffer = Buffer.from(result.base64, "base64") as any;
+    await workbook.xlsx.load(buffer);
     const worksheet = workbook.worksheets[0];
     expect(worksheet.getRow(1).getCell(1).value).toBe("Bill No");
     expect(worksheet.getRow(1).getCell(2).value).toBe("Bill Value");
