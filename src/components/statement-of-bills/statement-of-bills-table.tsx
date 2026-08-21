@@ -18,6 +18,9 @@ import {
   type StatementOfBillColumnDefinition,
   type StatementOfBillColumnKey,
 } from "@/lib/constants/statement-of-bills-columns";
+import { USER_ROLE_ADMIN, USER_ROLE_USER, type UserRole } from "@/lib/constants/auth";
+import { StatementOfBillUpdatePaymentControl } from "./statement-of-bill-update-payment-control";
+import { DeleteStatementOfBillRowButton } from "./delete-statement-of-bill-row-button";
 import { cn } from "@/lib/utils";
 import type { StatementOfBillRow } from "@/lib/supabase/queries/statement-of-bills";
 
@@ -26,6 +29,8 @@ const EMPTY_STATE_MESSAGE = "No Statement of Bills rows match the current filter
 type StatementOfBillsTableProps = {
   rows: StatementOfBillRow[];
   visibleColumnKeys: StatementOfBillColumnKey[];
+  currentUserRole: UserRole | null;
+  onRowChanged: () => void;
 };
 
 function isRightAligned(definition: StatementOfBillColumnDefinition): boolean {
@@ -46,8 +51,16 @@ function renderCellContent(row: StatementOfBillRow, definition: StatementOfBillC
   return rawValue ?? "";
 }
 
-export function StatementOfBillsTable({ rows, visibleColumnKeys }: StatementOfBillsTableProps) {
+export function StatementOfBillsTable({
+  rows,
+  visibleColumnKeys,
+  currentUserRole,
+  onRowChanged,
+}: StatementOfBillsTableProps) {
   const renderColumns = STATEMENT_OF_BILLS_COLUMNS.filter((column) => visibleColumnKeys.includes(column.key));
+  const canUpdatePayment = currentUserRole === USER_ROLE_ADMIN || currentUserRole === USER_ROLE_USER;
+  const canDelete = currentUserRole === USER_ROLE_ADMIN;
+  const showActionsColumn = canUpdatePayment || canDelete;
 
   return (
     <div className="border border-border bg-card">
@@ -66,12 +79,20 @@ export function StatementOfBillsTable({ rows, visibleColumnKeys }: StatementOfBi
                   {column.label}
                 </TableHead>
               ))}
+              {showActionsColumn && (
+                <TableHead className="sticky top-0 z-10 bg-card py-2.75 text-right text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+                  Actions
+                </TableHead>
+              )}
             </TableRow>
           </TableHeader>
           <TableBody>
             {rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={renderColumns.length} className="py-8 text-center text-muted-foreground">
+                <TableCell
+                  colSpan={renderColumns.length + (showActionsColumn ? 1 : 0)}
+                  className="py-8 text-center text-muted-foreground"
+                >
                   {EMPTY_STATE_MESSAGE}
                 </TableCell>
               </TableRow>
@@ -87,6 +108,22 @@ export function StatementOfBillsTable({ rows, visibleColumnKeys }: StatementOfBi
                       </CellComponent>
                     );
                   })}
+                  {showActionsColumn && (
+                    <TableCell className="text-right">
+                      <div className="flex items-center justify-end gap-2">
+                        {canUpdatePayment && (
+                          <StatementOfBillUpdatePaymentControl rowId={row.id} onUpdated={onRowChanged} />
+                        )}
+                        {canDelete && (
+                          <DeleteStatementOfBillRowButton
+                            rowId={row.id}
+                            rowLabel={row.bill_no ?? row.id}
+                            onDeleted={onRowChanged}
+                          />
+                        )}
+                      </div>
+                    </TableCell>
+                  )}
                 </TableRow>
               ))
             )}

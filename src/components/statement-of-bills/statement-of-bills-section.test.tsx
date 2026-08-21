@@ -1,6 +1,6 @@
 import { render, screen, fireEvent, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { StatementOfBillsSection } from "./statement-of-bills-section";
 import { USER_ROLE_ADMIN, USER_ROLE_OTHER } from "@/lib/constants/auth";
 import type { StatementOfBillRow } from "@/lib/supabase/queries/statement-of-bills";
@@ -75,5 +75,18 @@ describe("StatementOfBillsSection", () => {
   it("shows the Export button even when the current user has no role", () => {
     render(<StatementOfBillsSection rows={[buildRow({ id: "a" })]} currentUserRole={null} />);
     expect(screen.getByRole("button", { name: /export/i })).toBeInTheDocument();
+  });
+
+  it("passes currentUserRole and a refresh callback down to the table", () => {
+    const onRowAdded = vi.fn();
+    render(
+      <StatementOfBillsSection
+        rows={[buildRow({ id: "a" })]}
+        currentUserRole={USER_ROLE_ADMIN}
+        onRowAdded={onRowAdded}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: /delete/i })).toBeInTheDocument();
   });
 });

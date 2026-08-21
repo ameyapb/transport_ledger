@@ -111,7 +111,12 @@ export function StatementOfBillsSection({ rows, currentUserRole, onRowAdded }: S
         </div>
       </div>
 
-      <StatementOfBillsTable rows={filteredRows} visibleColumnKeys={visibleColumnKeys} />
+      <StatementOfBillsTable
+        rows={filteredRows}
+        visibleColumnKeys={visibleColumnKeys}
+        currentUserRole={currentUserRole}
+        onRowChanged={() => onRowAdded?.()}
+      />
 
       <StatementOfBillsAddRowDialog
         open={addRowDialogOpen}
