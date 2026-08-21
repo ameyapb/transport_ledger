@@ -388,3 +388,198 @@ insert into doc_rows (id, partition_id, values, ignore_age) select gen_random_uu
 insert into doc_rows (id, partition_id, values, ignore_age) select gen_random_uuid(), id, '{"srNo":"2","policyHolder":"SWASTIK DATTA SATPUTE","dateOfCommencement":"2021-03-01","policyNo":"918750074","planCode":"915","yearsToPay":"16 YEARS","maturityYears":"","moneyBack":"","dateOfRenewal":"2027-03-09","renewalAmt":"36147","sumAssured":"500000","agencyCode":"13883","company":"","insuranceType":"","paymentDetails":"09.03.2026 AMT : 36,147 AMEX CARD AMAN"}'::jsonb, false from doc_partitions where name = 'Personal Insurance';
 insert into doc_rows (id, partition_id, values, ignore_age) select gen_random_uuid(), id, '{"srNo":"3","policyHolder":"AMAN DATTA SATPUTE","dateOfCommencement":"2013-12-05","policyNo":"926860875","planCode":"75","yearsToPay":"20 YEARS","maturityYears":"20 YEARS","moneyBack":"","dateOfRenewal":"2026-12-05","renewalAmt":"31098","sumAssured":"500000","agencyCode":"","company":"","insuranceType":"","paymentDetails":""}'::jsonb, false from doc_partitions where name = 'Personal Insurance';
 insert into doc_rows (id, partition_id, values, ignore_age) select gen_random_uuid(), id, '{"srNo":"4","policyHolder":"MANISHA DATTATRAYA SATPUTE","dateOfCommencement":"2024-12-23","policyNo":"949901485","planCode":"736","yearsToPay":"15 YEARS","maturityYears":"21 YEARS","moneyBack":"","dateOfRenewal":"2026-12-23","renewalAmt":"16321","sumAssured":"500000","agencyCode":"","company":"LIC","insuranceType":"HALF YEARLY","paymentDetails":"23.06.2026 AMT : 16,321 AMEX CARD AMAN"}'::jsonb, false from doc_partitions where name = 'Personal Insurance';
+
+-- Phase 5 sub-plan 1: Generate Bill schema (statement_of_bills, runsheet_bills, toll_bills, bill_option_pools)
+-- (see docs/superpowers/specs/2026-08-18-phase5-generate-bill-decomposition-design.md)
+
+create table bill_option_pools (
+  id uuid primary key default gen_random_uuid(),
+  pool_type text not null check (pool_type in ('vendor_code', 'supplier', 'site', 'gstin_na', 'gstin', 'place_of_supply')),
+  label text not null,
+  metadata jsonb not null default '{}',
+  deleted_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+create index bill_option_pools_pool_type_idx on bill_option_pools (pool_type) where deleted_at is null;
+
+create table runsheet_bills (
+  id uuid primary key default gen_random_uuid(),
+  iocl_bill_number text,
+  bill_date date,
+  vendor_code text,
+  bill_no text,
+  supplier_name text,
+  supplier_address text,
+  site_label text,
+  site_address text,
+  gstin_na text,
+  gstin_number text,
+  reverse_charge text not null default 'YES' check (reverse_charge in ('YES', 'NO')),
+  place_of_supply text,
+  period_from date,
+  period_to date,
+  hsn_sac text,
+  line_items jsonb not null default '[]',
+  total_amount numeric(12,2) not null default 0,
+  amount_in_words text,
+  payment_status text,
+  deleted_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create trigger runsheet_bills_set_updated_at
+  before update on runsheet_bills
+  for each row
+  execute function set_updated_at();
+
+create index runsheet_bills_deleted_at_idx on runsheet_bills (deleted_at);
+
+create table toll_bills (
+  id uuid primary key default gen_random_uuid(),
+  bill_no text,
+  bill_date date,
+  vendor_code text,
+  supplier_name text,
+  supplier_address text,
+  site_label text,
+  site_address text,
+  place_of_supply text,
+  gstin_na text,
+  gstin_number text,
+  reverse_charge text not null default 'YES' check (reverse_charge in ('YES', 'NO')),
+  period_from date,
+  period_to date,
+  hsn_sac text not null default '9965',
+  line_items jsonb not null default '[]',
+  total_amount numeric(12,2) not null default 0,
+  amount_in_words text,
+  payment_status text,
+  deleted_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create trigger toll_bills_set_updated_at
+  before update on toll_bills
+  for each row
+  execute function set_updated_at();
+
+create index toll_bills_deleted_at_idx on toll_bills (deleted_at);
+
+create table statement_of_bills (
+  id uuid primary key default gen_random_uuid(),
+  pmt_status text,
+  bill_no text,
+  bill_date date,
+  loading_date date,
+  lr_runsheet_no text,
+  tanker_no text,
+  from_location text,
+  to_location text,
+  product text,
+  party_name text,
+  loaded_qty numeric(12,2),
+  unloaded_qty numeric(12,2),
+  shortage_qty numeric(12,2),
+  rate_rs numeric(12,2),
+  bill_value numeric(12,2),
+  detention_charges numeric(12,2),
+  advance numeric(12,2),
+  advance_details text,
+  tds_amt numeric(12,2),
+  shortage_amt numeric(12,2),
+  commission_amt numeric(12,2),
+  amount_diff numeric(12,2),
+  amt_received numeric(12,2),
+  payment_status text,
+  payment_details text,
+  linked_bill_id uuid,
+  linked_bill_type text check (linked_bill_type in ('runsheet', 'toll')),
+  deleted_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create trigger statement_of_bills_set_updated_at
+  before update on statement_of_bills
+  for each row
+  execute function set_updated_at();
+
+create index statement_of_bills_deleted_at_idx on statement_of_bills (deleted_at);
+create index statement_of_bills_linked_bill_idx on statement_of_bills (linked_bill_id) where linked_bill_id is not null;
+
+alter table bill_option_pools enable row level security;
+
+create policy bill_option_pools_select_authenticated on bill_option_pools
+  for select
+  using (auth.role() = 'authenticated');
+
+create policy bill_option_pools_insert_admin_user on bill_option_pools
+  for insert
+  with check (current_user_role() in ('admin', 'user'));
+
+create policy bill_option_pools_update_admin_user on bill_option_pools
+  for update
+  using (current_user_role() in ('admin', 'user'))
+  with check (current_user_role() in ('admin', 'user'));
+
+alter table runsheet_bills enable row level security;
+
+create policy runsheet_bills_select_authenticated on runsheet_bills
+  for select
+  using (auth.role() = 'authenticated');
+
+create policy runsheet_bills_insert_admin_user on runsheet_bills
+  for insert
+  with check (current_user_role() in ('admin', 'user'));
+
+create policy runsheet_bills_update_admin_user on runsheet_bills
+  for update
+  using (current_user_role() in ('admin', 'user'))
+  with check (current_user_role() in ('admin', 'user'));
+
+alter table toll_bills enable row level security;
+
+create policy toll_bills_select_authenticated on toll_bills
+  for select
+  using (auth.role() = 'authenticated');
+
+create policy toll_bills_insert_admin_user on toll_bills
+  for insert
+  with check (current_user_role() in ('admin', 'user'));
+
+create policy toll_bills_update_admin_user on toll_bills
+  for update
+  using (current_user_role() in ('admin', 'user'))
+  with check (current_user_role() in ('admin', 'user'));
+
+alter table statement_of_bills enable row level security;
+
+create policy statement_of_bills_select_authenticated on statement_of_bills
+  for select
+  using (auth.role() = 'authenticated');
+
+create policy statement_of_bills_insert_admin_user on statement_of_bills
+  for insert
+  with check (current_user_role() in ('admin', 'user'));
+
+create policy statement_of_bills_update_admin_user on statement_of_bills
+  for update
+  using (current_user_role() in ('admin', 'user'))
+  with check (current_user_role() in ('admin', 'user'));
+
+insert into bill_option_pools (pool_type, label, metadata) values
+  ('vendor_code', '11037928', '{}'),
+  ('supplier', 'SHREE DATTA CARRIERS', '{"address": "C-214/215 STEEL CHAMBER TOWER\nPLOT NO.514, KALAMBOLI, NAVI MUMBAI 410 218"}'),
+  ('site', 'Koyali Terminal', '{"address": "KOYALI TERMINAL, GUJRAT", "hsnSac": ""}'),
+  ('site', 'LBP-Trombay', '{"address": "LBP TROMBAY\nNEAR TATA THERMAL PLANT , CORRI\nMUMBAI", "hsnSac": "3236"}'),
+  ('site', 'LBP-Mumbai', '{"address": "LBP MUMBAI\nNEAR TATA THERMAL PLANT , CORRIDOR\nMUMBAI", "hsnSac": "3267"}'),
+  ('site', 'LBP-Silvassa', '{"address": "LBP SILVASSA,IOCL\nPLOT NO 75/1,KARAJGAM,PO:AMBOLI\nSILVASSA, UT OF D&NH AND D&D", "hsnSac": "3136"}'),
+  ('site', 'LBP-Taloja', '{"address": "LBP TALOJA\nPLOT NO.T-20, MIDC, TALOJA\nNAVI MUMBAI", "hsnSac": "3240"}'),
+  ('site', 'Grease Plant Vashi', '{"address": "GREASE PLANT VASHI\nKUKSHET VILLAGE \nNAVI MUMBAI", "hsnSac": "3237"}'),
+  ('site', 'Ganesh Benzoplast', '{"address": "GANESH BENZOPLAST LIMITED\nNEAR JNPT LIQUID STORAGE AREA\nNAVI MUMBAI", "hsnSac": "32V2"}'),
+  ('gstin_na', 'Not Applicable', '{}'),
+  ('gstin', '27AAACI1681G1ZP', '{}'),
+  ('place_of_supply', 'Maharashtra', '{}');
