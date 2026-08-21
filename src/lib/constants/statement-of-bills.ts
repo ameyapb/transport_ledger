@@ -23,3 +23,7 @@ export const EXPORT_STATEMENT_OF_BILLS_FILE_BASENAME = "statement-of-bills";
 
 export const UPDATE_STATEMENT_OF_BILL_PAYMENT_ACTION_LOG_LABEL = "update_statement_of_bill_payment";
 export const UPDATE_STATEMENT_OF_BILL_PAYMENT_ERROR_WRITE_FAILED = "Could not update payment. Please try again.";
+
+export const DELETE_STATEMENT_OF_BILL_ROW_ACTION_LOG_LABEL = "delete_statement_of_bill_row";
+export const DELETE_STATEMENT_OF_BILL_ROW_ERROR_WRITE_FAILED = "Could not delete the row. Please try again.";
+export const DELETE_STATEMENT_OF_BILL_ROW_SUCCESS_MESSAGE = "Row deleted";
