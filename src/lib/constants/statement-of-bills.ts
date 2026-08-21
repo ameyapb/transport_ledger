@@ -20,3 +20,6 @@ export const EXPORT_STATEMENT_OF_BILLS_SUCCESS_CSV = "CSV file downloaded";
 export const EXPORT_STATEMENT_OF_BILLS_SUCCESS_JSON = "JSON file downloaded";
 export const EXPORT_STATEMENT_OF_BILLS_SUCCESS_COPY = "Copied for Excel/Sheets";
 export const EXPORT_STATEMENT_OF_BILLS_FILE_BASENAME = "statement-of-bills";
+
+export const UPDATE_STATEMENT_OF_BILL_PAYMENT_ACTION_LOG_LABEL = "update_statement_of_bill_payment";
+export const UPDATE_STATEMENT_OF_BILL_PAYMENT_ERROR_WRITE_FAILED = "Could not update payment. Please try again.";
