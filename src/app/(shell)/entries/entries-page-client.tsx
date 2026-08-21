@@ -228,7 +228,11 @@ export function EntriesPageClient({
           />
         </div>
       ) : (
-        <StatementOfBillsSection rows={statementOfBillRows} />
+        <StatementOfBillsSection
+          rows={statementOfBillRows}
+          currentUserRole={currentUserRole}
+          onRowAdded={() => router.refresh()}
+        />
       )}
 
       <ConfirmDeleteDialog

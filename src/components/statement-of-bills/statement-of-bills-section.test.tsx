@@ -1,6 +1,8 @@
 import { render, screen, fireEvent } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 import { StatementOfBillsSection } from "./statement-of-bills-section";
+import { USER_ROLE_ADMIN, USER_ROLE_OTHER } from "@/lib/constants/auth";
 import type { StatementOfBillRow } from "@/lib/supabase/queries/statement-of-bills";
 
 function buildRow(overrides: Partial<StatementOfBillRow>): StatementOfBillRow {
@@ -28,6 +30,7 @@ describe("StatementOfBillsSection", () => {
           buildRow({ id: "a", party_name: "Acme Traders" }),
           buildRow({ id: "b", party_name: "Beta Logistics" }),
         ]}
+        currentUserRole={null}
       />,
     );
 
@@ -38,5 +41,24 @@ describe("StatementOfBillsSection", () => {
 
     expect(screen.queryByText("Acme Traders")).not.toBeInTheDocument();
     expect(screen.getByText("Beta Logistics")).toBeInTheDocument();
+  });
+
+  it("shows the Add Row button for admin and user roles, hides it for other", () => {
+    const { rerender } = render(
+      <StatementOfBillsSection rows={[buildRow({ id: "a" })]} currentUserRole={USER_ROLE_ADMIN} />,
+    );
+    expect(screen.getByRole("button", { name: /add row/i })).toBeInTheDocument();
+
+    rerender(<StatementOfBillsSection rows={[buildRow({ id: "a" })]} currentUserRole={USER_ROLE_OTHER} />);
+    expect(screen.queryByRole("button", { name: /add row/i })).not.toBeInTheDocument();
+  });
+
+  it("opens the add row dialog when Add Row is clicked", async () => {
+    const user = userEvent.setup();
+    render(<StatementOfBillsSection rows={[buildRow({ id: "a" })]} currentUserRole={USER_ROLE_ADMIN} />);
+
+    await user.click(screen.getByRole("button", { name: /add row/i }));
+
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 });

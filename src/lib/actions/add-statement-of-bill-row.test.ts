@@ -4,7 +4,10 @@ import type { StatementOfBillColumnKey } from "@/lib/constants/statement-of-bill
 
 const mockSingle = vi.fn();
 const mockSelect = vi.fn(() => ({ single: mockSingle }));
-const mockInsert = vi.fn(() => ({ select: mockSelect }));
+const mockInsert = vi.fn((payload: Record<string, string | number | null>) => {
+  void payload;
+  return { select: mockSelect };
+});
 const mockFrom = vi.fn(() => ({ insert: mockInsert }));
 
 vi.mock("@/lib/supabase/server", () => ({
