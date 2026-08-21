@@ -6,3 +6,17 @@ export const ADD_STATEMENT_OF_BILL_ROW_DIALOG_SUBMIT_LABEL = "Add row";
 export const ADD_STATEMENT_OF_BILL_ROW_DIALOG_CANCEL_LABEL = "Cancel";
 export const ADD_STATEMENT_OF_BILL_ROW_BUTTON_LABEL = "+ Add Row";
 export const ADD_STATEMENT_OF_BILL_ROW_SUCCESS_MESSAGE = "Row added";
+
+export const EXPORT_STATEMENT_OF_BILLS_DIALOG_TITLE = "Export Statement of Bills";
+export const EXPORT_STATEMENT_OF_BILLS_DIALOG_DESCRIPTION =
+  "Exports act on the rows and columns currently shown in the table.";
+export const EXPORT_STATEMENT_OF_BILLS_BUTTON_LABEL = "Export";
+export const EXPORT_STATEMENT_OF_BILLS_CANCEL_LABEL = "Cancel";
+export const EXPORT_STATEMENT_OF_BILLS_ERROR_NO_COLUMNS = "No columns are visible to export. Enable at least one column.";
+export const EXPORT_STATEMENT_OF_BILLS_ERROR_XLSX_FAILED = "Could not generate the Excel file. Please try again.";
+export const EXPORT_STATEMENT_OF_BILLS_ERROR_COPY_FAILED = "Copy failed - downloaded as CSV instead";
+export const EXPORT_STATEMENT_OF_BILLS_SUCCESS_XLSX = "Excel file downloaded";
+export const EXPORT_STATEMENT_OF_BILLS_SUCCESS_CSV = "CSV file downloaded";
+export const EXPORT_STATEMENT_OF_BILLS_SUCCESS_JSON = "JSON file downloaded";
+export const EXPORT_STATEMENT_OF_BILLS_SUCCESS_COPY = "Copied for Excel/Sheets";
+export const EXPORT_STATEMENT_OF_BILLS_FILE_BASENAME = "statement-of-bills";
