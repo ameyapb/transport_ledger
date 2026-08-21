@@ -12,6 +12,7 @@ import { EntryFormDialog, type EntryFormLookups } from "@/components/entries/ent
 import { ExportColumnsDialog } from "@/components/entries/export-columns-dialog";
 import { ImportDataDialog } from "@/components/entries/import-data-dialog";
 import { EntriesPrintView } from "@/components/entries/entries-print-view";
+import { StatementOfBillsSection } from "@/components/statement-of-bills/statement-of-bills-section";
 import { fetchRtkmForRoute } from "@/lib/actions/fetch-rtkm-for-route";
 import { deleteShipment } from "@/lib/actions/delete-shipment";
 import { buildDefaultEntryFormValues } from "@/lib/constants/entry-form-defaults";
@@ -31,12 +32,14 @@ import {
   DEFAULT_VISIBLE_ENTRY_COLUMN_KEYS,
 } from "@/lib/constants/entries-filter";
 import type { ShipmentFormInput, ShipmentRow } from "@/lib/actions/save-shipment";
+import type { StatementOfBillRow } from "@/lib/supabase/queries/statement-of-bills";
 
 type EntriesPageClientProps = {
   initialShipments: ShipmentRow[];
   lookups: EntryFormLookups;
   lastEnteredBy: string | null;
   currentUserRole: UserRole | null;
+  statementOfBillRows: StatementOfBillRow[];
 };
 
 const ENTRIES_SUB_TABS = {
@@ -49,6 +52,7 @@ export function EntriesPageClient({
   lookups: initialLookups,
   lastEnteredBy,
   currentUserRole,
+  statementOfBillRows,
 }: EntriesPageClientProps) {
   const router = useRouter();
   const [lookups, setLookups] = useState(initialLookups);
@@ -224,7 +228,7 @@ export function EntriesPageClient({
           />
         </div>
       ) : (
-        <p className="p-8 text-muted-foreground">Coming in Phase 5.</p>
+        <StatementOfBillsSection rows={statementOfBillRows} />
       )}
 
       <ConfirmDeleteDialog

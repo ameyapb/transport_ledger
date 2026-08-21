@@ -82,15 +82,23 @@ const lookups = {
 };
 
 describe("EntriesPageClient entry type toggle", () => {
-  it("switches to Statement of Bills and shows the phase stub message when clicked", async () => {
+  it("switches to Statement of Bills and renders the Statement of Bills table", async () => {
     const shipments = [buildShipment({ id: "1" })];
     const user = userEvent.setup();
-    render(<EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} currentUserRole={USER_ROLE_ADMIN} />);
+    render(
+      <EntriesPageClient
+        initialShipments={shipments}
+        lookups={lookups}
+        lastEnteredBy={null}
+        currentUserRole={USER_ROLE_ADMIN}
+        statementOfBillRows={[]}
+      />,
+    );
 
     await user.click(screen.getByRole("tab", { name: /statement of bills/i }));
 
     expect(screen.getByRole("tab", { name: /statement of bills/i })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByText("Coming in Phase 5.")).toBeInTheDocument();
+    expect(screen.getByText(/no statement of bills rows/i)).toBeInTheDocument();
   });
 });
 
@@ -99,7 +107,7 @@ describe("EntriesPageClient row density", () => {
     const shipments = [buildShipment({ id: "1" })];
     const user = userEvent.setup();
     const { container } = render(
-      <EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} currentUserRole={USER_ROLE_ADMIN} />,
+      <EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} currentUserRole={USER_ROLE_ADMIN} statementOfBillRows={[]} />,
     );
 
     await user.click(screen.getByRole("button", { name: /^compact density$/i }));
@@ -117,7 +125,7 @@ describe("EntriesPageClient filtering", () => {
     ];
     const user = userEvent.setup();
     const { container } = render(
-      <EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} currentUserRole={USER_ROLE_ADMIN} />,
+      <EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} currentUserRole={USER_ROLE_ADMIN} statementOfBillRows={[]} />,
     );
     const table = within(getVisibleTable(container));
 
@@ -137,7 +145,7 @@ describe("EntriesPageClient filtering", () => {
     ];
     const user = userEvent.setup();
     const { container } = render(
-      <EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} currentUserRole={USER_ROLE_ADMIN} />,
+      <EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} currentUserRole={USER_ROLE_ADMIN} statementOfBillRows={[]} />,
     );
     const table = within(getVisibleTable(container));
 
@@ -156,7 +164,7 @@ describe("EntriesPageClient edit flow", () => {
     const shipments = [buildShipment({ id: "1", vehicle_no: "MH01AB1234" })];
     const user = userEvent.setup();
     const { container } = render(
-      <EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} currentUserRole={USER_ROLE_ADMIN} />,
+      <EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} currentUserRole={USER_ROLE_ADMIN} statementOfBillRows={[]} />,
     );
     const table = within(getVisibleTable(container));
 
@@ -176,7 +184,7 @@ describe("EntriesPageClient view flow", () => {
     const shipments = [buildShipment({ id: "1", vehicle_no: "MH01AB1234" })];
     const user = userEvent.setup();
     const { container } = render(
-      <EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} currentUserRole={USER_ROLE_ADMIN} />,
+      <EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} currentUserRole={USER_ROLE_ADMIN} statementOfBillRows={[]} />,
     );
     const table = within(getVisibleTable(container));
 
@@ -194,7 +202,7 @@ describe("EntriesPageClient delete flow", () => {
     const shipments = [buildShipment({ id: "1", vehicle_no: "MH01AB1234" })];
     const user = userEvent.setup();
     const { container } = render(
-      <EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} currentUserRole={USER_ROLE_ADMIN} />,
+      <EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} currentUserRole={USER_ROLE_ADMIN} statementOfBillRows={[]} />,
     );
     const table = within(getVisibleTable(container));
 
@@ -213,7 +221,7 @@ describe("EntriesPageClient delete flow", () => {
     const shipments = [buildShipment({ id: "1", vehicle_no: "MH01AB1234" })];
     const user = userEvent.setup();
     const { container } = render(
-      <EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} currentUserRole={USER_ROLE_ADMIN} />,
+      <EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} currentUserRole={USER_ROLE_ADMIN} statementOfBillRows={[]} />,
     );
     const table = within(getVisibleTable(container));
 
@@ -229,7 +237,7 @@ describe("EntriesPageClient export/import dialogs", () => {
   it("opens the Export Columns dialog from the header Export button", async () => {
     const shipments = [buildShipment({ id: "1" })];
     const user = userEvent.setup();
-    render(<EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} currentUserRole={USER_ROLE_ADMIN} />);
+    render(<EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} currentUserRole={USER_ROLE_ADMIN} statementOfBillRows={[]} />);
 
     await user.click(screen.getByRole("button", { name: /export/i }));
 
@@ -239,7 +247,7 @@ describe("EntriesPageClient export/import dialogs", () => {
   it("opens the Import Data dialog from the header Import button", async () => {
     const shipments = [buildShipment({ id: "1" })];
     const user = userEvent.setup();
-    render(<EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} currentUserRole={USER_ROLE_ADMIN} />);
+    render(<EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} currentUserRole={USER_ROLE_ADMIN} statementOfBillRows={[]} />);
 
     await user.click(screen.getByRole("button", { name: /import data/i }));
 
@@ -253,7 +261,7 @@ describe("EntriesPageClient export/import dialogs", () => {
     ];
     const user = userEvent.setup();
     const { container } = render(
-      <EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} currentUserRole={USER_ROLE_ADMIN} />,
+      <EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} currentUserRole={USER_ROLE_ADMIN} statementOfBillRows={[]} />,
     );
     const table = within(getVisibleTable(container));
 
@@ -274,7 +282,7 @@ describe("EntriesPageClient export/import dialogs", () => {
       buildShipment({ id: "2", vehicle_no: "MH02ZZ9999" }),
     ];
     const user = userEvent.setup();
-    render(<EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} currentUserRole={USER_ROLE_ADMIN} />);
+    render(<EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} currentUserRole={USER_ROLE_ADMIN} statementOfBillRows={[]} />);
 
     expect(screen.queryByText("Export filter active")).not.toBeInTheDocument();
 
@@ -292,7 +300,7 @@ describe("EntriesPageClient export/import dialogs", () => {
     ];
     const user = userEvent.setup();
     const { container } = render(
-      <EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} currentUserRole={USER_ROLE_ADMIN} />,
+      <EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} currentUserRole={USER_ROLE_ADMIN} statementOfBillRows={[]} />,
     );
     const table = within(getVisibleTable(container));
 
@@ -313,7 +321,7 @@ describe("EntriesPageClient export/import dialogs", () => {
     const shipments = [buildShipment({ id: "1", vehicle_no: "MH01AB1234" })];
     const user = userEvent.setup();
     const { container } = render(
-      <EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} currentUserRole={USER_ROLE_ADMIN} />,
+      <EntriesPageClient initialShipments={shipments} lookups={lookups} lastEnteredBy={null} currentUserRole={USER_ROLE_ADMIN} statementOfBillRows={[]} />,
     );
 
     await user.click(screen.getByRole("button", { name: /export/i }));

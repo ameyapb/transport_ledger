@@ -1,0 +1,42 @@
+import { render, screen, fireEvent } from "@testing-library/react";
+import { beforeEach, describe, expect, it } from "vitest";
+import { StatementOfBillsSection } from "./statement-of-bills-section";
+import type { StatementOfBillRow } from "@/lib/supabase/queries/statement-of-bills";
+
+function buildRow(overrides: Partial<StatementOfBillRow>): StatementOfBillRow {
+  return {
+    id: "row-1", pmt_status: null, bill_no: "IOCL-100", bill_date: "2026-01-10",
+    loading_date: "2026-01-08", lr_runsheet_no: null, tanker_no: "MH-01-AB-1234",
+    from_location: "Vashi", to_location: "Pune", product: "Diesel", party_name: "Acme Traders",
+    loaded_qty: 100, unloaded_qty: 98, shortage_qty: 2, rate_rs: 50, bill_value: 5000,
+    detention_charges: 0, advance: 0, advance_details: null, tds_amt: 0, shortage_amt: 100,
+    commission_amt: 0, amount_diff: 0, amt_received: 0, payment_status: "Payment Pending",
+    payment_details: null, linked_bill_id: null, linked_bill_type: null,
+    ...overrides,
+  };
+}
+
+describe("StatementOfBillsSection", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it("renders rows from the table and filters them by search", () => {
+    render(
+      <StatementOfBillsSection
+        rows={[
+          buildRow({ id: "a", party_name: "Acme Traders" }),
+          buildRow({ id: "b", party_name: "Beta Logistics" }),
+        ]}
+      />,
+    );
+
+    expect(screen.getByText("Acme Traders")).toBeInTheDocument();
+    expect(screen.getByText("Beta Logistics")).toBeInTheDocument();
+
+    fireEvent.change(screen.getByPlaceholderText(/search/i), { target: { value: "beta" } });
+
+    expect(screen.queryByText("Acme Traders")).not.toBeInTheDocument();
+    expect(screen.getByText("Beta Logistics")).toBeInTheDocument();
+  });
+});
