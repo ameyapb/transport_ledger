@@ -497,6 +497,7 @@ create table statement_of_bills (
   payment_details text,
   linked_bill_id uuid,
   linked_bill_type text check (linked_bill_type in ('runsheet', 'toll')),
+  source_line_item_id text,
   deleted_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -509,6 +510,8 @@ create trigger statement_of_bills_set_updated_at
 
 create index statement_of_bills_deleted_at_idx on statement_of_bills (deleted_at);
 create index statement_of_bills_linked_bill_idx on statement_of_bills (linked_bill_id) where linked_bill_id is not null;
+create index statement_of_bills_source_line_item_idx on statement_of_bills (linked_bill_id, source_line_item_id)
+  where linked_bill_id is not null and source_line_item_id is not null;
 
 alter table bill_option_pools enable row level security;
 
