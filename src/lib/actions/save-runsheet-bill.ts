@@ -7,13 +7,8 @@ import { hasRole } from "@/lib/auth/has-role";
 import { USER_ROLE_ADMIN, USER_ROLE_USER } from "@/lib/constants/auth";
 import { NOT_AUTHORIZED_ERROR } from "@/lib/constants/shipment";
 import { amountInWords } from "@/lib/amount-in-words";
-import {
-  RUNSHEET_BILL_VALIDATION_ERROR_MISSING_IDENTIFIER,
-  RUNSHEET_BILL_VALIDATION_ERROR_MISSING_LINE_ITEM,
-  RUNSHEET_BILL_VALIDATION_ERROR_MISSING_SUPPLIER,
-  SAVE_RUNSHEET_BILL_ACTION_LOG_LABEL,
-  SAVE_RUNSHEET_BILL_ERROR_WRITE_FAILED,
-} from "@/lib/constants/runsheet-bill";
+import { SAVE_RUNSHEET_BILL_ACTION_LOG_LABEL, SAVE_RUNSHEET_BILL_ERROR_WRITE_FAILED } from "@/lib/constants/runsheet-bill";
+import { validateRunsheetBillInput } from "@/lib/runsheet-bill-validation";
 import { STATEMENT_OF_BILLS_TABLE } from "@/lib/supabase/queries/statement-of-bills";
 
 const RUNSHEET_BILLS_TABLE = "runsheet_bills";
@@ -41,22 +36,6 @@ export type RunsheetBillInput = {
 };
 
 export type SaveRunsheetBillResult = { success: true; id: string } | { success: false; error: string };
-
-export function validateRunsheetBillInput(input: RunsheetBillInput): string | null {
-  if (input.ioclBillNumber.trim().length === 0 && input.billNo.trim().length === 0) {
-    return RUNSHEET_BILL_VALIDATION_ERROR_MISSING_IDENTIFIER;
-  }
-  if (input.supplierName.trim().length === 0) {
-    return RUNSHEET_BILL_VALIDATION_ERROR_MISSING_SUPPLIER;
-  }
-  const hasValidLineItem = input.lineItems.some(
-    (item) => item.description.trim().length > 0 && Number(item.amount) !== 0,
-  );
-  if (!hasValidLineItem) {
-    return RUNSHEET_BILL_VALIDATION_ERROR_MISSING_LINE_ITEM;
-  }
-  return null;
-}
 
 export function buildRunsheetBillColumns(input: RunsheetBillInput) {
   const totalAmount = input.lineItems.reduce((sum, item) => sum + Number(item.amount || 0), 0);
