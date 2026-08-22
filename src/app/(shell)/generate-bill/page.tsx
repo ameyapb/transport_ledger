@@ -22,7 +22,7 @@ export default function GenerateBillPage() {
     <div className="flex flex-col gap-6 p-8">
       <h1 className="text-2xl font-semibold">{GENERATE_BILL_PAGE_TITLE}</h1>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <Link href="/generate-bill/runsheet-bill/new">
+        <Link href="/generate-bill/runsheet-bill">
           <Card className="flex h-32 items-center justify-center p-4 text-center font-medium transition-colors hover:bg-accent">
             {GENERATE_BILL_TILE_RUNSHEET_TITLE}
           </Card>
