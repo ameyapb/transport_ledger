@@ -12,3 +12,7 @@ export const UPDATE_RUNSHEET_BILL_PAYMENT_SUCCESS_MESSAGE = "Payment status upda
 export const DELETE_RUNSHEET_BILL_ACTION_LOG_LABEL = "delete_runsheet_bill";
 export const DELETE_RUNSHEET_BILL_ERROR_WRITE_FAILED = "Could not delete the bill. Please try again.";
 export const DELETE_RUNSHEET_BILL_SUCCESS_MESSAGE = "Bill deleted";
+
+export const EXPORT_RUNSHEET_BILL_ERROR_XLSX_FAILED = "Could not generate the Excel file. Please try again.";
+export const EXPORT_RUNSHEET_BILL_SUCCESS_XLSX = "Excel file downloaded";
+export const EXPORT_RUNSHEET_BILL_FILE_BASENAME = "runsheet-bill";
