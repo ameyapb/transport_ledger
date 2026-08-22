@@ -44,4 +44,12 @@ describe("RunsheetBillListTable", () => {
     rerender(<RunsheetBillListTable rows={ROWS} currentUserRole={USER_ROLE_ADMIN} onRowChanged={vi.fn()} />);
     expect(screen.getByRole("combobox")).toBeInTheDocument();
   });
+
+  it("shows the delete button only for admin", () => {
+    const { rerender } = render(<RunsheetBillListTable rows={ROWS} currentUserRole={null} onRowChanged={vi.fn()} />);
+    expect(screen.queryByRole("button", { name: /delete/i })).not.toBeInTheDocument();
+
+    rerender(<RunsheetBillListTable rows={ROWS} currentUserRole={USER_ROLE_ADMIN} onRowChanged={vi.fn()} />);
+    expect(screen.getByRole("button", { name: /delete/i })).toBeInTheDocument();
+  });
 });
