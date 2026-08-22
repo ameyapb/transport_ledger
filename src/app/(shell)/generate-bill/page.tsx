@@ -11,7 +11,6 @@ import {
 } from "@/lib/constants/generate-bill";
 
 const DISABLED_TILE_TITLES = [
-  GENERATE_BILL_TILE_TOLL_TITLE,
   GENERATE_BILL_TILE_MANUAL_TITLE,
   GENERATE_BILL_TILE_ALL_BILLS_TITLE,
   GENERATE_BILL_TILE_EXPORT_TITLE,
@@ -25,6 +24,11 @@ export default function GenerateBillPage() {
         <Link href="/generate-bill/runsheet-bill">
           <Card className="flex h-32 items-center justify-center p-4 text-center font-medium transition-colors hover:bg-accent">
             {GENERATE_BILL_TILE_RUNSHEET_TITLE}
+          </Card>
+        </Link>
+        <Link href="/generate-bill/toll-bill/new">
+          <Card className="flex h-32 items-center justify-center p-4 text-center font-medium transition-colors hover:bg-accent">
+            {GENERATE_BILL_TILE_TOLL_TITLE}
           </Card>
         </Link>
         {DISABLED_TILE_TITLES.map((title) => (
