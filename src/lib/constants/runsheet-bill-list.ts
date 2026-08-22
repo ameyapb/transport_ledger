@@ -8,3 +8,7 @@ export const RUNSHEET_BILL_LIST_STATEMENT_OF_BILLS_SHORTCUT_LABEL = "View in Sta
 export const UPDATE_RUNSHEET_BILL_PAYMENT_ACTION_LOG_LABEL = "update_runsheet_bill_payment";
 export const UPDATE_RUNSHEET_BILL_PAYMENT_ERROR_WRITE_FAILED = "Could not update payment status. Please try again.";
 export const UPDATE_RUNSHEET_BILL_PAYMENT_SUCCESS_MESSAGE = "Payment status updated.";
+
+export const DELETE_RUNSHEET_BILL_ACTION_LOG_LABEL = "delete_runsheet_bill";
+export const DELETE_RUNSHEET_BILL_ERROR_WRITE_FAILED = "Could not delete the bill. Please try again.";
+export const DELETE_RUNSHEET_BILL_SUCCESS_MESSAGE = "Bill deleted";
