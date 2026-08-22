@@ -28,3 +28,9 @@ export const RUNSHEET_BILL_VALIDATION_ERROR_MISSING_LINE_ITEM =
 export function buildRunsheetBillAutoDescription(siteLabel: string, formattedPeriod: string): string {
   return `${siteLabel} Transport  BILL for the period of  ${formattedPeriod}`;
 }
+
+export const SAVE_RUNSHEET_BILL_ACTION_LOG_LABEL = "save_runsheet_bill";
+export const SAVE_RUNSHEET_BILL_ERROR_WRITE_FAILED = "Could not save the bill. Please try again.";
+export const UPDATE_RUNSHEET_BILL_ACTION_LOG_LABEL = "update_runsheet_bill";
+export const UPDATE_RUNSHEET_BILL_ERROR_WRITE_FAILED = "Could not update the bill. Please try again.";
+export const UPDATE_RUNSHEET_BILL_ERROR_NOT_FOUND = "Runsheet bill not found or already deleted.";
