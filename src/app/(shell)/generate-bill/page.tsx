@@ -26,7 +26,7 @@ export default function GenerateBillPage() {
             {GENERATE_BILL_TILE_RUNSHEET_TITLE}
           </Card>
         </Link>
-        <Link href="/generate-bill/toll-bill/new">
+        <Link href="/generate-bill/toll-bill">
           <Card className="flex h-32 items-center justify-center p-4 text-center font-medium transition-colors hover:bg-accent">
             {GENERATE_BILL_TILE_TOLL_TITLE}
           </Card>

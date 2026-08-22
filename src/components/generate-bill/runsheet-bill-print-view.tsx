@@ -1,7 +1,7 @@
 import { amountInWords } from "@/lib/amount-in-words";
 import { formatCurrency } from "@/lib/format-currency";
 import { formatDisplayDate } from "@/lib/format-date";
-import { formatRunsheetBillPeriod } from "@/lib/runsheet-bill/format-runsheet-bill-period";
+import { formatBillPeriod } from "@/lib/bill-period";
 import type { RunsheetBillRecord } from "@/lib/supabase/queries/runsheet-bill-by-id";
 
 const RUNSHEET_BILL_PRINT_VIEW_HEADING = "INVOICE";
@@ -45,7 +45,7 @@ export function RunsheetBillPrintView({ record }: RunsheetBillPrintViewProps) {
           <div data-testid="print-view-iocl-gstin">GSTIN: {record.gstin_number}</div>
           <div>Place of Supply: {record.place_of_supply}</div>
           <div>HSN/SAC: {record.hsn_sac}</div>
-          <div>Period: {formatRunsheetBillPeriod(record.period_from, record.period_to)}</div>
+          <div>Period: {formatBillPeriod(record.period_from, record.period_to)}</div>
           <div>Reverse Charge Applicable: {record.reverse_charge}</div>
         </div>
       </div>

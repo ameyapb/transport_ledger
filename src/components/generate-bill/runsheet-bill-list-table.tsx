@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { bucketBillingStatus, BILLING_STATUS_BADGE_VARIANT, BILLING_STATUS_LABEL } from "@/lib/constants/status";
 import { formatCurrency } from "@/lib/format-currency";
 import { formatDisplayDate } from "@/lib/format-date";
-import { formatRunsheetBillPeriod } from "@/lib/runsheet-bill/format-runsheet-bill-period";
+import { formatBillPeriod } from "@/lib/bill-period";
 import {
   RUNSHEET_BILL_LIST_EDIT_LABEL,
   RUNSHEET_BILL_LIST_EMPTY_STATE_MESSAGE,
@@ -65,7 +65,7 @@ export function RunsheetBillListTable({ rows, currentUserRole, onRowChanged }: R
                   <TableCell>{formatDisplayDate(row.bill_date)}</TableCell>
                   <TableCell>{row.supplier_name ?? ""}</TableCell>
                   <TableCell>{row.site_label ?? ""}</TableCell>
-                  <TableCell>{formatRunsheetBillPeriod(row.period_from, row.period_to)}</TableCell>
+                  <TableCell>{formatBillPeriod(row.period_from, row.period_to)}</TableCell>
                   <TableCellMono className="text-right">{formatCurrency(row.total_amount)}</TableCellMono>
                   <TableCell>
                     <StatusBadge status={row.payment_status} />

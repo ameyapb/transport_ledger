@@ -3,7 +3,7 @@
 import ExcelJS from "exceljs";
 import { amountInWords } from "@/lib/amount-in-words";
 import { formatDisplayDate } from "@/lib/format-date";
-import { formatRunsheetBillPeriod } from "@/lib/runsheet-bill/format-runsheet-bill-period";
+import { formatBillPeriod } from "@/lib/bill-period";
 import type { RunsheetBillRecord } from "@/lib/supabase/queries/runsheet-bill-by-id";
 
 const EXPORT_WORKSHEET_NAME = "Runsheet Bill";
@@ -28,7 +28,7 @@ function metadataRows(record: RunsheetBillRecord): [string, string][] {
     ["GSTIN Number", record.gstin_number ?? ""],
     ["Reverse Charge Applicable", record.reverse_charge],
     ["Place of Supply", record.place_of_supply ?? ""],
-    ["Period", formatRunsheetBillPeriod(record.period_from, record.period_to)],
+    ["Period", formatBillPeriod(record.period_from, record.period_to)],
     ["HSN/SAC", record.hsn_sac ?? ""],
   ];
 }

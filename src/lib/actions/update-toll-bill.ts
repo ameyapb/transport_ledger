@@ -15,8 +15,8 @@ import {
 import { buildTollBillColumns, validateTollBillInput, type TollBillInput } from "@/lib/toll-bill-shared";
 import { diffTollBillLineItems } from "@/lib/toll-bill/diff-toll-bill-line-items";
 import { STATEMENT_OF_BILLS_TABLE } from "@/lib/supabase/queries/statement-of-bills";
+import { TOLL_BILLS_TABLE } from "@/lib/supabase/queries/toll-bills";
 
-const TOLL_BILLS_TABLE = "toll_bills";
 const TOLL_BILL_WRITE_ALLOWED_ROLES = [USER_ROLE_ADMIN, USER_ROLE_USER] as const;
 
 export type UpdateTollBillResult = { success: true } | { success: false; error: string };
