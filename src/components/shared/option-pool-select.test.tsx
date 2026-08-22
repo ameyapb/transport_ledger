@@ -117,4 +117,18 @@ describe("OptionPoolSelect", () => {
 
     expect(screen.getByLabelText("Save for Future Bills")).toBeChecked();
   });
+
+  it("displays a use-once value in the closed trigger even though it was never added to options", () => {
+    render(
+      <OptionPoolSelect
+        poolType="vendor_code"
+        options={[]}
+        value={{ label: "99999999", metadata: {} }}
+        onChange={vi.fn()}
+        onOptionAdded={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("combobox")).toHaveTextContent("99999999");
+  });
 });

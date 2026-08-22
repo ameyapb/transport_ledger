@@ -162,14 +162,19 @@ export function OptionPoolSelect({
     );
   }
 
+  const isValueOutsidePool = value !== null && !options.some((option) => option.label === value.label);
+  const onceOnlyOption: BillOptionPoolRow | null =
+    isValueOutsidePool && value ? { id: "once-only-value", pool_type: poolType, label: value.label, metadata: value.metadata } : null;
+  const renderedOptions = onceOnlyOption ? [onceOnlyOption, ...options] : options;
+
   return (
     <Select value={value?.label ?? ""} onValueChange={handleSelectChange} disabled={disabled}>
       <SelectTrigger>
         <SelectValue placeholder="Select..." />
       </SelectTrigger>
       <SelectContent>
-        {options.map((option) => (
-          <SelectItem key={option.id} value={option.label}>
+        {renderedOptions.map((option) => (
+          <SelectItem key={option.label} value={option.label}>
             {option.label}
           </SelectItem>
         ))}
