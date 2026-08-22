@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { RunsheetBillListTable } from "@/components/generate-bill/runsheet-bill-list-table";
+import { RunsheetBillListSection } from "@/components/generate-bill/runsheet-bill-list-section";
 import { getActiveRunsheetBills } from "@/lib/supabase/queries/runsheet-bills";
+import { getCurrentProfile } from "@/lib/auth/get-current-profile";
 import { RUNSHEET_BILL_LIST_NEW_BILL_LABEL, RUNSHEET_BILL_LIST_PAGE_TITLE } from "@/lib/constants/runsheet-bill-list";
 
 export default async function RunsheetBillListPage() {
-  const rows = await getActiveRunsheetBills();
+  const [rows, profile] = await Promise.all([getActiveRunsheetBills(), getCurrentProfile()]);
 
   return (
     <div className="flex flex-col gap-4 p-8">
@@ -15,7 +16,7 @@ export default async function RunsheetBillListPage() {
           <Button>{RUNSHEET_BILL_LIST_NEW_BILL_LABEL}</Button>
         </Link>
       </div>
-      <RunsheetBillListTable rows={rows} />
+      <RunsheetBillListSection rows={rows} currentUserRole={profile?.role ?? null} />
     </div>
   );
 }

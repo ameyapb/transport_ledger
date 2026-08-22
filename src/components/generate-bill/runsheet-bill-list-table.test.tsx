@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { RunsheetBillListTable } from "./runsheet-bill-list-table";
+import { USER_ROLE_ADMIN } from "@/lib/constants/auth";
 import type { RunsheetBillListRow } from "@/lib/supabase/queries/runsheet-bills";
 
 const ROWS: RunsheetBillListRow[] = [
@@ -20,12 +21,12 @@ const ROWS: RunsheetBillListRow[] = [
 
 describe("RunsheetBillListTable", () => {
   it("renders the empty state when there are no rows", () => {
-    render(<RunsheetBillListTable rows={[]} />);
+    render(<RunsheetBillListTable rows={[]} currentUserRole={null} onRowChanged={vi.fn()} />);
     expect(screen.getByText("No Runsheet Bills yet.")).toBeInTheDocument();
   });
 
   it("renders a row with formatted period, currency, and an Edit link to the 3A edit route", () => {
-    render(<RunsheetBillListTable rows={ROWS} />);
+    render(<RunsheetBillListTable rows={ROWS} currentUserRole={null} onRowChanged={vi.fn()} />);
 
     expect(screen.getByText("IOCL-1")).toBeInTheDocument();
     expect(screen.getByText("SHREE DATTA CARRIERS")).toBeInTheDocument();
@@ -34,5 +35,13 @@ describe("RunsheetBillListTable", () => {
 
     const editLink = screen.getByRole("link", { name: "Edit" });
     expect(editLink).toHaveAttribute("href", "/generate-bill/runsheet-bill/bill-1/edit");
+  });
+
+  it("shows the payment control for admin/user roles and hides it otherwise", () => {
+    const { rerender } = render(<RunsheetBillListTable rows={ROWS} currentUserRole={null} onRowChanged={vi.fn()} />);
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+
+    rerender(<RunsheetBillListTable rows={ROWS} currentUserRole={USER_ROLE_ADMIN} onRowChanged={vi.fn()} />);
+    expect(screen.getByRole("combobox")).toBeInTheDocument();
   });
 });

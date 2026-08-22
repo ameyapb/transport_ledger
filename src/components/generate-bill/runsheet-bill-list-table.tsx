@@ -8,6 +8,8 @@ import { formatCurrency } from "@/lib/format-currency";
 import { formatDisplayDate } from "@/lib/format-date";
 import { formatRunsheetBillPeriod } from "@/lib/runsheet-bill/format-runsheet-bill-period";
 import { RUNSHEET_BILL_LIST_EDIT_LABEL, RUNSHEET_BILL_LIST_EMPTY_STATE_MESSAGE } from "@/lib/constants/runsheet-bill-list";
+import { USER_ROLE_ADMIN, USER_ROLE_USER, type UserRole } from "@/lib/constants/auth";
+import { RunsheetBillUpdatePaymentControl } from "@/components/generate-bill/runsheet-bill-update-payment-control";
 import type { RunsheetBillListRow } from "@/lib/supabase/queries/runsheet-bills";
 
 const RUNSHEET_BILL_LIST_COLUMN_COUNT = 9;
@@ -19,9 +21,12 @@ function StatusBadge({ status }: { status: string | null }) {
 
 type RunsheetBillListTableProps = {
   rows: RunsheetBillListRow[];
+  currentUserRole: UserRole | null;
+  onRowChanged: () => void;
 };
 
-export function RunsheetBillListTable({ rows }: RunsheetBillListTableProps) {
+export function RunsheetBillListTable({ rows, currentUserRole, onRowChanged }: RunsheetBillListTableProps) {
+  const canUpdatePayment = currentUserRole === USER_ROLE_ADMIN || currentUserRole === USER_ROLE_USER;
   return (
     <div className="border border-border bg-card">
       <div className="overflow-x-auto">
@@ -60,9 +65,14 @@ export function RunsheetBillListTable({ rows }: RunsheetBillListTableProps) {
                     <StatusBadge status={row.payment_status} />
                   </TableCell>
                   <TableCell className="text-right">
-                    <Link href={`/generate-bill/runsheet-bill/${row.id}/edit`} className="text-sm text-primary hover:underline">
-                      {RUNSHEET_BILL_LIST_EDIT_LABEL}
-                    </Link>
+                    <div className="flex items-center justify-end gap-2">
+                      {canUpdatePayment && (
+                        <RunsheetBillUpdatePaymentControl billId={row.id} onUpdated={onRowChanged} />
+                      )}
+                      <Link href={`/generate-bill/runsheet-bill/${row.id}/edit`} className="text-sm text-primary hover:underline">
+                        {RUNSHEET_BILL_LIST_EDIT_LABEL}
+                      </Link>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))
