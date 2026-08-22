@@ -7,7 +7,11 @@ import { bucketBillingStatus, BILLING_STATUS_BADGE_VARIANT, BILLING_STATUS_LABEL
 import { formatCurrency } from "@/lib/format-currency";
 import { formatDisplayDate } from "@/lib/format-date";
 import { formatRunsheetBillPeriod } from "@/lib/runsheet-bill/format-runsheet-bill-period";
-import { RUNSHEET_BILL_LIST_EDIT_LABEL, RUNSHEET_BILL_LIST_EMPTY_STATE_MESSAGE } from "@/lib/constants/runsheet-bill-list";
+import {
+  RUNSHEET_BILL_LIST_EDIT_LABEL,
+  RUNSHEET_BILL_LIST_EMPTY_STATE_MESSAGE,
+  RUNSHEET_BILL_LIST_VIEW_PRINT_LABEL,
+} from "@/lib/constants/runsheet-bill-list";
 import { USER_ROLE_ADMIN, USER_ROLE_USER, type UserRole } from "@/lib/constants/auth";
 import { RunsheetBillUpdatePaymentControl } from "@/components/generate-bill/runsheet-bill-update-payment-control";
 import { RunsheetBillDeleteButton } from "@/components/generate-bill/runsheet-bill-delete-button";
@@ -78,6 +82,9 @@ export function RunsheetBillListTable({ rows, currentUserRole, onRowChanged }: R
                           onDeleted={onRowChanged}
                         />
                       )}
+                      <Link href={`/generate-bill/runsheet-bill/${row.id}/print`} className="text-sm text-primary hover:underline">
+                        {RUNSHEET_BILL_LIST_VIEW_PRINT_LABEL}
+                      </Link>
                       <Link href={`/generate-bill/runsheet-bill/${row.id}/edit`} className="text-sm text-primary hover:underline">
                         {RUNSHEET_BILL_LIST_EDIT_LABEL}
                       </Link>

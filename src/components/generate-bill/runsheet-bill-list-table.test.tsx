@@ -52,4 +52,11 @@ describe("RunsheetBillListTable", () => {
     rerender(<RunsheetBillListTable rows={ROWS} currentUserRole={USER_ROLE_ADMIN} onRowChanged={vi.fn()} />);
     expect(screen.getByRole("button", { name: /delete/i })).toBeInTheDocument();
   });
+
+  it("renders a View/Print link to the print route", () => {
+    render(<RunsheetBillListTable rows={ROWS} currentUserRole={null} onRowChanged={vi.fn()} />);
+
+    const printLink = screen.getByRole("link", { name: "View / Print" });
+    expect(printLink).toHaveAttribute("href", "/generate-bill/runsheet-bill/bill-1/print");
+  });
 });
