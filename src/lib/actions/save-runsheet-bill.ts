@@ -6,9 +6,8 @@ import { getCurrentProfile } from "@/lib/auth/get-current-profile";
 import { hasRole } from "@/lib/auth/has-role";
 import { USER_ROLE_ADMIN, USER_ROLE_USER } from "@/lib/constants/auth";
 import { NOT_AUTHORIZED_ERROR } from "@/lib/constants/shipment";
-import { amountInWords } from "@/lib/amount-in-words";
 import { SAVE_RUNSHEET_BILL_ACTION_LOG_LABEL, SAVE_RUNSHEET_BILL_ERROR_WRITE_FAILED } from "@/lib/constants/runsheet-bill";
-import { validateRunsheetBillInput } from "@/lib/runsheet-bill-validation";
+import { buildRunsheetBillColumns, validateRunsheetBillInput } from "@/lib/runsheet-bill-shared";
 import { STATEMENT_OF_BILLS_TABLE } from "@/lib/supabase/queries/statement-of-bills";
 
 const RUNSHEET_BILLS_TABLE = "runsheet_bills";
@@ -36,37 +35,6 @@ export type RunsheetBillInput = {
 };
 
 export type SaveRunsheetBillResult = { success: true; id: string } | { success: false; error: string };
-
-export function buildRunsheetBillColumns(input: RunsheetBillInput) {
-  const totalAmount = input.lineItems.reduce((sum, item) => sum + Number(item.amount || 0), 0);
-  const lineItemsJson = input.lineItems.map((item, index) => ({
-    id: `${index + 1}`,
-    srNo: index + 1,
-    description: item.description.trim(),
-    amount: Number(item.amount || 0),
-  }));
-
-  return {
-    iocl_bill_number: input.ioclBillNumber.trim() || null,
-    bill_date: input.date || null,
-    vendor_code: input.vendorCode.trim() || null,
-    bill_no: input.billNo.trim() || null,
-    supplier_name: input.supplierName.trim(),
-    supplier_address: input.supplierAddress.trim() || null,
-    site_label: input.siteLabel.trim() || null,
-    site_address: input.siteAddress.trim() || null,
-    gstin_na: input.gstinNa.trim() || null,
-    gstin_number: input.gstinNumber.trim() || null,
-    reverse_charge: input.reverseCharge,
-    place_of_supply: input.placeOfSupply.trim() || null,
-    period_from: input.periodFrom || null,
-    period_to: input.periodTo || null,
-    hsn_sac: input.hsnSac.trim() || null,
-    line_items: lineItemsJson,
-    total_amount: totalAmount,
-    amount_in_words: amountInWords(totalAmount),
-  };
-}
 
 export async function saveRunsheetBill(input: RunsheetBillInput): Promise<SaveRunsheetBillResult> {
   const validationError = validateRunsheetBillInput(input);

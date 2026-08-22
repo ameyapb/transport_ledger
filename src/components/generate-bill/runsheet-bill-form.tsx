@@ -11,7 +11,7 @@ import { OptionPoolSelect, type OptionPoolSelectValue } from "@/components/share
 import { RunsheetBillLineItems, type RunsheetBillLineItemState } from "./runsheet-bill-line-items";
 import { saveRunsheetBill, type RunsheetBillInput } from "@/lib/actions/save-runsheet-bill";
 import { updateRunsheetBill } from "@/lib/actions/update-runsheet-bill";
-import { validateRunsheetBillInput } from "@/lib/runsheet-bill-validation";
+import { validateRunsheetBillInput } from "@/lib/runsheet-bill-shared";
 import { amountInWords } from "@/lib/amount-in-words";
 import { formatCurrency } from "@/lib/format-currency";
 import { formatDisplayDate } from "@/lib/format-date";

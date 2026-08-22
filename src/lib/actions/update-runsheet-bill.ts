@@ -11,8 +11,8 @@ import {
   UPDATE_RUNSHEET_BILL_ERROR_WRITE_FAILED,
 } from "@/lib/constants/runsheet-bill";
 import { STATEMENT_OF_BILLS_TABLE } from "@/lib/supabase/queries/statement-of-bills";
-import { validateRunsheetBillInput } from "@/lib/runsheet-bill-validation";
-import { buildRunsheetBillColumns, type RunsheetBillInput } from "./save-runsheet-bill";
+import { buildRunsheetBillColumns, validateRunsheetBillInput } from "@/lib/runsheet-bill-shared";
+import type { RunsheetBillInput } from "./save-runsheet-bill";
 
 const RUNSHEET_BILLS_TABLE = "runsheet_bills";
 const RUNSHEET_BILL_WRITE_ALLOWED_ROLES = [USER_ROLE_ADMIN, USER_ROLE_USER] as const;
