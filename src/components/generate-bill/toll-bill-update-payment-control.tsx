@@ -11,6 +11,7 @@ import {
 import { updateTollBillPayment, type UpdateTollBillPaymentStatus } from "@/lib/actions/update-toll-bill-payment";
 import {
   UPDATE_PAYMENT_CONTROL_PLACEHOLDER,
+  UPDATE_PAYMENT_ERROR_NO_SELECTION,
   UPDATE_PAYMENT_OPTION_PARTIAL,
   UPDATE_PAYMENT_OPTION_PENDING,
   UPDATE_PAYMENT_OPTION_RECEIVED,
@@ -41,7 +42,7 @@ export function TollBillUpdatePaymentControl({ billId, onUpdated }: TollBillUpda
   }
 
   async function handleSubmit(amountReceived: string, paymentDetails: string): Promise<PaymentPromptSubmitResult> {
-    if (!pendingSelection) return { success: false, error: "Select a payment status first." };
+    if (!pendingSelection) return { success: false, error: UPDATE_PAYMENT_ERROR_NO_SELECTION };
 
     const result = await updateTollBillPayment({
       id: billId,

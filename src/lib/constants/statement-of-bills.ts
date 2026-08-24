@@ -33,3 +33,7 @@ export const UPDATE_PAYMENT_OPTION_PENDING = "Payment Pending";
 export const UPDATE_PAYMENT_OPTION_PARTIAL = "Partial Paid";
 export const UPDATE_PAYMENT_OPTION_RECEIVED = "Payment Received";
 export const UPDATE_STATEMENT_OF_BILL_PAYMENT_SUCCESS_MESSAGE = "Payment updated";
+export const UPDATE_PAYMENT_ERROR_NO_SELECTION = "Select a payment status first.";
+
+export const GENERIC_BILL_PAYMENT_UPDATE_SUCCESS_MESSAGE = "Payment status updated.";
+export const GENERIC_BILL_DELETE_SUCCESS_MESSAGE = "Bill deleted";
