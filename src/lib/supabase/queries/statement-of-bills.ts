@@ -29,8 +29,8 @@ export type StatementOfBillRow = {
   amt_received: number | null;
   payment_status: string | null;
   payment_details: string | null;
-  linked_bill_id: string | null;
-  linked_bill_type: "runsheet" | "toll" | null;
+  linked_runsheet_bill_id: string | null;
+  linked_toll_bill_id: string | null;
 };
 
 export async function getActiveStatementOfBillRows(): Promise<StatementOfBillRow[]> {
