@@ -77,7 +77,7 @@ describe("updateRunsheetBill", () => {
     expect(sobUpdatePayload).not.toHaveProperty("amt_received");
 
     expect(mockEq).toHaveBeenNthCalledWith(1, "id", "bill-1");
-    expect(mockEq).toHaveBeenNthCalledWith(2, "linked_bill_id", "bill-1");
+    expect(mockEq).toHaveBeenNthCalledWith(2, "linked_runsheet_bill_id", "bill-1");
   });
 
   it("returns a write-failed error when the runsheet_bills update fails", async () => {

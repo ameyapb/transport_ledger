@@ -35,7 +35,7 @@ export async function deleteRunsheetBill({ id }: { id: string }): Promise<Delete
   const { error: sobError } = await supabase
     .from(STATEMENT_OF_BILLS_TABLE)
     .update({ deleted_at: deletedAt })
-    .eq("linked_bill_id", id);
+    .eq("linked_runsheet_bill_id", id);
 
   if (sobError) {
     console.error(

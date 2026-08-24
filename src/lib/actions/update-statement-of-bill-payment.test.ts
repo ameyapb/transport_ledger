@@ -70,7 +70,7 @@ describe("updateStatementOfBillPayment", () => {
 
   it("allows a user role to update payment", async () => {
     mockGetCurrentProfile.mockResolvedValue({ id: "user-1", role: USER_ROLE_USER });
-    mockSelectSingle.mockResolvedValue({ data: { linked_bill_id: null, linked_bill_type: null }, error: null });
+    mockSelectSingle.mockResolvedValue({ data: { linked_runsheet_bill_id: null, linked_toll_bill_id: null }, error: null });
     mockEq.mockResolvedValue({ error: null });
     const { updateStatementOfBillPayment } = await import("./update-statement-of-bill-payment");
 
@@ -88,7 +88,7 @@ describe("updateStatementOfBillPayment", () => {
 
   it("writes payment_status uppercased along with amount and details", async () => {
     mockGetCurrentProfile.mockResolvedValue({ id: "admin-1", role: USER_ROLE_ADMIN });
-    mockSelectSingle.mockResolvedValue({ data: { linked_bill_id: null, linked_bill_type: null }, error: null });
+    mockSelectSingle.mockResolvedValue({ data: { linked_runsheet_bill_id: null, linked_toll_bill_id: null }, error: null });
     mockEq.mockResolvedValue({ error: null });
     const { updateStatementOfBillPayment } = await import("./update-statement-of-bill-payment");
 
@@ -108,7 +108,7 @@ describe("updateStatementOfBillPayment", () => {
 
   it("omits amt_received and payment_details from the update when both are left blank", async () => {
     mockGetCurrentProfile.mockResolvedValue({ id: "admin-1", role: USER_ROLE_ADMIN });
-    mockSelectSingle.mockResolvedValue({ data: { linked_bill_id: null, linked_bill_type: null }, error: null });
+    mockSelectSingle.mockResolvedValue({ data: { linked_runsheet_bill_id: null, linked_toll_bill_id: null }, error: null });
     mockEq.mockResolvedValue({ error: null });
     const { updateStatementOfBillPayment } = await import("./update-statement-of-bill-payment");
 
@@ -124,7 +124,7 @@ describe("updateStatementOfBillPayment", () => {
 
   it("returns a write-failed error when the update fails", async () => {
     mockGetCurrentProfile.mockResolvedValue({ id: "admin-1", role: USER_ROLE_ADMIN });
-    mockSelectSingle.mockResolvedValue({ data: { linked_bill_id: null, linked_bill_type: null }, error: null });
+    mockSelectSingle.mockResolvedValue({ data: { linked_runsheet_bill_id: null, linked_toll_bill_id: null }, error: null });
     mockEq.mockResolvedValue({ error: { message: "boom" } });
     const { updateStatementOfBillPayment } = await import("./update-statement-of-bill-payment");
 
@@ -138,10 +138,10 @@ describe("updateStatementOfBillPayment", () => {
     expect(result).toEqual({ success: false, error: "Could not update payment. Please try again." });
   });
 
-  it("cascades to the linked runsheet bill when the row has linked_bill_type 'runsheet'", async () => {
+  it("cascades to the linked runsheet bill when linked_runsheet_bill_id is set", async () => {
     mockGetCurrentProfile.mockResolvedValue({ id: "admin-1", role: USER_ROLE_ADMIN });
     mockSelectSingle.mockResolvedValue({
-      data: { linked_bill_id: "runsheet-1", linked_bill_type: "runsheet" },
+      data: { linked_runsheet_bill_id: "runsheet-1", linked_toll_bill_id: null },
       error: null,
     });
     mockEq.mockResolvedValue({ error: null });
@@ -166,10 +166,10 @@ describe("updateStatementOfBillPayment", () => {
     expect(mockCascadeEq).toHaveBeenCalledWith("id", "runsheet-1");
   });
 
-  it("cascades to the linked toll bill when the row has linked_bill_type 'toll'", async () => {
+  it("cascades to the linked toll bill when linked_toll_bill_id is set", async () => {
     mockGetCurrentProfile.mockResolvedValue({ id: "admin-1", role: USER_ROLE_ADMIN });
     mockSelectSingle.mockResolvedValue({
-      data: { linked_bill_id: "toll-1", linked_bill_type: "toll" },
+      data: { linked_runsheet_bill_id: null, linked_toll_bill_id: "toll-1" },
       error: null,
     });
     mockEq.mockResolvedValue({ error: null });
@@ -190,7 +190,7 @@ describe("updateStatementOfBillPayment", () => {
 
   it("does not attempt a cascade when the row has no linked bill", async () => {
     mockGetCurrentProfile.mockResolvedValue({ id: "admin-1", role: USER_ROLE_ADMIN });
-    mockSelectSingle.mockResolvedValue({ data: { linked_bill_id: null, linked_bill_type: null }, error: null });
+    mockSelectSingle.mockResolvedValue({ data: { linked_runsheet_bill_id: null, linked_toll_bill_id: null }, error: null });
     mockEq.mockResolvedValue({ error: null });
     const { updateStatementOfBillPayment } = await import("./update-statement-of-bill-payment");
 
@@ -209,7 +209,7 @@ describe("updateStatementOfBillPayment", () => {
   it("still succeeds (row already saved) when the cascade write itself fails", async () => {
     mockGetCurrentProfile.mockResolvedValue({ id: "admin-1", role: USER_ROLE_ADMIN });
     mockSelectSingle.mockResolvedValue({
-      data: { linked_bill_id: "runsheet-1", linked_bill_type: "runsheet" },
+      data: { linked_runsheet_bill_id: "runsheet-1", linked_toll_bill_id: null },
       error: null,
     });
     mockEq.mockResolvedValue({ error: null });

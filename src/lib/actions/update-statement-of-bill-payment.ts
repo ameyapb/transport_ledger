@@ -15,11 +15,6 @@ import { TOLL_BILLS_TABLE } from "@/lib/supabase/queries/toll-bills";
 
 const STATEMENT_OF_BILL_PAYMENT_WRITE_ALLOWED_ROLES = [USER_ROLE_ADMIN, USER_ROLE_USER] as const;
 
-const SOURCE_BILL_TABLE_BY_LINKED_TYPE: Record<"runsheet" | "toll", string> = {
-  runsheet: RUNSHEET_BILLS_TABLE,
-  toll: TOLL_BILLS_TABLE,
-};
-
 export type UpdateStatementOfBillPaymentStatus = "Partial Paid" | "Payment Received";
 export type UpdateStatementOfBillPaymentResult = { success: true } | { success: false; error: string };
 
@@ -62,7 +57,7 @@ export async function updateStatementOfBillPayment({
 
   const { data: linkData, error: linkFetchError } = await supabase
     .from(STATEMENT_OF_BILLS_TABLE)
-    .select("linked_bill_id, linked_bill_type")
+    .select("linked_runsheet_bill_id, linked_toll_bill_id")
     .eq("id", id)
     .single();
 
@@ -72,14 +67,20 @@ export async function updateStatementOfBillPayment({
     return { success: false, error: UPDATE_STATEMENT_OF_BILL_PAYMENT_ERROR_WRITE_FAILED };
   }
 
-  const linkedBillId = linkFetchError ? null : (linkData?.linked_bill_id ?? null);
-  const linkedBillType = linkFetchError ? null : (linkData?.linked_bill_type ?? null);
+  const linkedRunsheetBillId = linkFetchError ? null : (linkData?.linked_runsheet_bill_id ?? null);
+  const linkedTollBillId = linkFetchError ? null : (linkData?.linked_toll_bill_id ?? null);
 
-  if (linkedBillId && linkedBillType) {
+  const cascadeTarget = linkedRunsheetBillId
+    ? { table: RUNSHEET_BILLS_TABLE, id: linkedRunsheetBillId }
+    : linkedTollBillId
+      ? { table: TOLL_BILLS_TABLE, id: linkedTollBillId }
+      : null;
+
+  if (cascadeTarget) {
     const { error: cascadeError } = await supabase
-      .from(SOURCE_BILL_TABLE_BY_LINKED_TYPE[linkedBillType as "runsheet" | "toll"])
+      .from(cascadeTarget.table)
       .update(updatePayload)
-      .eq("id", linkedBillId);
+      .eq("id", cascadeTarget.id);
 
     if (cascadeError) {
       console.error(

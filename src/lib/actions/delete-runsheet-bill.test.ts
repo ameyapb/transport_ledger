@@ -72,7 +72,7 @@ describe("deleteRunsheetBill", () => {
 
     expect(mockFrom).toHaveBeenNthCalledWith(2, "statement_of_bills");
     expect(mockSobUpdate).toHaveBeenCalledWith(expect.objectContaining({ deleted_at: expect.any(String) }));
-    expect(mockSobEq).toHaveBeenCalledWith("linked_bill_id", "bill-1");
+    expect(mockSobEq).toHaveBeenCalledWith("linked_runsheet_bill_id", "bill-1");
   });
 
   it("returns a write-failed error and does not touch statement_of_bills when the bill delete fails", async () => {

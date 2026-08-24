@@ -70,7 +70,7 @@ describe("updateRunsheetBillPayment", () => {
       amt_received: 1000,
       payment_details: "CASH VIA CHEQUE",
     });
-    expect(mockSobEq).toHaveBeenCalledWith("linked_bill_id", "bill-1");
+    expect(mockSobEq).toHaveBeenCalledWith("linked_runsheet_bill_id", "bill-1");
   });
 
   it("returns a write-failed error and does not touch statement_of_bills when the bill update fails", async () => {

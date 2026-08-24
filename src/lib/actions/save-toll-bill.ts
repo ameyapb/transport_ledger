@@ -79,8 +79,7 @@ export async function saveTollBill(input: TollBillInput): Promise<SaveTollBillRe
     loaded_qty: item.quantity,
     bill_value: item.tollAmount,
     payment_details: buildTollBillLineItemPaymentDetails(item.challanNo),
-    linked_bill_id: billData.id,
-    linked_bill_type: "toll",
+    linked_toll_bill_id: billData.id,
     source_line_item_id: item.id,
   }));
 

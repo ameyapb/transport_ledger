@@ -61,7 +61,7 @@ export async function updateRunsheetBill(
       bill_value: columns.total_amount,
       payment_details: columns.amount_in_words,
     })
-    .eq("linked_bill_id", id);
+    .eq("linked_runsheet_bill_id", id);
 
   if (sobError) {
     console.error(

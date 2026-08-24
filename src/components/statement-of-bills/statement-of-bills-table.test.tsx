@@ -12,7 +12,7 @@ function buildRow(overrides: Partial<StatementOfBillRow>): StatementOfBillRow {
     loaded_qty: 100, unloaded_qty: 98, shortage_qty: 2, rate_rs: 50, bill_value: 5000,
     detention_charges: 0, advance: 0, advance_details: null, tds_amt: 0, shortage_amt: 100,
     commission_amt: 0, amount_diff: 0, amt_received: 2500, payment_status: "Partial Paid",
-    payment_details: null, linked_bill_id: null, linked_bill_type: null,
+    payment_details: null, linked_runsheet_bill_id: null, linked_toll_bill_id: null,
     ...overrides,
   };
 }

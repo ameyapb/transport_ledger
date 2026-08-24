@@ -62,7 +62,7 @@ export async function updateTollBillPayment({
   const { error: sobError } = await supabase
     .from(STATEMENT_OF_BILLS_TABLE)
     .update(updatePayload)
-    .eq("linked_bill_id", id);
+    .eq("linked_toll_bill_id", id);
   if (sobError) {
     console.error(
       JSON.stringify({

@@ -113,8 +113,7 @@ describe("saveTollBill", () => {
       product: "TOLL",
       bill_value: 500,
       payment_details: "Challan CH-1",
-      linked_bill_id: "bill-1",
-      linked_bill_type: "toll",
+      linked_toll_bill_id: "bill-1",
       source_line_item_id: "a",
     });
     expect(sobInsertPayload[1]).toMatchObject({

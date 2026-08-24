@@ -19,8 +19,8 @@ export type AddStatementOfBillRowResult = { success: true; rowId: string } | { s
 
 function toInsertPayload(values: Record<StatementOfBillColumnKey, string>): Record<string, string | number | null> {
   const payload: Record<string, string | number | null> = {
-    linked_bill_id: null,
-    linked_bill_type: null,
+    linked_runsheet_bill_id: null,
+    linked_toll_bill_id: null,
   };
 
   for (const column of STATEMENT_OF_BILLS_COLUMNS) {

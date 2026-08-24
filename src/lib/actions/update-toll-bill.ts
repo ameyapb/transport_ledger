@@ -81,7 +81,7 @@ export async function updateTollBill(id: string, input: TollBillInput): Promise<
   const { data: existingSobRows, error: fetchError } = await supabase
     .from(STATEMENT_OF_BILLS_TABLE)
     .select("id, source_line_item_id")
-    .eq("linked_bill_id", id)
+    .eq("linked_toll_bill_id", id)
     .is("deleted_at", null);
 
   if (fetchError) {
@@ -164,8 +164,7 @@ export async function updateTollBill(id: string, input: TollBillInput): Promise<
       .map((item) => ({
         ...buildSobSnapshotFields(columns.bill_no, columns.supplier_name, item),
         product: TOLL_BILL_LINE_ITEM_PRODUCT,
-        linked_bill_id: id,
-        linked_bill_type: "toll",
+        linked_toll_bill_id: id,
         source_line_item_id: item.id,
       }));
 

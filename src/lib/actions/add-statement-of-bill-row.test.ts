@@ -63,7 +63,7 @@ describe("addStatementOfBillRow", () => {
     expect(result).toEqual({ success: true, rowId: "row-9" });
   });
 
-  it("inserts text, number, and date fields with linked_bill_id/type explicitly null", async () => {
+  it("inserts text, number, and date fields with both linked bill FKs explicitly null", async () => {
     mockSingle.mockResolvedValue({ data: { id: "row-9" }, error: null });
     const { addStatementOfBillRow } = await import("./add-statement-of-bill-row");
 
@@ -83,8 +83,8 @@ describe("addStatementOfBillRow", () => {
         tanker_no: "MH-01-AB-1234",
         loaded_qty: 100,
         bill_value: 5000,
-        linked_bill_id: null,
-        linked_bill_type: null,
+        linked_runsheet_bill_id: null,
+        linked_toll_bill_id: null,
       }),
     );
   });

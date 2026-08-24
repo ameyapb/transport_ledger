@@ -30,8 +30,8 @@ function buildRow(overrides: Partial<StatementOfBillRow> = {}): StatementOfBillR
     amt_received: 0,
     payment_status: "Payment Pending",
     payment_details: null,
-    linked_bill_id: null,
-    linked_bill_type: null,
+    linked_runsheet_bill_id: null,
+    linked_toll_bill_id: null,
     ...overrides,
   };
 }
