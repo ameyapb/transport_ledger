@@ -495,13 +495,16 @@ create table statement_of_bills (
   amt_received numeric(12,2),
   payment_status text,
   payment_details text,
-  linked_bill_id uuid,
-  linked_bill_type text check (linked_bill_type in ('runsheet', 'toll')),
+  linked_runsheet_bill_id uuid references runsheet_bills (id) on delete set null,
+  linked_toll_bill_id uuid references toll_bills (id) on delete set null,
   source_line_item_id text,
   deleted_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table statement_of_bills add constraint statement_of_bills_single_link_check
+  check (linked_runsheet_bill_id is null or linked_toll_bill_id is null);
 
 create trigger statement_of_bills_set_updated_at
   before update on statement_of_bills
@@ -509,9 +512,12 @@ create trigger statement_of_bills_set_updated_at
   execute function set_updated_at();
 
 create index statement_of_bills_deleted_at_idx on statement_of_bills (deleted_at);
-create index statement_of_bills_linked_bill_idx on statement_of_bills (linked_bill_id) where linked_bill_id is not null;
-create index statement_of_bills_source_line_item_idx on statement_of_bills (linked_bill_id, source_line_item_id)
-  where linked_bill_id is not null and source_line_item_id is not null;
+create index statement_of_bills_linked_runsheet_bill_idx on statement_of_bills (linked_runsheet_bill_id)
+  where linked_runsheet_bill_id is not null;
+create index statement_of_bills_linked_toll_bill_idx on statement_of_bills (linked_toll_bill_id)
+  where linked_toll_bill_id is not null;
+create index statement_of_bills_source_line_item_idx on statement_of_bills (linked_toll_bill_id, source_line_item_id)
+  where linked_toll_bill_id is not null and source_line_item_id is not null;
 
 alter table bill_option_pools enable row level security;
 
