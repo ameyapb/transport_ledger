@@ -4,7 +4,7 @@ import { sliceRecentEntries } from "@/lib/dashboard/slice-recent-entries";
 import { DashboardStatTiles } from "@/components/dashboard/dashboard-stat-tiles";
 import { getCurrentProfile } from "@/lib/auth/get-current-profile";
 import { getEntryFormLookups } from "@/lib/supabase/queries/entry-form-lookups";
-import { getActiveShipmentsForDashboard } from "./get-active-shipments-for-dashboard";
+import { getActiveShipmentsForDashboard } from "@/lib/supabase/queries/shipments";
 import { DashboardPageClient } from "./dashboard-page-client";
 
 export default async function DashboardPage() {
