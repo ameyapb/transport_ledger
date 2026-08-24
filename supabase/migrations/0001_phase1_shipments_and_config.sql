@@ -424,6 +424,8 @@ create table runsheet_bills (
   total_amount numeric(12,2) not null default 0,
   amount_in_words text,
   payment_status text,
+  amt_received numeric(12,2),
+  payment_details text,
   deleted_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -456,6 +458,8 @@ create table toll_bills (
   total_amount numeric(12,2) not null default 0,
   amount_in_words text,
   payment_status text,
+  amt_received numeric(12,2),
+  payment_details text,
   deleted_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
