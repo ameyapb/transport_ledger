@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog";
 import { restoreTrashItem } from "@/lib/actions/restore-trash-item";
 import { purgeTrashItem } from "@/lib/actions/purge-trash-item";
+import { formatDisplayDateTime } from "@/lib/format-date";
 import type { TrashItem } from "@/lib/supabase/queries/trash";
 import {
   TRASH_SOURCE_LABELS,
@@ -86,7 +87,7 @@ export function TrashTable({ items, selectedIds, onSelectionChange, canManageTra
               </TableCell>
               <TableCell>{item.title}</TableCell>
               <TableCell className="text-muted-foreground">{item.subtitle ?? "-"}</TableCell>
-              <TableCell className="text-muted-foreground">{new Date(item.deletedAt).toLocaleString()}</TableCell>
+              <TableCell className="text-muted-foreground">{formatDisplayDateTime(item.deletedAt)}</TableCell>
               {canManageTrash && (
                 <TableCell>
                   <div className="flex gap-2">
