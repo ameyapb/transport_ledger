@@ -14,7 +14,7 @@ import { STATEMENT_OF_BILLS_TABLE } from "@/lib/supabase/queries/statement-of-bi
 
 const TOLL_BILL_PAYMENT_WRITE_ALLOWED_ROLES = [USER_ROLE_ADMIN, USER_ROLE_USER] as const;
 
-export type UpdateTollBillPaymentStatus = "Partial Paid" | "Payment Received";
+type UpdateTollBillPaymentStatus = "Partial Paid" | "Payment Received";
 export type UpdateTollBillPaymentResult = { success: true } | { success: false; error: string };
 
 type UpdateTollBillPaymentArgs = {

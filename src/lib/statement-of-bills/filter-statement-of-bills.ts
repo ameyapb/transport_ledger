@@ -16,7 +16,7 @@ const STATEMENT_OF_BILLS_SEARCH_FIELDS: (keyof StatementOfBillRow)[] = [
   "lr_runsheet_no",
 ];
 
-export type StatementOfBillColumnFilter = {
+type StatementOfBillColumnFilter = {
   columnKey: StatementOfBillColumnKey;
   type: StatementOfBillColumnFilterType;
   value: string;

@@ -16,7 +16,7 @@ import {
   UPDATE_PAYMENT_OPTION_RECEIVED,
 } from "@/lib/constants/statement-of-bills";
 
-export type BillPaymentStatus = "Partial Paid" | "Payment Received";
+type BillPaymentStatus = "Partial Paid" | "Payment Received";
 type UpdateBillPaymentResult = { success: true } | { success: false; error: string };
 
 type PendingSelection = typeof UPDATE_PAYMENT_OPTION_PARTIAL | typeof UPDATE_PAYMENT_OPTION_RECEIVED;

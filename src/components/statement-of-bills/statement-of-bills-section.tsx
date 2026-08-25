@@ -22,7 +22,7 @@ import { useLocalStorageState } from "@/lib/hooks/use-local-storage-state";
 import { USER_ROLE_ADMIN, USER_ROLE_USER, type UserRole } from "@/lib/constants/auth";
 import type { StatementOfBillRow } from "@/lib/supabase/queries/statement-of-bills";
 
-export const STATEMENT_OF_BILLS_VISIBLE_COLUMNS_STORAGE_KEY = "statement-of-bills-visible-columns";
+const STATEMENT_OF_BILLS_VISIBLE_COLUMNS_STORAGE_KEY = "statement-of-bills-visible-columns";
 
 type StatementOfBillsSectionProps = {
   rows: StatementOfBillRow[];

@@ -14,7 +14,7 @@ import { STATEMENT_OF_BILLS_TABLE } from "@/lib/supabase/queries/statement-of-bi
 
 const RUNSHEET_BILL_PAYMENT_WRITE_ALLOWED_ROLES = [USER_ROLE_ADMIN, USER_ROLE_USER] as const;
 
-export type UpdateRunsheetBillPaymentStatus = "Partial Paid" | "Payment Received";
+type UpdateRunsheetBillPaymentStatus = "Partial Paid" | "Payment Received";
 export type UpdateRunsheetBillPaymentResult = { success: true } | { success: false; error: string };
 
 type UpdateRunsheetBillPaymentArgs = {
