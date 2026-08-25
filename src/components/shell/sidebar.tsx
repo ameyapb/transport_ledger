@@ -28,11 +28,13 @@ const NAV_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
 type SidebarProps = {
   currentUserRole: CurrentProfile["role"] | null;
   documentAlertCount?: number;
+  trashCount?: number;
 };
 
 const DOCUMENTS_NAV_HREF = "/documents";
+const TRASH_NAV_HREF = "/trash";
 
-export function Sidebar({ currentUserRole, documentAlertCount }: SidebarProps) {
+export function Sidebar({ currentUserRole, documentAlertCount, trashCount }: SidebarProps) {
   const pathname = usePathname();
   const canManageSettings = currentUserRole === USER_ROLE_ADMIN;
 
@@ -50,6 +52,7 @@ export function Sidebar({ currentUserRole, documentAlertCount }: SidebarProps) {
           const isActive = pathname === item.href;
           const showDocumentBadge =
             item.href === DOCUMENTS_NAV_HREF && documentAlertCount !== undefined && documentAlertCount > 0;
+          const showTrashBadge = item.href === TRASH_NAV_HREF && trashCount !== undefined && trashCount > 0;
           return (
             <Link
               key={item.href}
@@ -66,6 +69,11 @@ export function Sidebar({ currentUserRole, documentAlertCount }: SidebarProps) {
               {showDocumentBadge && (
                 <Badge variant="expired" className="max-[900px]:hidden">
                   {documentAlertCount}
+                </Badge>
+              )}
+              {showTrashBadge && (
+                <Badge className="max-[900px]:hidden">
+                  {trashCount}
                 </Badge>
               )}
             </Link>
