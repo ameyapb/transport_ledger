@@ -1,9 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { Trash2 } from "lucide-react";
-import { toast } from "sonner";
-import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog";
+import { BillDeleteButton } from "@/components/generate-bill/shared/bill-delete-button";
 import { deleteTollBill } from "@/lib/actions/delete-toll-bill";
 import { DELETE_TOLL_BILL_SUCCESS_MESSAGE } from "@/lib/constants/toll-bill-list";
 
@@ -14,34 +11,13 @@ type TollBillDeleteButtonProps = {
 };
 
 export function TollBillDeleteButton({ billId, billLabel, onDeleted }: TollBillDeleteButtonProps) {
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-
-  async function handleConfirm() {
-    const result = await deleteTollBill({ id: billId });
-    if (!result.success) {
-      toast.error(result.error);
-      return;
-    }
-    toast.success(DELETE_TOLL_BILL_SUCCESS_MESSAGE);
-    onDeleted();
-  }
-
   return (
-    <>
-      <button
-        type="button"
-        aria-label={`Delete ${billLabel}`}
-        onClick={() => setIsDialogOpen(true)}
-        className="flex size-6 items-center justify-center text-muted-foreground hover:text-destructive"
-      >
-        <Trash2 className="size-3.5" />
-      </button>
-      <ConfirmDeleteDialog
-        open={isDialogOpen}
-        onOpenChange={setIsDialogOpen}
-        onConfirm={handleConfirm}
-        description={`Delete "${billLabel}"? This bill will be soft-deleted.`}
-      />
-    </>
+    <BillDeleteButton
+      billId={billId}
+      billLabel={billLabel}
+      onDeleted={onDeleted}
+      deleteBill={deleteTollBill}
+      successMessage={DELETE_TOLL_BILL_SUCCESS_MESSAGE}
+    />
   );
 }

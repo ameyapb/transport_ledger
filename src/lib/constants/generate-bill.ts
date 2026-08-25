@@ -21,3 +21,6 @@ export const EXPORT_ALL_DATA_SUCCESS_MESSAGE = "Export downloaded";
 export const EXPORT_ALL_DATA_ERROR_MESSAGE = "Could not build the export. Please try again.";
 export const EXPORT_ALL_DATA_FILE_BASENAME = "manifest-ledger-export";
 export const EXPORT_ALL_DATA_BUILDING_LABEL = "Building export...";
+
+export const BILL_PRINT_TOOLBAR_PRINT_BUTTON_LABEL = "Print";
+export const BILL_PRINT_TOOLBAR_EXPORT_EXCEL_BUTTON_LABEL = "Export Excel";
