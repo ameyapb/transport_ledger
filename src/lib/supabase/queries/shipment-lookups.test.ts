@@ -5,8 +5,6 @@ const mockOrder = vi.fn(() => ({ limit: mockLimit }));
 const mockIlikeTo = vi.fn(() => ({ order: mockOrder }));
 const mockIlikeFrom = vi.fn(() => ({ ilike: mockIlikeTo }));
 const mockIsForRtkm = vi.fn(() => ({ ilike: mockIlikeFrom }));
-const mockNeq = vi.fn();
-const mockIlikeForDuplicate = vi.fn(() => ({ is: vi.fn(() => ({ maybeSingle: vi.fn() })) }));
 const mockSelect = vi.fn();
 const mockFrom = vi.fn();
 

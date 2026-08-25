@@ -32,12 +32,14 @@ export function useEntryForm({
   const [paymentRecdTouched, setPaymentRecdTouched] = useState(initialValues !== null);
   const isNewEntry = initialValues === null;
 
-  useEffect(() => {
-    if (!open) return;
-    setValues(initialValues ? toShipmentFormInput(initialValues) : defaults);
-    setPaymentRecdTouched(initialValues !== null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, initialValues]);
+  const [previousOpenState, setPreviousOpenState] = useState({ open, initialValues });
+  if (previousOpenState.open !== open || previousOpenState.initialValues !== initialValues) {
+    setPreviousOpenState({ open, initialValues });
+    if (open) {
+      setValues(initialValues ? toShipmentFormInput(initialValues) : defaults);
+      setPaymentRecdTouched(initialValues !== null);
+    }
+  }
 
   const isTollApplicableNow = values.toll_status !== NOT_APPLICABLE_LABEL;
 

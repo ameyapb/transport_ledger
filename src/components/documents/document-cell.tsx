@@ -35,7 +35,10 @@ export function DocumentCell({ row, column, isAgeColumn, warnDays, editable, isR
   // "today" is a server/client clock-skew hazard for SSR hydration, so the status badge
   // is computed client-side only, after mount, keeping the first paint hydration-safe.
   const [hasMounted, setHasMounted] = useState(false);
-  useEffect(() => setHasMounted(true), []);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- mount gate is the intentional hydration-safety fix, not a synchronization bug (see comment above)
+    setHasMounted(true);
+  }, []);
 
   const dateStatus =
     column.type === "date" && hasMounted

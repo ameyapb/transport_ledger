@@ -35,6 +35,7 @@ export function DocumentAlertBanner({ expiredCount, warningCount, warnDays }: Do
   const [isDismissed, setIsDismissed] = useState(false);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- mount gate is the intentional hydration-safety fix, not a synchronization bug (see comment above)
     setHasMounted(true);
     const dismissed = readDismissedCounts();
     setIsDismissed(

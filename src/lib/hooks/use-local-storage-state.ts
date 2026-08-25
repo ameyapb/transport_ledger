@@ -20,6 +20,7 @@ export function useLocalStorageState<T>(
   const [value, setValue] = useState<T>(defaultValue);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- deferred read is the intentional hydration-safety fix: this hook is consumed by SSR-rendered column pickers, so reading localStorage during the initial render would move a client-only API into the SSR path
     setValue(readStoredValue(key, defaultValue));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);

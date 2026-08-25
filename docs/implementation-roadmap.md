@@ -233,6 +233,42 @@ Implemented as two sub-plans sized to CLAUDE.md's per-session budget:
 
 ---
 
+## Phase 7 — Dead Code Removal & DRY Pass
+
+**Goal:** With Phases 0-6 shipped, remove code that's no longer referenced and consolidate logic that was duplicated across bill types/domains during feature work, without changing behavior. Plan: [docs/superpowers/plans/2026-08-25-phase7-dead-code-dry.md](superpowers/plans/2026-08-25-phase7-dead-code-dry.md).
+
+**Baseline measured 2026-08-25** (before this phase starts): `npm run lint` reports 12 problems - 4 `react-hooks/set-state-in-effect` errors spread across 4 distinct files (`src/lib/hooks/use-local-storage-state.ts:23`, `src/hooks/use-entry-form.ts:38`, `src/components/documents/document-cell.tsx:38`, `src/components/shell/document-alert-banner.tsx:37`) plus 8 unused-var warnings across 6 test files. `npx tsc --noEmit` clean. 899 tests across 169 files, green on 2 of 3 consecutive full runs (one non-reproducing failure - see the plan's flaky-test protocol). 408 `.ts`/`.tsx` files under `src/`. No repo-wide dead-export audit has been run before now (only incidental "extract on second consumer" fixes during feature phases).
+
+**Pre-verified DRY targets** (diffed at planning time, so sub-phase 7.2 does not re-derive the survey): `runsheet-bill-delete-button` / `toll-bill-delete-button`, `runsheet-bill-print-toolbar` / `toll-bill-print-toolbar`, and `runsheet-bill-update-payment-control` / `toll-bill-update-payment-control` are identical modulo imported action, constants, and type/component names - extract. The list-table pair genuinely diverges (Toll adds CSV export, different column count) - leave separate.
+
+**Gap surfaced during planning:** all 8 `toll-bill-*.tsx` components have zero test files, while their 8 Runsheet counterparts are fully covered. Scoped out of Phase 7 deliberately (it would blow the per-session budget) and recorded here as follow-up work.
+
+Split into sub-phases sized to CLAUDE.md's per-session budget:
+- **Sub-phase 7.0** — add a dead-export detection tool (knip or ts-prune, user to confirm which before it's added as a dependency), fix all 4 lint errors and 8 warnings.
+- **Sub-phase 7.1** — dead-code audit of `src/lib/` (actions, auth, hooks, supabase, constants) — non-domain-specific shared code first.
+- **Sub-phase 7.2** — DRY audit of Runsheet/Toll/Statement-of-Bills shared UI and action patterns — several components are noted in Phase 5's history as "mirrors X exactly," a signal of unextracted duplication where the two are truly identical (vs. cases that only look similar but diverge on real business logic, e.g. Toll's payment cascade touching all linked SoB rows per bill vs Runsheet's single row, which stay separate).
+- **Sub-phase 7.3** — dead-code audit of `src/components/` and remaining `src/app/` route files.
+- **Sub-phase 7.4** — final verification pass (full suite + lint + build + manual 3-role smoke test), roadmap updated with results.
+
+**Exit criteria:** Zero lint errors/warnings, zero dead-code-tool findings without an explicit documented exception, no behavior change (full test suite green throughout every sub-phase).
+
+---
+
+## Phase 8 — Repo Cleanup & Documentation
+
+**Goal:** Remove non-source clutter accidentally committed to the repo, close the `.gitignore` gap that let it happen, and bring `README.md`/roadmap docs up to the app's actual shipped state through Phase 7. Plan: [docs/superpowers/plans/2026-08-25-phase8-repo-cleanup-docs.md](superpowers/plans/2026-08-25-phase8-repo-cleanup-docs.md). Depends on Phase 7 being complete first.
+
+**Baseline measured 2026-08-25:** one stray tracked tool-output file, `.impeccable/critique/2026-08-16T14-17-05Z__src-app-shell-documents-page-tsx.md` (a one-off design-critique artifact), with `.impeccable/` not yet in `.gitignore`. `docs/superpowers/plans/`/`docs/superpowers/specs/` (66 files) are confirmed **not** clutter — they're the linked build history this roadmap references throughout and are kept as-is. `AGENTS.md` is auto-managed by `next dev` itself and also kept as-is. `README.md` is a 13-line stub covering only `npm run dev`, missing env-var setup, install/test/lint/build commands, and any mention of auth/deployment. Authoritative env-var list (from grepping `src/`): exactly two, `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` — both public, no secret is read anywhere in `src/`. `package.json` has no `engines` field, so the README has no authoritative Node version to cite (resolved in sub-phase 8.2).
+
+Split into sub-phases:
+- **Sub-phase 8.1** — delete the stray `.impeccable/` artifact (after grep-confirming nothing references it), add `.impeccable/` to `.gitignore`.
+- **Sub-phase 8.2** — expand `README.md`: env vars, install/dev/test/lint/build commands (each verified to actually run before being documented), auth/deployment summary linking out to `CLAUDE.md`/this roadmap rather than duplicating them.
+- **Sub-phase 8.3** — currency pass over `docs/implementation-roadmap.md` itself (stale status lines, resolved "deferred" references, "Explicitly Out of Scope" section still accurate).
+
+**Exit criteria:** No non-source tool-output files tracked in git; `.gitignore` covers the tool directory that caused this; `README.md` gets a new developer running and testing the app without reading `CLAUDE.md` first; roadmap accurately reflects shipped state through Phase 8.
+
+---
+
 ## Explicitly Out of Scope (for this roadmap)
 
 Carried over from spec §13 — need business decisions before they can be scheduled:

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { USER_ROLE_ADMIN, USER_ROLE_OTHER, USER_ROLE_USER } from "@/lib/constants/auth";
+import { USER_ROLE_OTHER, USER_ROLE_USER } from "@/lib/constants/auth";
 
 const mockPartitionSingle = vi.fn();
 const mockPartitionSelect = vi.fn(() => ({ single: mockPartitionSingle }));
