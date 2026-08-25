@@ -1,21 +1,17 @@
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
+import { ExportAllDataButton } from "@/components/generate-bill/export-all-data-button";
 import {
   GENERATE_BILL_PAGE_TITLE,
   GENERATE_BILL_TILE_ALL_BILLS_TITLE,
   GENERATE_BILL_TILE_COMING_SOON_LABEL,
-  GENERATE_BILL_TILE_EXPORT_TITLE,
   GENERATE_BILL_TILE_MANUAL_TITLE,
   GENERATE_BILL_TILE_RUNSHEET_TITLE,
   GENERATE_BILL_TILE_SHIPMENT_PICKER_TITLE,
   GENERATE_BILL_TILE_TOLL_TITLE,
 } from "@/lib/constants/generate-bill";
 
-const DISABLED_TILE_TITLES = [
-  GENERATE_BILL_TILE_MANUAL_TITLE,
-  GENERATE_BILL_TILE_SHIPMENT_PICKER_TITLE,
-  GENERATE_BILL_TILE_EXPORT_TITLE,
-];
+const DISABLED_TILE_TITLES = [GENERATE_BILL_TILE_MANUAL_TITLE, GENERATE_BILL_TILE_SHIPMENT_PICKER_TITLE];
 
 export default function GenerateBillPage() {
   return (
@@ -37,6 +33,7 @@ export default function GenerateBillPage() {
             {GENERATE_BILL_TILE_ALL_BILLS_TITLE}
           </Card>
         </Link>
+        <ExportAllDataButton />
         {DISABLED_TILE_TITLES.map((title) => (
           <Card
             key={title}
