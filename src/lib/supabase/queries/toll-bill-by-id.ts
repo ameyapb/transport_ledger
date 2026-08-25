@@ -1,6 +1,6 @@
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export type TollBillLineItemRow = {
+type TollBillLineItemRow = {
   id: string;
   srNo: number;
   challanNo: string;

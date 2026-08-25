@@ -1,7 +1,6 @@
 export const TOLL_BILL_REVERSE_CHARGE_OPTIONS = ["YES", "NO"] as const;
 export type TollBillReverseCharge = (typeof TOLL_BILL_REVERSE_CHARGE_OPTIONS)[number];
 export const TOLL_BILL_DEFAULT_REVERSE_CHARGE: TollBillReverseCharge = "YES";
-export const TOLL_BILL_DEFAULT_GSTIN_NA_LABEL = "Not Applicable";
 export const TOLL_BILL_DEFAULT_HSN_SAC = "9965";
 export const TOLL_BILL_LINE_ITEM_PRODUCT = "TOLL";
 
@@ -39,4 +38,3 @@ export const SAVE_TOLL_BILL_ACTION_LOG_LABEL = "save_toll_bill";
 export const SAVE_TOLL_BILL_ERROR_WRITE_FAILED = "Could not save the bill. Please try again.";
 export const UPDATE_TOLL_BILL_ACTION_LOG_LABEL = "update_toll_bill";
 export const UPDATE_TOLL_BILL_ERROR_WRITE_FAILED = "Could not update the bill. Please try again.";
-export const UPDATE_TOLL_BILL_ERROR_NOT_FOUND = "Toll bill not found or already deleted.";

@@ -4,7 +4,7 @@ import { TOLL_BILLS_TABLE } from "@/lib/supabase/queries/toll-bills";
 
 export type AllBillsBillType = "runsheet" | "toll";
 
-export type AllBillsLineItem = {
+type AllBillsLineItem = {
   id: string;
   description: string;
   amount: number;

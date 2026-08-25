@@ -8,7 +8,7 @@ import {
   WARN_DAYS_SETTING_KEY,
 } from "@/lib/constants/documents";
 
-export type DocColumnType = "text" | "number" | "date";
+type DocColumnType = "text" | "number" | "date";
 
 export interface DocColumn {
   id: string;

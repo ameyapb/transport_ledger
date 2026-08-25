@@ -36,5 +36,3 @@ export const VEHICLE_QNT_UNIT_STEP: Record<string, number> = {
 export const NOT_APPLICABLE_LABEL = "Not Applicable";
 
 export const OTHER_OPTION_LABEL = "Other — add new…";
-
-export const LR_NO_PLACEHOLDER = "Party loads only…";

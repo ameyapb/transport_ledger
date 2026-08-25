@@ -28,7 +28,7 @@ export type StatementOfBillColumnKey =
   | "payment_details";
 
 export type StatementOfBillColumnFilterType = "text" | "enum" | "date-range";
-export type StatementOfBillColumnKind = "text" | "number" | "money" | "date" | "enum";
+type StatementOfBillColumnKind = "text" | "number" | "money" | "date" | "enum";
 
 export type StatementOfBillColumnDefinition = {
   key: StatementOfBillColumnKey;

@@ -1,7 +1,6 @@
 export const RUNSHEET_BILL_REVERSE_CHARGE_OPTIONS = ["YES", "NO"] as const;
 export type RunsheetBillReverseCharge = (typeof RUNSHEET_BILL_REVERSE_CHARGE_OPTIONS)[number];
 export const RUNSHEET_BILL_DEFAULT_REVERSE_CHARGE: RunsheetBillReverseCharge = "YES";
-export const RUNSHEET_BILL_DEFAULT_GSTIN_NA_LABEL = "Not Applicable";
 
 export const RUNSHEET_BILL_FIELD_LABELS = {
   ioclBillNumber: "IOCL Bill Number",
@@ -33,4 +32,3 @@ export const SAVE_RUNSHEET_BILL_ACTION_LOG_LABEL = "save_runsheet_bill";
 export const SAVE_RUNSHEET_BILL_ERROR_WRITE_FAILED = "Could not save the bill. Please try again.";
 export const UPDATE_RUNSHEET_BILL_ACTION_LOG_LABEL = "update_runsheet_bill";
 export const UPDATE_RUNSHEET_BILL_ERROR_WRITE_FAILED = "Could not update the bill. Please try again.";
-export const UPDATE_RUNSHEET_BILL_ERROR_NOT_FOUND = "Runsheet bill not found or already deleted.";

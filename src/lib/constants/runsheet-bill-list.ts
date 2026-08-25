@@ -3,7 +3,6 @@ export const RUNSHEET_BILL_LIST_NEW_BILL_LABEL = "+ New Runsheet Bill";
 export const RUNSHEET_BILL_LIST_EMPTY_STATE_MESSAGE = "No Runsheet Bills yet.";
 export const RUNSHEET_BILL_LIST_EDIT_LABEL = "Edit";
 export const RUNSHEET_BILL_LIST_VIEW_PRINT_LABEL = "View / Print";
-export const RUNSHEET_BILL_LIST_STATEMENT_OF_BILLS_SHORTCUT_LABEL = "View in Statement of Bills";
 
 export const UPDATE_RUNSHEET_BILL_PAYMENT_ACTION_LOG_LABEL = "update_runsheet_bill_payment";
 export const UPDATE_RUNSHEET_BILL_PAYMENT_ERROR_WRITE_FAILED = "Could not update payment status. Please try again.";

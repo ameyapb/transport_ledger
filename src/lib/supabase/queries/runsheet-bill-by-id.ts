@@ -1,6 +1,6 @@
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export type RunsheetBillLineItemRow = { id: string; srNo: number; description: string; amount: number };
+type RunsheetBillLineItemRow = { id: string; srNo: number; description: string; amount: number };
 
 export type RunsheetBillRecord = {
   id: string;

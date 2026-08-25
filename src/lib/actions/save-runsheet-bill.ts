@@ -13,7 +13,7 @@ import { STATEMENT_OF_BILLS_TABLE } from "@/lib/supabase/queries/statement-of-bi
 const RUNSHEET_BILLS_TABLE = "runsheet_bills";
 const RUNSHEET_BILL_WRITE_ALLOWED_ROLES = [USER_ROLE_ADMIN, USER_ROLE_USER] as const;
 
-export type RunsheetBillLineItemInput = { description: string; amount: string };
+type RunsheetBillLineItemInput = { description: string; amount: string };
 
 export type RunsheetBillInput = {
   ioclBillNumber: string;
