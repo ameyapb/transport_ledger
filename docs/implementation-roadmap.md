@@ -295,6 +295,23 @@ Split into sub-phases:
 
 **Exit criteria:** No non-source tool-output files tracked in git; `.gitignore` covers the tool directory that caused this; `README.md` gets a new developer running and testing the app without reading `CLAUDE.md` first; roadmap accurately reflects shipped state through Phase 8.
 
+**Status:** Implemented and verified.
+
+- **Sub-phase 8.1** — Grep turned up one real reference the baseline survey missed: `docs/superpowers/plans/2026-08-16-phase4-documents-visual-polish.md:32` links to the critique file as its "source critique." Since that Phase 4 plan is completed build history kept as-is, the user confirmed deleting the artifact and leaving the historical link in place rather than editing an already-shipped plan. Deleted `.impeccable/critique/2026-08-16T14-17-05Z__src-app-shell-documents-page-tsx.md` (confirmed via content read to match the baseline's description), added `.impeccable/` to `.gitignore` next to the existing `.superpowers/` section, and verified the rule actually matches via a probe file (`git status --porcelain` showed zero hits for the probe). Swept both tracked root-level files and untracked working-tree state for further clutter — found none. **Complete**, commit `e012ddc`.
+- **Sub-phase 8.2** — Rewrote `README.md` from a 13-line stub to a full setup guide: prerequisites (Node 20.9+ per Next.js 16's minimum, confirmed with the user over adding an `engines` field to `package.json`), install + migration + env var setup (`NEXT_PUBLIC_SUPABASE_URL`/`NEXT_PUBLIC_SUPABASE_ANON_KEY`, re-confirmed via grep — unchanged from the baseline), a command table for all 5 `package.json` scripts, a short auth/deployment summary linking out to `CLAUDE.md` and this roadmap instead of duplicating them. Every documented command was actually run in this session: `npm install` (up to date), `npm test` (908/908 passing), `npm run lint` (0 problems), `npm run build` (clean, all 17 routes registered). Re-read the finished README end-to-end as a new developer would; it now covers the implicit Supabase-migration step the baseline flagged as the likely gap. **Complete**, commit `3db7be3`, README 13 → 53 lines.
+- **Sub-phase 8.3** — Read the full roadmap end-to-end and cross-checked every spec §13 item against what actually shipped; all 14 items are either fixed-and-noted in their phase or correctly remain in "Explicitly Out of Scope" (items 1-2, both needing business input). Confirmed no dangling reference to the superseded `phase7-8-cleanup` combined plan exists anywhere in `docs/`. Added a new "Known Follow-Ups (Not Business-Blocked)" section recording Phase 7's two flagged-but-unfixed items (Toll bill component test coverage, one non-reproducing flaky test run) so they have a durable home instead of living only inside Phase 7's own history. This Phase 8 completion entry recorded. **Complete.**
+
+**Before/after:** README 13 → 53 lines; one stray tracked file removed; `.gitignore` gained a verified `.impeccable/` rule; roadmap gained a "Known Follow-Ups" section carrying forward Phase 7's two open items.
+
+---
+
+## Known Follow-Ups (Not Business-Blocked)
+
+Engineering work flagged during earlier phases but deliberately scoped out to stay within a session's budget. No business decision needed — just needs a dedicated pass:
+
+- **Toll bill component test coverage** — all 8 `toll-bill-*.tsx` components had zero test files before Phase 7. Sub-phase 7.2 gave the 3 extracted shared components (`BillDeleteButton`, `BillPrintToolbar`, `BillUpdatePaymentControl`) coverage via 9 new tests, but the Toll-specific wrapper components and `toll-bill-list-table.tsx` still have none, unlike their fully-covered Runsheet equivalents.
+- **Flaky test suite run** — the baseline suite flaked once in three consecutive runs before Phase 7 started (never reproduced during Phase 7 itself, so the flaky-test protocol was never invoked). Still unresolved; worth a dedicated look if it recurs.
+
 ---
 
 ## Explicitly Out of Scope (for this roadmap)
