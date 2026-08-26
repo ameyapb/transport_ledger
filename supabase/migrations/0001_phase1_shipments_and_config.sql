@@ -1,6 +1,6 @@
 -- 0001_phase1_shipments_and_config.sql
 -- Phase 0b backend foundation: shipments table + config tables for Phase 1 (Entries - Daily Loading).
--- Phase 2 sub-plan 1 adds profiles + role-aware RLS (see docs/superpowers/specs/2026-08-12-phase2-subplan1-profiles-rls-design.md),
+-- Phase 2 sub-plan 1 adds profiles + role-aware RLS,
 -- replacing the permissive _allow_all policies below with role-aware ones.
 
 create extension if not exists pgcrypto;
@@ -97,7 +97,6 @@ as $$
 $$;
 
 -- Phase 4 sub-plan 2: race-free jsonb merge for doc_rows.values cell writes
--- (see docs/superpowers/specs/2026-08-15-phase4-subplan2-documents-table-design.md)
 create function set_doc_row_value(p_row_id uuid, p_key text, p_value text)
 returns void
 language sql
@@ -209,7 +208,6 @@ insert into loading_party_names (value) values
   ('IOCL Solapur MS HSD');
 
 -- Phase 4 sub-plan 1: Documents schema + seed data
--- (see docs/superpowers/specs/2026-08-14-phase4-subplan1-documents-schema-seed-design.md)
 
 create table doc_partitions (
   id uuid primary key default gen_random_uuid(),
@@ -390,7 +388,6 @@ insert into doc_rows (id, partition_id, values, ignore_age) select gen_random_uu
 insert into doc_rows (id, partition_id, values, ignore_age) select gen_random_uuid(), id, '{"srNo":"4","policyHolder":"MANISHA DATTATRAYA SATPUTE","dateOfCommencement":"2024-12-23","policyNo":"949901485","planCode":"736","yearsToPay":"15 YEARS","maturityYears":"21 YEARS","moneyBack":"","dateOfRenewal":"2026-12-23","renewalAmt":"16321","sumAssured":"500000","agencyCode":"","company":"LIC","insuranceType":"HALF YEARLY","paymentDetails":"23.06.2026 AMT : 16,321 AMEX CARD AMAN"}'::jsonb, false from doc_partitions where name = 'Personal Insurance';
 
 -- Phase 5 sub-plan 1: Generate Bill schema (statement_of_bills, runsheet_bills, toll_bills, bill_option_pools)
--- (see docs/superpowers/specs/2026-08-18-phase5-generate-bill-decomposition-design.md)
 
 create table bill_option_pools (
   id uuid primary key default gen_random_uuid(),
